@@ -1633,3 +1633,1232 @@
             captureBaseline(linked);
             const baseQ = baselineQuats.get(linked);
             const deltaQ = BABYLON.Quaternion.RotationYawPitchRoll(y, x, z);
+            linked.rotationQuaternion = baseQ ? baseQ.multiply(deltaQ) : deltaQ;
+          } else if (typeof bone.setYawPitchRoll === "function") {
+            bone.setYawPitchRoll(y, x, z);
+          }
+        }
+      }
+    }
+
+    function resetAllJoints() {
+      dinoNodes.forEach((n) => {
+        if (!n) return;
+        const baseQ = baselineQuats.get(n);
+        if (baseQ) n.rotationQuaternion = baseQ.clone();
+      });
+    }
+
+    function refreshAdminRigUI(res) {
+      rigEntries = [];
+      const lines = [];
+
+      const bones = (res && Array.isArray(res.skeletons) && res.skeletons[0] && Array.isArray(res.skeletons[0].bones))
+        ? res.skeletons[0].bones
+        : [];
+      bones.forEach((b, i) => {
+        if (!b) return;
+        const pos = b.getAbsolutePosition ? b.getAbsolutePosition() : b.position;
+        rigEntries.push({ kind: "bone", name: b.name || `bone_${i}`, ref: b });
+        lines.push(`[B${i}] ${b.name} ${fmtVec(pos)}`);
+      });
+
+      const nodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : ((scene && scene.transformNodes) || []);
+      nodes.forEach((n, i) => {
+        if (!n) return;
+        captureBaseline(n);
+        const pos = n.getAbsolutePosition ? n.getAbsolutePosition() : n.position;
+        rigEntries.push({ kind: "node", name: n.name || `node_${i}`, ref: n });
+        lines.push(`[N${i}] ${n.name} ${fmtVec(pos)}`);
+      });
+
+      const uniqueNames = Array.from(new Set(rigEntries.map((r) => r.name)));
+      const sel = document.getElementById("adminJointSelect");
+      const dump = document.getElementById("adminBoneDump");
+
+      if (!rigEntries.length) {
+        sel.innerHTML = `<option value="">No bones or transform nodes found</option>`;
+        dump.textContent = "No bones or TransformNodes detected in dino_01.glb.";
+      } else {
+        sel.innerHTML = rigEntries
+          .map((r, i) => `<option value="${i}">[${r.kind.toUpperCase()}] ${r.name}</option>`)
+          .join("");
+        dump.textContent = lines.join("\n");
+      }
+
+      const roleGrid = document.getElementById("adminRoleGrid");
+      roleGrid.innerHTML = LIMB_ROLES.map((role) => {
+        const cur = state.limbMap[role] || "";
+        const opts = [`<option value="">(None)</option>`]
+          .concat(uniqueNames.map((n) => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
+          .join("");
+        return `<div><label>${role}</label><select data-limb-role="${role}">${opts}</select></div>`;
+      }).join("");
+    }
+
+    async function loadDinoModel() {
+      const statusEl = document.getElementById("glbStatus");
+      if (!scene || !window.BABYLON || !BABYLON.SceneLoader) {
+        statusEl.textContent = `${getActiveDino().name} is cheering you on!`;
+        return;
+      }
+      try {
+        if (dinoMesh) {
+          dinoMesh.dispose();
+          dinoMesh = null;
+          dinoSkeleton = null;
+          dinoNodes = [];
+        }
+        const res = await BABYLON.SceneLoader.ImportMeshAsync("", "./", DINO_MODEL_FILE, scene);
+        if (res && Array.isArray(res.animationGroups)) {
+          res.animationGroups.forEach((ag) => {
+            try { ag.stop(); } catch {}
+          });
+        }
+        dinoMesh = (res && Array.isArray(res.meshes) && res.meshes[0]) ? res.meshes[0] : null;
+        dinoSkeleton = (res && Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
+        dinoNodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : (scene.transformNodes || []);
+
+        if (dinoMesh) {
+          dinoMesh.rotationQuaternion = null;
+          dinoMesh.position = new BABYLON.Vector3(0, 0, 0);
+          dinoMesh.scaling = new BABYLON.Vector3(1, 1, 1);
+          baseY = 0;
+        }
+        refreshAdminRigUI(res);
+        statusEl.textContent = `${getActiveDino().name} is in the Jurassic valley!`;
+      } catch {
+        dinoMesh = null;
+        dinoSkeleton = null;
+        dinoNodes = [];
+        statusEl.textContent = `${getActiveDino().name} is cheering you on!`;
+      }
+    }
+
+    function playAction(mode) {
+      animMode = mode;
+      animTime = 0;
+      resetAllJoints();
+      if (dinoMesh && dinoMesh.position && dinoMesh.rotation) {
+        dinoMesh.position.y = baseY;
+        dinoMesh.rotation.set(0, dinoMesh.rotation.y || 0, 0);
+      }
+      const badgeText = {
+        idle: "Patiently Waiting",
+        setComplete: "Excited Leap!",
+        celebrate: "Happy Cheer!",
+        hint: "Thinking Hint",
+        encourage: "Gentle Nod",
+        calm: "Calm Breath",
+      };
+      document.getElementById("animBadge").textContent = badgeText[mode] || "Waiting";
+    }
+
+    function initBabylonStage() {
+      try {
+        if (!window.BABYLON) return;
+        const canvas = document.getElementById("renderCanvas");
+        engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, alpha: true });
+        scene = new BABYLON.Scene(engine);
+        scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
+
+        const camera = new BABYLON.ArcRotateCamera(
+          "cam",
+          Math.PI / 2.65,
+          Math.PI / 2.35,
+          3.7,
+          new BABYLON.Vector3(0, 0.85, 0),
+          scene
+        );
+        camera.attachControl(canvas, true);
+        camera.lowerRadiusLimit = 1.4;
+        camera.upperRadiusLimit = 9.5;
+
+        const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+        hemiLight.intensity = 1.3;
+
+        const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.4), scene);
+        dirLight.position = new BABYLON.Vector3(3, 6, 3);
+        dirLight.intensity = 1.05;
+
+        const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 1.45, tessellation: 48 }, scene);
+        pad.position.y = 0.01;
+        pad.rotation.x = Math.PI / 2;
+        const padMat = new BABYLON.StandardMaterial("padMat", scene);
+        padMat.diffuseColor = new BABYLON.Color3(0.12, 0.28, 0.2);
+        padMat.alpha = 0.35;
+        pad.material = padMat;
+        pad.isPickable = false;
+
+        scene.registerBeforeRender(() => {
+          try {
+            if (!dinoMesh || !dinoMesh.position || !dinoMesh.rotation) return;
+            const dt = engine ? Math.min(0.05, engine.getDeltaTime() * 0.001) : 0.016;
+            animTime += dt;
+
+            if (animMode === "idle") {
+              const wave = Math.sin(animTime * 2.2);
+              const tailSwing = Math.sin(animTime * 2.5);
+              dinoMesh.position.y = baseY + wave * 0.02;
+              dinoMesh.rotation.z = wave * 0.015;
+              applyJointOffset(state.limbMap.head, wave * 0.06, Math.sin(animTime * 1.1) * 0.14, 0);
+              applyJointOffset(state.limbMap.jaw, -0.05 - Math.max(0, wave) * 0.05, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, wave * 0.08, 0, -0.06);
+              applyJointOffset(state.limbMap.rightArm, -wave * 0.08, 0, 0.06);
+              applyJointOffset(state.limbMap.tail, 0.08, tailSwing * 0.36, tailSwing * 0.22);
+              applyJointOffset("Bone_017", 0.05, tailSwing * 0.3, tailSwing * 0.18);
+            } else if (animMode === "setComplete") {
+              const jump = Math.abs(Math.sin(animTime * 5.2));
+              const wag = Math.sin(animTime * 15);
+              dinoMesh.position.y = baseY + jump * 0.48;
+              dinoMesh.rotation.z = wag * 0.09;
+              applyJointOffset(state.limbMap.head, -0.22 - jump * 0.2, wag * 0.15, 0);
+              applyJointOffset(state.limbMap.jaw, -0.34 - jump * 0.22, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, -0.85 - jump * 0.32, 0, -0.52);
+              applyJointOffset(state.limbMap.rightArm, -0.85 - jump * 0.32, 0, 0.52);
+              applyJointOffset(state.limbMap.leftLeg, wag * 0.42, 0, 0);
+              applyJointOffset(state.limbMap.rightLeg, -wag * 0.42, 0, 0);
+              applyJointOffset(state.limbMap.tail, 0.18, wag * 0.78, wag * 0.48);
+              applyJointOffset("Bone_017", 0.12, wag * 0.68, wag * 0.42);
+              applyJointOffset("Bone_015", 0.08, wag * 0.55, wag * 0.35);
+              if (animTime > 2.7) playAction("idle");
+            } else if (animMode === "celebrate") {
+              const hop = Math.abs(Math.sin(animTime * 6.5));
+              const wag = Math.sin(animTime * 11);
+              dinoMesh.position.y = baseY + hop * 0.26;
+              dinoMesh.rotation.z = wag * 0.07;
+              applyJointOffset(state.limbMap.head, -hop * 0.2, wag * 0.12, 0);
+              applyJointOffset(state.limbMap.jaw, -0.26 - hop * 0.18, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, -0.58 - hop * 0.25, 0, -0.38);
+              applyJointOffset(state.limbMap.rightArm, -0.58 - hop * 0.25, 0, 0.38);
+              applyJointOffset(state.limbMap.tail, 0.12, wag * 0.58, wag * 0.36);
+              applyJointOffset("Bone_017", 0.08, wag * 0.46, wag * 0.28);
+              if (animTime > 1.8) playAction("idle");
+            } else if (animMode === "hint") {
+              const tilt = Math.sin(animTime * 4.5);
+              dinoMesh.rotation.z = tilt * 0.04;
+              applyJointOffset(state.limbMap.head, -0.1, tilt * 0.16, tilt * 0.26);
+              applyJointOffset(state.limbMap.jaw, -0.12, 0, 0);
+              applyJointOffset(state.limbMap.rightArm, -0.65, 0, 0.35);
+              applyJointOffset(state.limbMap.tail, 0.06, tilt * 0.32, tilt * 0.2);
+              if (animTime > 1.8) playAction("idle");
+            } else if (animMode === "encourage") {
+              const nod = Math.sin(animTime * 6.5);
+              dinoMesh.rotation.x = nod * 0.04;
+              applyJointOffset(state.limbMap.head, nod * 0.24, 0, 0);
+              applyJointOffset(state.limbMap.tail, 0.05, nod * 0.22, 0);
+              if (animTime > 1.5) playAction("idle");
+            } else if (animMode === "calm") {
+              const breath = Math.sin(animTime * (Math.PI / 3));
+              dinoMesh.position.y = baseY + breath * 0.035;
+              applyJointOffset(state.limbMap.head, -breath * 0.08, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, breath * 0.06, 0, -0.06);
+              applyJointOffset(state.limbMap.rightArm, breath * 0.06, 0, 0.06);
+              applyJointOffset(state.limbMap.tail, 0.04, breath * 0.18, 0);
+            }
+          } catch {}
+        });
+
+        engine.runRenderLoop(() => {
+          try {
+            if (scene && scene.activeCamera) scene.render();
+          } catch {}
+        });
+        window.addEventListener("resize", () => {
+          try { engine.resize(); } catch {}
+        });
+      } catch {}
+    }
+
+    // --- Pokemon-Style Overworld & 4-Subject Quest Engine ---
+    const OVERWORLD_NODES = [
+      { subj: "math", x: 135, y: 68, label: "🔢 Math" },
+      { subj: "reading", x: 505, y: 68, label: "📖 Reading" },
+      { subj: "science", x: 135, y: 168, label: "🌋 Science" },
+      { subj: "social", x: 505, y: 168, label: "🧭 Social" },
+    ];
+
+    const dinoWalker = { x: 320, y: 118, tx: 320, ty: 118, cooldownSubj: "" };
+    let activeRpgQuest = null;
+    let activeRpgStep = 0;
+    let rpgQuestIndexBySubj = { math: 0, reading: 0, science: 0, social: 0 };
+
+    function triggerSubjectQuest(subj) {
+      const meta = SUBJECT_META[subj];
+      const pool = RPG_QUESTS[subj] || RPG_QUESTS.math;
+      const qIdx = rpgQuestIndexBySubj[subj] % pool.length;
+      rpgQuestIndexBySubj[subj] += 1;
+
+      activeRpgQuest = { ...pool[qIdx], subj };
+      activeRpgStep = 0;
+      playGentleBell(meta.freq);
+      playAction("hint");
+
+      document.getElementById("rpgQuestHeader").textContent = `${meta.icon} ${activeRpgQuest.title} (${meta.zoneName})`;
+      document.getElementById("rpgSubjectTag").textContent = `${meta.name} Quest`;
+      document.getElementById("rpgDialogueText").textContent =
+        `${activeRpgQuest.intro} What would ${getActiveDino().name} like to do?`;
+      document.getElementById("rpgOutcomeText").textContent = "";
+
+      const box = document.getElementById("rpgChoicesBox");
+      box.innerHTML = "";
+
+      const startBtn = document.createElement("button");
+      startBtn.className = "choice-btn";
+      startBtn.textContent = `▶ Start ${meta.name} Quest Challenge`;
+      startBtn.onclick = () => renderRpgStep();
+      box.appendChild(startBtn);
+
+      const scoutBtn = document.createElement("button");
+      scoutBtn.className = "choice-btn";
+      scoutBtn.textContent = `🔍 Scout Trail for Quick ${meta.rewardName} (+5 Amber)`;
+      scoutBtn.onclick = () => {
+        state.amber += 5;
+        state.xp += 6;
+        state.subjectLoot[subj] = (state.subjectLoot[subj] || 0) + 1;
+        playGentleBell(meta.freq);
+        playAction("celebrate");
+        document.getElementById("rpgOutcomeText").textContent =
+          `${getActiveDino().name} spotted a ${meta.rewardName} by the trail markers and packed it away!`;
+        renderHUD();
+        saveState();
+      };
+      box.appendChild(scoutBtn);
+    }
+
+    function renderRpgStep() {
+      if (!activeRpgQuest) return;
+      const step = activeRpgQuest.steps[activeRpgStep];
+      const meta = SUBJECT_META[activeRpgQuest.subj];
+
+      document.getElementById("rpgDialogueText").textContent = step.prompt;
+      const box = document.getElementById("rpgChoicesBox");
+      box.innerHTML = "";
+
+      step.choices.forEach((choiceLabel, cIdx) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.textContent = choiceLabel;
+        b.onclick = () => {
+          if (cIdx === step.ansIdx) {
+            state.xp += 15;
+            state.amber += 10;
+            state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
+
+            // Sync with 50-question subject module
+            const solved = getSolvedSet(activeRpgQuest.subj, state.gradeIndex);
+            const qList = getModuleQuestions(activeRpgQuest.subj, state.gradeIndex);
+            const nextQ = qList.find((q) => !solved.includes(q.id));
+            if (nextQ) solved.push(nextQ.id);
+
+            if (activeRpgStep + 1 < activeRpgQuest.steps.length) {
+              activeRpgStep += 1;
+              playGentleBell(meta.freq);
+              playAction("celebrate");
+              document.getElementById("rpgOutcomeText").textContent = step.outcome;
+              renderRpgStep();
+            } else {
+              // Complete quest & grant subject reward + badge
+              state.subjectLoot[activeRpgQuest.subj] = (state.subjectLoot[activeRpgQuest.subj] || 0) + 1;
+              state.amber += 15;
+              state.bondHearts += 3;
+
+              let earnedNewBadge = false;
+              if (!state.subjectBadges[activeRpgQuest.subj]) {
+                state.subjectBadges[activeRpgQuest.subj] = true;
+                earnedNewBadge = true;
+                const dinoMap = { math: "fernie", reading: "nova", science: "bree", social: "taro" };
+                const buddy = state.dinos.find((d) => d.id === dinoMap[activeRpgQuest.subj]);
+                if (buddy && !buddy.unlocked) {
+                  buddy.unlocked = true;
+                  state.activeDinoId = buddy.id;
+                }
+              }
+
+              state.assessments.unshift({
+                date: new Date().toLocaleDateString(),
+                subject: activeRpgQuest.subj,
+                grade: GRADES[state.gradeIndex],
+                result: `Quest Cleared: ${activeRpgQuest.title}`,
+              });
+              state.assessments = state.assessments.slice(0, 40);
+
+              playGentleBell(880.0);
+              playAction("setComplete");
+              document.getElementById("rpgOutcomeText").textContent =
+                `${step.outcome} ${earnedNewBadge ? `🏅 Earned ${meta.badgeName}! ` : ""}(+25 total Amber & +3 Bond Hearts)`;
+              box.innerHTML = "";
+              activeRpgQuest = null;
+              showToast(`Completed ${meta.name} Quest & packed ${meta.rewardName}!`);
+            }
+            renderHUD();
+            saveState();
+          } else {
+            playAction("encourage");
+            document.getElementById("rpgOutcomeText").textContent =
+              `${getActiveDino().name} tilts his head: Hint — ${step.hint}`;
+          }
+        };
+        box.appendChild(b);
+      });
+
+      const hintBtn = document.createElement("button");
+      hintBtn.className = "btn secondary";
+      hintBtn.textContent = "💡 Dino Hint";
+      hintBtn.onclick = () => {
+        playGentleBell(587.33);
+        playAction("hint");
+        document.getElementById("rpgOutcomeText").textContent = `Hint: ${step.hint}`;
+      };
+      box.appendChild(hintBtn);
+    }
+
+    function initOverworld() {
+      const cvs = document.getElementById("overworldCanvas");
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+
+      const moveBy = (dx, dy) => {
+        dinoWalker.tx = Math.max(36, Math.min(cvs.width - 36, dinoWalker.tx + dx));
+        dinoWalker.ty = Math.max(34, Math.min(cvs.height - 32, dinoWalker.ty + dy));
+        playGentleBell(523.25);
+      };
+
+      document.getElementById("btnDpadUp").onclick = () => moveBy(0, -36);
+      document.getElementById("btnDpadDown").onclick = () => moveBy(0, 36);
+      document.getElementById("btnDpadLeft").onclick = () => moveBy(-42, 0);
+      document.getElementById("btnDpadRight").onclick = () => moveBy(42, 0);
+
+      document.querySelectorAll("[data-warp]").forEach((btn) => {
+        btn.onclick = () => {
+          const s = btn.getAttribute("data-warp");
+          const targetNode = OVERWORLD_NODES.find((n) => n.subj === s);
+          if (targetNode) {
+            dinoWalker.tx = targetNode.x;
+            dinoWalker.ty = targetNode.y;
+            dinoWalker.x = targetNode.x;
+            dinoWalker.y = targetNode.y;
+            triggerSubjectQuest(s);
+          }
+        };
+      });
+
+      cvs.addEventListener("pointerdown", (e) => {
+        const r = cvs.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * cvs.width;
+        const py = ((e.clientY - r.top) / r.height) * cvs.height;
+
+        const hit = OVERWORLD_NODES.find((n) => Math.hypot(px - n.x, py - n.y) < 38);
+        if (hit) {
+          dinoWalker.tx = hit.x;
+          dinoWalker.ty = hit.y;
+          dinoWalker.x = hit.x;
+          dinoWalker.y = hit.y;
+          triggerSubjectQuest(hit.subj);
+          return;
+        }
+        dinoWalker.tx = Math.max(36, Math.min(cvs.width - 36, px));
+        dinoWalker.ty = Math.max(34, Math.min(cvs.height - 32, py));
+        playGentleBell(523.25);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!document.getElementById("view-rpg").classList.contains("active")) return;
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") moveBy(0, -34);
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") moveBy(0, 34);
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveBy(-40, 0);
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveBy(40, 0);
+      });
+
+      function renderMap(now) {
+        const t = (now || 0) * 0.001;
+        ctx.fillStyle = "#163327";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        // Cross-valley dirt trails connecting the 4 subject shrines
+        ctx.strokeStyle = "rgba(245, 176, 65, 0.28)";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(135, 68);
+        ctx.lineTo(505, 68);
+        ctx.lineTo(505, 168);
+        ctx.lineTo(135, 168);
+        ctx.lineTo(135, 68);
+        ctx.moveTo(135, 68);
+        ctx.lineTo(505, 168);
+        ctx.stroke();
+
+        // Smoothly walk dino toward target
+        dinoWalker.x += (dinoWalker.tx - dinoWalker.x) * 0.1;
+        dinoWalker.y += (dinoWalker.ty - dinoWalker.y) * 0.1;
+
+        OVERWORLD_NODES.forEach((n) => {
+          const meta = SUBJECT_META[n.subj];
+          const pulse = 26 + Math.sin(t * 3 + n.x) * 3;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = meta.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = "#f4f9f6";
+          ctx.font = "700 12px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(n.label, n.x, n.y + 34);
+
+          if (Math.hypot(dinoWalker.x - n.x, dinoWalker.y - n.y) < 28) {
+            if (dinoWalker.cooldownSubj !== n.subj && !activeRpgQuest) {
+              dinoWalker.cooldownSubj = n.subj;
+              triggerSubjectQuest(n.subj);
+            }
+          } else if (dinoWalker.cooldownSubj === n.subj) {
+            dinoWalker.cooldownSubj = "";
+          }
+        });
+
+        // Draw active dino marker
+        const bobY = Math.sin(t * 6) * 2.5;
+        ctx.fillStyle = "#48c9b0";
+        ctx.beginPath();
+        ctx.arc(dinoWalker.x, dinoWalker.y + bobY, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(dinoWalker.x + 5, dinoWalker.y - 3 + bobY, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(getActiveDino().name, dinoWalker.x, dinoWalker.y - 18 + bobY);
+
+        requestAnimationFrame(renderMap);
+      }
+      requestAnimationFrame(renderMap);
+    }
+
+    // --- Auto-Advancing 50-Question Module Engine ---
+    let currentQ = null;
+    let advancingLock = false;
+
+    function loadActiveModuleQuestion() {
+      advancingLock = false;
+      const subject = document.getElementById("subjectSelect").value;
+      const gIdx = parseInt(document.getElementById("gradeSelect").value, 10);
+      state.gradeIndex = gIdx;
+
+      const all50 = getModuleQuestions(subject, gIdx);
+      const solvedIds = getSolvedSet(subject, gIdx);
+
+      let nextUnanswered = all50.find((q) => !solvedIds.includes(q.id));
+      const moduleDone = !nextUnanswered;
+      if (moduleDone) {
+        nextUnanswered = all50[Math.floor(Math.random() * all50.length)];
+      }
+      currentQ = { ...nextUnanswered, subject, gIdx, indexNum: Math.min(MODULE_SIZE, solvedIds.length + 1), moduleDone };
+      renderModuleQuestion();
+      renderHUD();
+      saveState();
+    }
+
+    function renderModuleQuestion() {
+      if (!currentQ) return;
+      const solvedCount = getSolvedSet(currentQ.subject, currentQ.gIdx).length;
+      const pct = Math.round((solvedCount / MODULE_SIZE) * 100);
+
+      document.getElementById("qMeta").textContent =
+        `${currentQ.subject.toUpperCase()} • Grade ${GRADES[currentQ.gIdx]} • Question ${currentQ.indexNum} of ${MODULE_SIZE}`;
+      document.getElementById("qMastery").textContent = `Module: ${solvedCount}/${MODULE_SIZE} (${pct}%)`;
+      document.getElementById("moduleProgressFill").style.width = `${pct}%`;
+      document.getElementById("moduleStatusLine").textContent = currentQ.moduleDone
+        ? `🎉 ${currentQ.subject.toUpperCase()} Grade ${GRADES[currentQ.gIdx]} 50-Question Module Complete!`
+        : `Auto-advances on every right answer • ${MODULE_SIZE - solvedCount} unique questions remaining in this module`;
+
+      document.getElementById("qPrompt").textContent = currentQ.prompt;
+      document.getElementById("qFeedback").textContent = "";
+
+      const box = document.getElementById("qChoices");
+      box.innerHTML = "";
+      currentQ.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = choice;
+        btn.onclick = () => submitModuleAnswer(idx, btn);
+        box.appendChild(btn);
+      });
+    }
+
+    function submitModuleAnswer(idx, clickedBtn) {
+      if (!currentQ || advancingLock) return;
+
+      if (idx === currentQ.ansIdx) {
+        advancingLock = true;
+        if (clickedBtn) clickedBtn.classList.add("correct-flash");
+
+        const solvedIds = getSolvedSet(currentQ.subject, currentQ.gIdx);
+        if (!solvedIds.includes(currentQ.id)) {
+          solvedIds.push(currentQ.id);
+        }
+
+        state.streakCount += 1;
+        state.xp += 15;
+        state.amber += 10;
+        state.subjectLoot[currentQ.subject] = (state.subjectLoot[currentQ.subject] || 0) + 1;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
+
+        state.assessments.unshift({
+          date: new Date().toLocaleDateString(),
+          subject: currentQ.subject,
+          grade: GRADES[currentQ.gIdx],
+          result: `Mastered ${solvedIds.length}/${MODULE_SIZE}`,
+        });
+        state.assessments = state.assessments.slice(0, 40);
+
+        const finishedWholeModule = solvedIds.length >= MODULE_SIZE;
+        if (finishedWholeModule) {
+          state.subjectBadges[currentQ.subject] = true;
+          playGentleBell(880.0);
+          playAction("setComplete");
+          document.getElementById("qFeedback").textContent =
+            `🏆 Full 50-Question ${currentQ.subject.toUpperCase()} Module Complete! Advancing...`;
+        } else if (state.streakCount % 5 === 0) {
+          playGentleBell(783.99);
+          playAction("setComplete");
+          document.getElementById("qFeedback").textContent =
+            `🌟 5-in-a-row streak! Pip leaps with joy! Moving to Question ${Math.min(MODULE_SIZE, solvedIds.length + 1)}...`;
+        } else {
+          playGentleBell(659.25);
+          playAction("celebrate");
+          document.getElementById("qFeedback").textContent =
+            `✨ Correct! +15 XP & +10 Amber — advancing automatically...`;
+        }
+
+        renderHUD();
+        saveState();
+
+        setTimeout(() => {
+          loadActiveModuleQuestion();
+        }, 650);
+      } else {
+        state.streakCount = 0;
+        playAction("encourage");
+        document.getElementById("qFeedback").textContent = `Good try! Hint: ${currentQ.hint}`;
+        saveState();
+      }
+    }
+
+    // --- 12 Interactive Mini-Games ---
+    let selectedGame = "dragonfly";
+    let stopGameFn = null;
+
+    function cleanupGame() {
+      if (typeof stopGameFn === "function") {
+        stopGameFn();
+        stopGameFn = null;
+      }
+    }
+
+    function renderGamesMenu() {
+      const grid = document.getElementById("gameSelectorGrid");
+      grid.innerHTML = MINI_GAMES.map((g) => `
+        <button class="choice-btn ${g.id === selectedGame ? "active-game" : ""}" data-g="${g.id}"><strong>${g.title}</strong></button>
+      `).join("");
+      grid.querySelectorAll("[data-g]").forEach((btn) => {
+        btn.onclick = () => {
+          selectedGame = btn.getAttribute("data-g");
+          renderGamesMenu();
+          openMiniGame(selectedGame);
+        };
+      });
+    }
+
+    function openMiniGame(id) {
+      cleanupGame();
+      const meta = MINI_GAMES.find((g) => g.id === id) || MINI_GAMES[0];
+      document.getElementById("gameTitle").textContent = meta.title;
+      document.getElementById("gameInstructions").textContent = meta.desc;
+      const stage = document.getElementById("gameStage");
+      stage.innerHTML = "";
+
+      if (id === "dragonfly") buildDragonflyLamp(stage);
+      else if (id === "popit") buildPopItBells(stage);
+      else if (id === "zen") buildInteractiveZen(stage);
+      else if (id === "ambermatch") buildAmberMatch(stage);
+      else if (id === "pattern") buildChoiceGame(stage, "Complete the sequence: 🦴, 🌿, 🦴, 🌿, ?", ["🦴", "🌋", "🪨"], 0);
+      else if (id === "volcano") buildTapGame(stage, "Tap mossy stepping stones", 5, 587.33);
+      else if (id === "tracks") buildChoiceGame(stage, "Which dinosaur leaves a three-toed footprint?", ["Theropod Dino", "Ocean Ray", "Beetle"], 0);
+      else if (id === "meteors") buildTapGame(stage, "Tap shooting stars", 6, 659.25);
+      else if (id === "compass") buildChoiceGame(stage, "Facing North and turning 90° right faces:", ["East", "South", "West"], 0);
+      else if (id === "worddig") buildChoiceGame(stage, "Which word describes a starry sky?", ["Starry", "Run", "Canyon"], 0);
+      else if (id === "echo") buildBellEchoGame(stage);
+      else if (id === "bubble") buildTapGame(stage, "Pop rising golden amber bubbles", 7, 523.25);
+    }
+
+    function buildDragonflyLamp(stage) {
+      const cvs = document.createElement("canvas");
+      cvs.className = "game-canvas";
+      cvs.width = 600;
+      cvs.height = 235;
+      stage.appendChild(cvs);
+      const ctx = cvs.getContext("2d");
+
+      const jar = { x: cvs.width * 0.5, y: cvs.height * 0.55 };
+      const colors = ["#ff6b8b", "#ffd166", "#48c9b0", "#72efdd", "#c77dff", "#ff9f43"];
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77];
+
+      const flies = colors.map((color, i) => {
+        const ang = (i / colors.length) * Math.PI * 2;
+        return {
+          color,
+          freq: notes[i % notes.length],
+          x: jar.x + Math.cos(ang) * 95,
+          y: jar.y + Math.sin(ang) * 52,
+          vx: Math.cos(ang + 1.2) * 1.4,
+          vy: Math.sin(ang + 1.2) * 1.1,
+          wing: i * 1.1,
+          flutter: 0,
+        };
+      });
+
+      cvs.addEventListener("pointerdown", (e) => {
+        const r = cvs.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * cvs.width;
+        const py = ((e.clientY - r.top) / r.height) * cvs.height;
+
+        let touched = null;
+        let best = 42;
+        flies.forEach((f) => {
+          const d = Math.hypot(px - f.x, py - f.y);
+          if (d < best) { best = d; touched = f; }
+        });
+
+        if (touched) {
+          touched.flutter = 45;
+          const a = Math.random() * Math.PI * 2;
+          touched.vx = Math.cos(a) * 3.2;
+          touched.vy = Math.sin(a) * 2.6;
+          playGentleBell(touched.freq);
+          playAction("hint");
+        } else {
+          flies.forEach((f, idx) => {
+            const a = Math.atan2(f.y - py, f.x - px) + 0.85;
+            f.vx = Math.cos(a) * 2.4;
+            f.vy = Math.sin(a) * 2.0;
+            f.flutter = 24;
+            if (idx === 0) playGentleBell(523.25);
+          });
+        }
+      });
+
+      let raf = null;
+      const frame = () => {
+        ctx.fillStyle = "#0b1922";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        const glow = ctx.createRadialGradient(jar.x, jar.y, 10, jar.x, jar.y, 115);
+        glow.addColorStop(0, "rgba(245, 176, 65, 0.36)");
+        glow.addColorStop(1, "rgba(245, 176, 65, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(jar.x, jar.y, 115, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(180, 235, 225, 0.16)";
+        ctx.strokeStyle = "#9be7d8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(jar.x - 30, jar.y - 34, 60, 74, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#c48b3f";
+        ctx.fillRect(jar.x - 24, jar.y - 42, 48, 9);
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(jar.x, jar.y + 4, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        flies.forEach((f) => {
+          f.wing += f.flutter > 0 ? 0.55 : 0.25;
+          if (f.flutter > 0) f.flutter -= 1;
+
+          const dx = jar.x - f.x;
+          const dy = jar.y - f.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const pull = (dist - 85) * 0.0008;
+          f.vx += (dx / dist) * pull + (-dy / dist) * 0.015;
+          f.vy += (dy / dist) * pull + (dx / dist) * 0.015;
+
+          const spd = Math.hypot(f.vx, f.vy);
+          const cap = f.flutter > 0 ? 3.4 : 1.7;
+          if (spd > cap) {
+            f.vx = (f.vx / spd) * cap;
+            f.vy = (f.vy / spd) * cap;
+          }
+
+          f.x += f.vx;
+          f.y += f.vy;
+          if (f.x < 24 || f.x > cvs.width - 24) f.vx *= -1;
+          if (f.y < 24 || f.y > cvs.height - 24) f.vy *= -1;
+
+          const spread = 10 + Math.sin(f.wing) * 6;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.beginPath();
+          ctx.ellipse(f.x - spread, f.y - 4, 9, 4, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(f.x + spread, f.y - 4, 9, 4, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = f.color;
+          ctx.beginPath();
+          ctx.ellipse(f.x, f.y, 11, 4.5, Math.atan2(f.vy, f.vx), 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        raf = requestAnimationFrame(frame);
+      };
+      frame();
+      stopGameFn = () => cancelAnimationFrame(raf);
+    }
+
+    function buildPopItBells(stage) {
+      const grid = document.createElement("div");
+      grid.className = "popit-grid";
+      const bells = [
+        { label: "C5", color: "#ff8fab", freq: 523.25 },
+        { label: "D5", color: "#ffb36b", freq: 587.33 },
+        { label: "E5", color: "#ffe066", freq: 659.25 },
+        { label: "F5", color: "#80ed99", freq: 698.46 },
+        { label: "G5", color: "#72efdd", freq: 783.99 },
+        { label: "A5", color: "#90e0ef", freq: 880.0 },
+        { label: "B5", color: "#c77dff", freq: 987.77 },
+        { label: "C6", color: "#f4a261", freq: 1046.5 },
+      ];
+      bells.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.className = "pop-bubble";
+        btn.style.background = b.color;
+        btn.textContent = `🔔 ${b.label}`;
+        btn.onclick = () => {
+          playGentleBell(b.freq);
+          btn.classList.add("ringing");
+          setTimeout(() => btn.classList.remove("ringing"), 220);
+        };
+        grid.appendChild(btn);
+      });
+      stage.appendChild(grid);
+    }
+
+    function buildBellEchoGame(stage) {
+      const bells = [
+        { label: "Rose Bell", color: "#ff8fab", freq: 523.25 },
+        { label: "Fern Bell", color: "#72efdd", freq: 659.25 },
+        { label: "Amber Bell", color: "#ffd166", freq: 783.99 },
+      ];
+      const pattern = [0, 1, 2];
+      let step = 0;
+
+      const playBtn = document.createElement("button");
+      playBtn.className = "btn sky";
+      playBtn.textContent = "🔊 Hear Melody";
+      playBtn.style.marginBottom = "10px";
+      playBtn.onclick = () => {
+        step = 0;
+        pattern.forEach((idx, i) => {
+          setTimeout(() => playGentleBell(bells[idx].freq), i * 420);
+        });
+      };
+      stage.appendChild(playBtn);
+
+      const row = document.createElement("div");
+      row.className = "btn-row";
+      bells.forEach((b, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pop-bubble";
+        btn.style.width = "95px";
+        btn.style.borderRadius = "16px";
+        btn.style.background = b.color;
+        btn.textContent = b.label;
+        btn.onclick = () => {
+          playGentleBell(b.freq);
+          if (idx === pattern[step]) {
+            step += 1;
+            if (step >= pattern.length) {
+              step = 0;
+              playAction("celebrate");
+              showToast("Melody matched!");
+            }
+          } else {
+            step = 0;
+            playAction("encourage");
+            showToast("Tap Hear Melody and try again!");
+          }
+        };
+        row.appendChild(btn);
+      });
+      stage.appendChild(row);
+    }
+
+    function buildInteractiveZen(stage) {
+      const bar = document.createElement("div");
+      bar.className = "btn-row";
+      bar.style.marginBottom = "8px";
+      let tool = "rake";
+      const tools = [
+        { id: "rake", label: "〰️ Rake Sand" },
+        { id: "stone", label: "🪨 Stone" },
+        { id: "fern", label: "🌿 Fern" },
+        { id: "amber", label: "🟠 Amber" },
+        { id: "clear", label: "✨ Smooth Sand" },
+      ];
+      const cvs = document.createElement("canvas");
+      cvs.className = "game-canvas";
+      cvs.width = 600;
+      cvs.height = 215;
+      const ctx = cvs.getContext("2d");
+
+      function resetSand() {
+        ctx.fillStyle = "#f4e7c5";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        ctx.strokeStyle = "rgba(182, 154, 108, 0.35)";
+        ctx.lineWidth = 2;
+        for (let y = 22; y < cvs.height; y += 22) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(cvs.width, y);
+          ctx.stroke();
+        }
+      }
+
+      tools.forEach((t) => {
+        const b = document.createElement("button");
+        b.className = `btn ${t.id === "rake" ? "amber" : "secondary"}`;
+        b.textContent = t.label;
+        b.onclick = () => {
+          if (t.id === "clear") { resetSand(); return; }
+          tool = t.id;
+          bar.querySelectorAll("button").forEach((el) => {
+            if (el.textContent !== "✨ Smooth Sand") el.className = "btn secondary";
+          });
+          b.className = "btn amber";
+        };
+        bar.appendChild(b);
+      });
+      stage.appendChild(bar);
+      stage.appendChild(cvs);
+      resetSand();
+
+      let raking = false;
+      cvs.addEventListener("pointerdown", (e) => {
+        const r = cvs.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * cvs.width;
+        const y = ((e.clientY - r.top) / r.height) * cvs.height;
+        if (tool === "rake") {
+          raking = true;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+        } else if (tool === "stone") {
+          ctx.fillStyle = "#6c7d76";
+          ctx.beginPath();
+          ctx.ellipse(x, y, 22, 13, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          playGentleBell(659.25);
+        } else if (tool === "fern") {
+          ctx.strokeStyle = "#2d8a68";
+          ctx.lineWidth = 3;
+          for (let a = -0.8; a <= 0.8; a += 0.4) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.sin(a) * 24, y - Math.cos(a) * 24);
+            ctx.stroke();
+          }
+          playGentleBell(783.99);
+        } else if (tool === "amber") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(x, y, 11, 0, Math.PI * 2);
+          ctx.fill();
+          playGentleBell(880.0);
+        }
+      });
+
+      cvs.addEventListener("pointermove", (e) => {
+        if (!raking || tool !== "rake") return;
+        const r = cvs.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width) * cvs.width;
+        const y = ((e.clientY - r.top) / r.height) * cvs.height;
+        ctx.strokeStyle = "#c9b182";
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      });
+
+      const endRake = () => { raking = false; };
+      window.addEventListener("pointerup", endRake);
+      stopGameFn = () => window.removeEventListener("pointerup", endRake);
+    }
+
+    function buildAmberMatch(stage) {
+      const syms = ["🦕", "🌿", "🟠", "✨"];
+      const cards = [...syms, ...syms].sort(() => Math.random() - 0.5);
+      let pick1 = null;
+      let found = new Set();
+      const grid = document.createElement("div");
+      grid.className = "popit-grid";
+
+      const draw = () => {
+        grid.innerHTML = "";
+        cards.forEach((sym, i) => {
+          const open = found.has(i) || pick1 === i;
+          const b = document.createElement("button");
+          b.className = "choice-btn";
+          b.style.textAlign = "center";
+          b.style.fontSize = "1.35rem";
+          b.textContent = open ? sym : "🥚";
+          b.onclick = () => {
+            if (found.has(i) || i === pick1) return;
+            playGentleBell(587.33);
+            if (pick1 === null) {
+              pick1 = i;
+              draw();
+            } else if (cards[pick1] === sym) {
+              found.add(pick1);
+              found.add(i);
+              pick1 = null;
+              playAction("celebrate");
+              if (found.size === cards.length) showToast("All pairs matched!");
+              draw();
+            } else {
+              pick1 = null;
+              playAction("encourage");
+              draw();
+            }
+          };
+          grid.appendChild(b);
+        });
+      };
+      draw();
+      stage.appendChild(grid);
+    }
+
+    function buildChoiceGame(stage, prompt, choices, correctIdx) {
+      const p = document.createElement("p");
+      p.style.color = "var(--text)";
+      p.style.marginBottom = "10px";
+      p.textContent = prompt;
+      stage.appendChild(p);
+      choices.forEach((c, idx) => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.style.marginBottom = "8px";
+        b.textContent = c;
+        b.onclick = () => {
+          if (idx === correctIdx) {
+            playGentleBell(659.25);
+            playAction("celebrate");
+            showToast("Nice match!");
+          } else {
+            playAction("encourage");
+            showToast("Try another choice!");
+          }
+        };
+        stage.appendChild(b);
+      });
+    }
+
+    function buildTapGame(stage, label, goal, freq) {
+      let n = 0;
+      const status = document.createElement("p");
+      status.style.marginBottom = "8px";
+      status.textContent = `${label}: 0 / ${goal}`;
+      const btn = document.createElement("button");
+      btn.className = "btn amber";
+      btn.textContent = `Tap (0/${goal})`;
+      btn.onclick = () => {
+        n += 1;
+        playGentleBell(freq + n * 35);
+        playAction("hint");
+        status.textContent = `${label}: ${Math.min(n, goal)} / ${goal}`;
+        btn.textContent = `Tap (${Math.min(n, goal)}/${goal})`;
+        if (n === goal) {
+          playAction("celebrate");
+          showToast("Goal complete!");
+        }
+      };
+      stage.appendChild(status);
+      stage.appendChild(btn);
+    }
+
+    // --- Dino Activities ---
+    function renderDinoActivities() {
+      const grid = document.getElementById("dinoActivityGrid");
+      grid.innerHTML = DINO_ACTIVITIES.map((act) => `
+        <div class="card">
+          <h3>${act.icon} ${act.title}</h3>
+          <p>${act.desc}</p>
+          <button class="btn" style="margin-top:10px;" data-act-id="${act.id}">Do Activity (+${act.amber} Amber)</button>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll("[data-act-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const act = DINO_ACTIVITIES.find((a) => a.id === btn.getAttribute("data-act-id"));
+          if (!act) return;
+          state.amber += act.amber;
+          state.bondHearts += act.hearts;
+          state.xp += 10;
+          state.eggProgress = Math.min(state.eggGoal, state.eggProgress + act.amber);
+          playGentleBell(659.25);
+          playAction(act.anim);
+          renderHUD();
+          saveState();
+          showToast(`${act.title}! +${act.hearts} Bond Hearts & +${act.amber} Amber`);
+        };
+      });
+    }
+
+    // --- Calming Nest ---
+    let breathTimer = null;
+    const BREATH_STEPS = [
+      { label: "Breathe In gently through your nose (4s)...", ms: 4000 },
+      { label: "Hold softly (4s)...", ms: 4000 },
+      { label: "Breathe Out slowly (4s)...", ms: 4000 },
+    ];
+
+    function startBreathing() {
+      stopBreathing();
+      playAction("calm");
+      let i = 0;
+      const step = () => {
+        document.getElementById("breathInstruction").textContent = BREATH_STEPS[i].label;
+        const w = BREATH_STEPS[i].ms;
+        i = (i + 1) % BREATH_STEPS.length;
+        breathTimer = setTimeout(step, w);
+      };
+      step();
+    }
+
+    function stopBreathing() {
+      clearTimeout(breathTimer);
+      breathTimer = null;
+    }
+
+    let starStep = 1;
+    function setupStars() {
+      starStep = 1;
+      const sky = document.getElementById("starSky");
+      sky.innerHTML = "";
+      const pts = [[16, 68], [34, 34], [52, 58], [70, 26], [86, 62]];
+      pts.forEach(([x, y], idx) => {
+        const num = idx + 1;
+        const btn = document.createElement("button");
+        btn.className = "star-btn";
+        btn.style.left = `${x}%`;
+        btn.style.top = `${y}%`;
+        btn.textContent = String(num);
+        btn.onclick = () => {
+          if (num === starStep) {
+            btn.classList.add("lit");
+            playGentleBell(523.25 + num * 60);
+            starStep += 1;
+            if (starStep > pts.length) {
+              playAction("calm");
+              showToast("Constellation complete!");
+            }
+          }
+        };
+        sky.appendChild(btn);
+      });
+    }
+
+    const GROUNDING_STEPS = [
+      "Step 1 of 5: Notice 5 calming things you can SEE around you right now.",
+      "Step 2 of 5: Notice 4 textures you can FEEL (a cozy sleeve, chair, or floor).",
+      "Step 3 of 5: Listen for 3 quiet SOUNDS near or far.",
+      "Step 4 of 5: Notice 2 comforting SCENTS in the air.",
+      "Step 5 of 5: Take 1 slow, steady breath with your dino. You are safe and grounded.",
+    ];
+    let groundingIdx = 0;
+
+    // --- Birthday Party (Birthday Month Gated) ---
+    function renderBirthdayParty() {
+      const accessible = isBirthdayAccessible();
+      const bTab = document.getElementById("birthdayTabBtn");
+      bTab.style.display = accessible ? "inline-block" : "none";
+
+      const row = document.getElementById("birthdayCandles");
+      row.innerHTML = state.candlesLit.map((lit, i) => `
+        <button class="candle-btn" data-candle="${i}">${lit ? "🕯️🔥" : "🕯️✨"}</button>
+      `).join("");
+
+      row.querySelectorAll("[data-candle]").forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute("data-candle"));
+          if (state.candlesLit[i]) {
+            state.candlesLit[i] = false;
+            playGentleBell(523.25 + i * 80);
+            playAction("celebrate");
+            if (state.candlesLit.every((c) => !c)) {
+              const astra = state.dinos.find((d) => d.id === "astra");
+              if (astra && !astra.unlocked) {
+                astra.unlocked = true;
+                state.activeDinoId = "astra";
+              }
+              state.amber += 50;
+              playAction("setComplete");
+              showToast("🎉 Birthday wish made! Unlocked Birthday Dino Astra + 50 Amber!");
+            }
+            renderBirthdayParty();
+            renderHUD();
+            saveState();
+          }
+        };
+      });
+
+      const astra = state.dinos.find((d) => d.id === "astra");
+      document.getElementById("birthdayStatusText").textContent =
+        astra && astra.unlocked
+          ? "🌟 Birthday Dino Astra is unlocked in your Dino Crew! Happy Birthday!"
+          : "Tap each glowing candle to blow it out and unlock Astra!";
+    }
+
+    // --- Hatchery, Accessories & Parent Dashboard ---
+    function hatchReadyEgg() {
+      if (state.eggProgress < state.eggGoal) return;
+      state.eggProgress = 0;
+      const next = state.dinos.find((d) => !d.unlocked && d.id !== "astra");
+      if (next) {
+        next.unlocked = true;
+        state.activeDinoId = next.id;
+        playAction("setComplete");
+        showToast(`Hatched ${next.name} (${next.trait})!`);
+      } else {
+        state.amber += 30;
+        playAction("celebrate");
+        showToast("All hatchable dinos unlocked! +30 Amber bonus");
+      }
+      renderHUD();
+      saveState();
+    }
+
+    function makeReportText() {
+      const name = document.getElementById("learnerNameInput").value.trim() || "Explorer";
+      const g = GRADES[state.gradeIndex] || "K";
+      const subjLines = Object.keys(SUBJECT_META).map((subj) => {
+        const done = getSolvedSet(subj, state.gradeIndex).length;
+        const relics = state.subjectLoot[subj] || 0;
+        const badge = state.subjectBadges[subj] ? "Badge Earned" : "In Progress";
+        return `- ${SUBJECT_META[subj].name} (Grade ${g}): ${done}/${MODULE_SIZE} module Qs • ${relics} relics • ${badge}`;
+      });
+      return [
+        "DinoNest Labs — K–8 Assessment & Advancement Report",
+        `Learner: ${name} | Grade: ${g} | XP: ${state.xp} | Amber: ${state.amber} | Bond Hearts: ${state.bondHearts} | Badges: ${getEarnedBadgeCount()}/4`,
+        "Subject Quests, Relics & 50-Question
