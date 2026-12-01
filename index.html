@@ -127,18 +127,33 @@
       border-radius: 13px;
       overflow: hidden;
       border: 1px solid var(--line);
-      background:
-        radial-gradient(circle at 72% 22%, rgba(245, 176, 65, 0.28), transparent 36%),
-        linear-gradient(180deg, #1b3b44 0%, #1d4434 52%, #0d1d16 100%);
+      background: #142b26;
     }
 
-    #renderCanvas { width: 100%; height: 100%; display: block; outline: none; }
+    #jurassicBackdropCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #renderCanvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+    }
 
     .status-banner {
       position: absolute;
       bottom: 8px;
       left: 8px;
       right: 8px;
+      z-index: 2;
       background: rgba(8, 18, 15, 0.88);
       border: 1px solid var(--line-soft);
       padding: 7px 11px;
@@ -419,6 +434,7 @@
     <!-- Left Column: Jurassic Stage & Live Companion -->
     <section class="panel">
       <div class="canvas-wrap">
+        <canvas id="jurassicBackdropCanvas"></canvas>
         <canvas id="renderCanvas"></canvas>
         <div class="status-banner">
           <span id="glbStatus">Welcoming Pip to the Jurassic valley...</span>
@@ -727,7 +743,158 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "dinonest_labs_stable_v4";
+    // --- Looping Golden-Hour Chibi Jurassic Backdrop Canvas ---
+    (function startChibiJurassicBackdrop() {
+      const bgCanvas = document.getElementById("jurassicBackdropCanvas");
+      if (!bgCanvas) return;
+      const ctx = bgCanvas.getContext("2d");
+
+      const fireflies = Array.from({ length: 22 }, (_, i) => ({
+        x: ((i * 73) % 100) / 100,
+        y: 0.25 + (((i * 41) % 60) / 100),
+        r: 1.8 + (i % 3) * 0.9,
+        speed: 0.18 + (i % 5) * 0.04,
+        phase: i * 0.85,
+      }));
+
+      const clouds = [
+        { x: 0.12, y: 0.18, w: 120, speed: 0.012 },
+        { x: 0.52, y: 0.14, w: 150, speed: 0.009 },
+        { x: 0.82, y: 0.24, w: 110, speed: 0.014 },
+      ];
+
+      function resizeBg() {
+        const rect = bgCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        bgCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeBg();
+      window.addEventListener("resize", resizeBg);
+
+      const start = performance.now();
+      function draw(now) {
+        const t = (now - start) * 0.001;
+        const w = bgCanvas.clientWidth || 600;
+        const h = bgCanvas.clientHeight || 375;
+
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        sky.addColorStop(0, "#233b52");
+        sky.addColorStop(0.52, "#6c6a78");
+        sky.addColorStop(1, "#f4b163");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const sunX = w * 0.74;
+        const sunY = h * 0.34;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
+        sunGlow.addColorStop(0, "rgba(255, 236, 179, 0.95)");
+        sunGlow.addColorStop(0.45, "rgba(245, 176, 65, 0.45)");
+        sunGlow.addColorStop(1, "rgba(245, 176, 65, 0)");
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+        ctx.fill();
+
+        clouds.forEach((c) => {
+          const cx = (((c.x + t * c.speed) % 1.25) - 0.12) * w;
+          const cy = c.y * h + Math.sin(t * 0.8 + c.w) * 3;
+          ctx.fillStyle = "rgba(255, 238, 214, 0.42)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, c.w * 0.22, 0, Math.PI * 2);
+          ctx.arc(cx + c.w * 0.18, cy - 5, c.w * 0.26, 0, Math.PI * 2);
+          ctx.arc(cx + c.w * 0.38, cy + 2, c.w * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const vx = w * 0.76;
+        const vyBase = h * 0.62;
+        ctx.fillStyle = "#3b4c5e";
+        ctx.beginPath();
+        ctx.moveTo(vx - w * 0.24, vyBase);
+        ctx.lineTo(vx - w * 0.05, h * 0.37);
+        ctx.lineTo(vx + w * 0.05, h * 0.37);
+        ctx.lineTo(vx + w * 0.24, vyBase);
+        ctx.closePath();
+        ctx.fill();
+
+        const emberPulse = 0.65 + Math.sin(t * 2.1) * 0.25;
+        ctx.strokeStyle = `rgba(255, 169, 64, ${emberPulse})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(vx - w * 0.05, h * 0.37);
+        ctx.lineTo(vx + w * 0.05, h * 0.37);
+        ctx.stroke();
+
+        ctx.fillStyle = "#2b6b58";
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.65);
+        ctx.quadraticCurveTo(w * 0.28, h * 0.52, w * 0.56, h * 0.63);
+        ctx.quadraticCurveTo(w * 0.82, h * 0.71, w, h * 0.57);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        const turf = ctx.createLinearGradient(0, h * 0.64, 0, h);
+        turf.addColorStop(0, "#3b8d6b");
+        turf.addColorStop(1, "#143025");
+        ctx.fillStyle = turf;
+        ctx.fillRect(0, h * 0.66, w, h * 0.34);
+
+        const drawStone = (sx, sy, rx, ry) => {
+          ctx.fillStyle = "#5c746d";
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(128, 222, 178, 0.45)";
+          ctx.beginPath();
+          ctx.ellipse(sx, sy - ry * 0.35, rx * 0.78, ry * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawStone(w * 0.13, h * 0.84, 28, 13);
+        drawStone(w * 0.2, h * 0.88, 18, 9);
+        drawStone(w * 0.86, h * 0.83, 30, 14);
+
+        const sway = Math.sin(t * 1.8) * 6;
+        const drawFernCluster = (fx, fy, dir) => {
+          for (let k = -2; k <= 2; k++) {
+            ctx.strokeStyle = "#6ce5b1";
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(fx, fy);
+            ctx.quadraticCurveTo(
+              fx + k * 9 * dir + sway * 0.5,
+              fy - 22,
+              fx + k * 16 * dir + sway,
+              fy - 40
+            );
+            ctx.stroke();
+          }
+        };
+        drawFernCluster(w * 0.09, h * 0.81, 1);
+        drawFernCluster(w * 0.91, h * 0.8, -1);
+
+        fireflies.forEach((f) => {
+          const fx = ((f.x + Math.sin(t * f.speed + f.phase) * 0.04) % 1) * w;
+          const fy = ((f.y - ((t * f.speed * 0.22 + f.phase) % 0.45) + 0.45) % 1) * h;
+          const alpha = 0.45 + 0.45 * Math.sin(t * 3.2 + f.phase);
+          ctx.fillStyle = `rgba(255, 224, 102, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    })();
+
+    const STORAGE_KEY = "dinonest_labs_chibi_bg_v1";
     const DINO_MODEL_FILE = "dino_01.glb";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
@@ -1085,19 +1252,15 @@
       } catch {}
     }
 
-    // --- Safe Babylon.js Prehistoric Stage & Model Loader ---
+    // --- Transparent Babylon.js Stage & Bone Choreography Over Backdrop ---
     let engine = null;
     let scene = null;
     let dinoMesh = null;
     let dinoSkeleton = null;
     let dinoNodes = [];
-    let swayingFronds = [];
-    let spores = [];
-    let craterMat = null;
     let baseY = 0;
     let animMode = "idle";
     let animTime = 0;
-    let worldClock = 0;
 
     function fmtVec(v) {
       if (!v) return "(0.00, 0.00, 0.00)";
@@ -1146,118 +1309,6 @@
         const baseQ = baselineQuats.get(n);
         if (baseQ) n.rotationQuaternion = baseQ.clone();
       });
-    }
-
-    function buildPrehistoricEnvironment() {
-      if (!scene || !window.BABYLON) return;
-      swayingFronds = [];
-      spores = [];
-      craterMat = null;
-
-      const ground = BABYLON.MeshBuilder.CreateGround("valleyGround", { width: 16, height: 16 }, scene);
-      const groundMat = new BABYLON.StandardMaterial("groundMat", scene);
-      groundMat.diffuseColor = new BABYLON.Color3(0.14, 0.31, 0.22);
-      ground.material = groundMat;
-      ground.isPickable = false;
-
-      const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 2.05, tessellation: 48 }, scene);
-      pad.position.y = 0.01;
-      pad.rotation.x = Math.PI / 2;
-      const padMat = new BABYLON.StandardMaterial("padMat", scene);
-      padMat.diffuseColor = new BABYLON.Color3(0.19, 0.41, 0.3);
-      pad.material = padMat;
-      pad.isPickable = false;
-
-      const sun = BABYLON.MeshBuilder.CreateSphere("prehistoricSun", { diameter: 1.5 }, scene);
-      sun.position = new BABYLON.Vector3(-4.0, 3.5, -6.2);
-      const sunMat = new BABYLON.StandardMaterial("sunMat", scene);
-      sunMat.emissiveColor = new BABYLON.Color3(0.96, 0.68, 0.24);
-      sunMat.disableLighting = true;
-      sun.material = sunMat;
-      sun.isPickable = false;
-
-      const volcano = BABYLON.MeshBuilder.CreateCylinder("volcanoCone", {
-        diameterTop: 1.4,
-        diameterBottom: 5.0,
-        height: 3.0,
-        tessellation: 24,
-      }, scene);
-      volcano.position = new BABYLON.Vector3(3.3, 1.5, -6.0);
-      const volcanoMat = new BABYLON.StandardMaterial("volcanoMat", scene);
-      volcanoMat.diffuseColor = new BABYLON.Color3(0.15, 0.24, 0.26);
-      volcano.material = volcanoMat;
-      volcano.isPickable = false;
-
-      const craterGlow = BABYLON.MeshBuilder.CreateDisc("craterEmber", { radius: 0.52, tessellation: 24 }, scene);
-      craterGlow.position = new BABYLON.Vector3(3.3, 3.02, -6.0);
-      craterGlow.rotation.x = Math.PI / 2;
-      craterMat = new BABYLON.StandardMaterial("craterMat", scene);
-      craterMat.emissiveColor = new BABYLON.Color3(0.95, 0.36, 0.12);
-      craterMat.disableLighting = true;
-      craterGlow.material = craterMat;
-      craterGlow.isPickable = false;
-
-      const peakLeft = BABYLON.MeshBuilder.CreateCylinder("peakLeft", {
-        diameterTop: 0.4,
-        diameterBottom: 4.2,
-        height: 2.2,
-        tessellation: 18,
-      }, scene);
-      peakLeft.position = new BABYLON.Vector3(-2.5, 1.1, -6.5);
-      peakLeft.material = volcanoMat;
-      peakLeft.isPickable = false;
-
-      const fernMat = new BABYLON.StandardMaterial("fernMat", scene);
-      fernMat.diffuseColor = new BABYLON.Color3(0.25, 0.72, 0.5);
-
-      const frondSpots = [
-        [-1.85, 0.35, -0.6],
-        [-1.55, 0.32, 1.15],
-        [1.85, 0.35, -0.5],
-        [1.6, 0.32, 1.2],
-        [-0.85, 0.3, -2.2],
-        [0.95, 0.3, -2.35],
-      ];
-
-      frondSpots.forEach(([x, y, z], idx) => {
-        const frond = BABYLON.MeshBuilder.CreateBox(`fern_${idx}`, { width: 0.16, height: 0.65, depth: 0.05 }, scene);
-        frond.position = new BABYLON.Vector3(x, y, z);
-        frond.rotation.z = idx % 2 === 0 ? 0.38 : -0.38;
-        frond.material = fernMat;
-        frond.isPickable = false;
-        swayingFronds.push({ mesh: frond, phase: idx * 0.9 });
-      });
-
-      const rockMat = new BABYLON.StandardMaterial("rockMat", scene);
-      rockMat.diffuseColor = new BABYLON.Color3(0.28, 0.36, 0.35);
-
-      const rockSpots = [
-        [-2.1, 0.18, 0.35],
-        [2.15, 0.2, 0.42],
-        [-1.2, 0.14, -1.75],
-      ];
-      rockSpots.forEach(([x, y, z], idx) => {
-        const rock = BABYLON.MeshBuilder.CreateSphere(`boulder_${idx}`, { diameter: 0.55 }, scene);
-        rock.position = new BABYLON.Vector3(x, y, z);
-        rock.scaling = new BABYLON.Vector3(1.2, 0.72, 1.0);
-        rock.material = rockMat;
-        rock.isPickable = false;
-      });
-
-      const sporeMat = new BABYLON.StandardMaterial("sporeMat", scene);
-      sporeMat.emissiveColor = new BABYLON.Color3(1.0, 0.82, 0.34);
-      sporeMat.disableLighting = true;
-
-      for (let i = 0; i < 14; i++) {
-        const sp = BABYLON.MeshBuilder.CreateSphere(`spore_${i}`, { diameter: 0.055 }, scene);
-        const startX = -2.4 + ((i * 37) % 48) * 0.1;
-        const startY = 0.4 + ((i * 19) % 18) * 0.12;
-        const startZ = -1.8 + ((i * 29) % 34) * 0.1;
-        sp.position = new BABYLON.Vector3(startX, startY, startZ);
-        sp.material = sporeMat;
-        sp.isPickable = false;
-        spores.push({ mesh: sp, baseX: startX, baseY: startY, baseZ: startZ, phase: i * 0.7 });
-      }
     }
 
     function refreshAdminRigUI(res) {
@@ -1369,8 +1420,9 @@
       try {
         if (!window.BABYLON) return;
         const canvas = document.getElementById("renderCanvas");
-        engine = new BABYLON.Engine(canvas, true);
+        engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, alpha: true });
         scene = new BABYLON.Scene(engine);
+        scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
 
         const camera = new BABYLON.ArcRotateCamera(
           "cam",
@@ -1385,37 +1437,26 @@
         camera.upperRadiusLimit = 9.5;
 
         const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
-        hemiLight.intensity = 1.25;
+        hemiLight.intensity = 1.3;
 
         const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.4), scene);
         dirLight.position = new BABYLON.Vector3(3, 6, 3);
         dirLight.intensity = 1.05;
 
-        buildPrehistoricEnvironment();
+        // Subtle translucent shadow disc under Pip so the chibi valley backdrop shines through
+        const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 1.45, tessellation: 48 }, scene);
+        pad.position.y = 0.01;
+        pad.rotation.x = Math.PI / 2;
+        const padMat = new BABYLON.StandardMaterial("padMat", scene);
+        padMat.diffuseColor = new BABYLON.Color3(0.12, 0.28, 0.2);
+        padMat.alpha = 0.35;
+        pad.material = padMat;
+        pad.isPickable = false;
 
         scene.registerBeforeRender(() => {
           try {
-            const dt = engine ? Math.min(0.05, engine.getDeltaTime() * 0.001) : 0.016;
-            worldClock += dt;
-
-            swayingFronds.forEach((f) => {
-              if (f && f.mesh) {
-                f.mesh.rotation.z = (f.phase % 2 === 0 ? 0.38 : -0.38) + Math.sin(worldClock * 1.6 + f.phase) * 0.07;
-              }
-            });
-            spores.forEach((s) => {
-              if (s && s.mesh) {
-                s.mesh.position.x = s.baseX + Math.sin(worldClock * 0.8 + s.phase) * 0.18;
-                s.mesh.position.y = s.baseY + ((worldClock * 0.16 + s.phase) % 0.95);
-                s.mesh.position.z = s.baseZ + Math.cos(worldClock * 0.7 + s.phase) * 0.18;
-              }
-            });
-            if (craterMat) {
-              const pulse = 0.8 + Math.sin(worldClock * 2.2) * 0.2;
-              craterMat.emissiveColor = new BABYLON.Color3(0.95 * pulse, 0.36 * pulse, 0.12 * pulse);
-            }
-
             if (!dinoMesh || !dinoMesh.position || !dinoMesh.rotation) return;
+            const dt = engine ? Math.min(0.05, engine.getDeltaTime() * 0.001) : 0.016;
             animTime += dt;
 
             if (animMode === "idle") {
