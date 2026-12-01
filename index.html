@@ -573,11 +573,12 @@
       <div class="view-section" id="view-admin">
         <div class="card">
           <h3>Skeleton &amp; Limb Mapper (dino_01.glb)</h3>
-          <p>Inspect bones and nodes in <code>dino_01.glb</code>, test rotations or quick nudges, map each limb role, and save.</p>
+          <p>Test rotations on bones and transform nodes in <code>dino_01.glb</code>, map each limb role, and save.</p>
           <div class="btn-row" style="margin-top:10px;">
             <select id="adminJointSelect" style="flex:1; min-width:170px;"></select>
-            <button class="btn sky" id="btnAdminNudge">Nudge +0.35 X</button>
-            <button class="btn secondary" id="btnAdminResetPose">Zero Rotations</button>
+            <button class="btn sky" id="btnAdminNudgeX">Nudge X +0.4</button>
+            <button class="btn sky" id="btnAdminNudgeY">Nudge Y +0.4</button>
+            <button class="btn secondary" id="btnAdminResetPose">Reset Pose</button>
             <button class="btn secondary" id="btnAdminCopyList">Copy Bones</button>
           </div>
           <div class="bone-dump" id="adminBoneDump">Loading bones &amp; transform nodes...</div>
@@ -609,7 +610,6 @@
     </section>
   </main>
 
-  <!-- Passcode Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="card" style="max-width:360px; width:100%;">
       <h3>Admin Access</h3>
@@ -625,7 +625,7 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    const STORAGE_KEY = "dinonest_labs_admin_v1";
+    const STORAGE_KEY = "dinonest_labs_admin_v2";
     const DINO_MODEL_FILE = "dino_01.glb";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
@@ -732,7 +732,8 @@
 
     let state = loadState();
     let adminUnlocked = false;
-    let rigJoints = [];
+    let rigEntries = [];
+    const baselineQuats = new WeakMap();
 
     function loadState() {
       try {
@@ -811,7 +812,7 @@
       } catch {}
     }
 
-    // --- Babylon.js Stage & Limb Animation ---
+    // --- Babylon.js Stage & Bone/Node Rotation Helper ---
     const canvas = document.getElementById("renderCanvas");
     const engine = new BABYLON.Engine(canvas, true);
     const scene = new BABYLON.Scene(engine);
@@ -844,6 +845,7 @@
     let dinoMesh = null;
     let dinoSkeleton = null;
     let dinoNodes = [];
+    let importedGroups = [];
     let baseY = 0;
     let animMode = "idle";
     let animTime = 0;
@@ -856,22 +858,50 @@
       return `(${x}, ${y}, ${z})`;
     }
 
-    function findJointObj(name) {
-      if (!name) return null;
-      const found = rigJoints.find((item) => item && item.name === name && item.obj && item.obj.rotation);
-      return found ? found.obj : null;
+    function captureBaseline(target) {
+      if (!target || typeof target !== "object") return;
+      if (!baselineQuats.has(target) && target.rotationQuaternion) {
+        baselineQuats.set(target, target.rotationQuaternion.clone());
+      }
     }
 
-    function rotateJoint(joint, x, y, z) {
-      if (!joint || !joint.rotation) return;
-      try {
-        joint.rotationQuaternion = null;
-        joint.rotation.set(x, y, z);
-      } catch {}
+    function applyJointOffset(name, x, y, z) {
+      if (!name) return;
+      // Rotate matching TransformNode or Bone linked node cleanly
+      const node = dinoNodes.find((n) => n && n.name === name);
+      if (node) {
+        captureBaseline(node);
+        const baseQ = baselineQuats.get(node);
+        const deltaQ = BABYLON.Quaternion.RotationYawPitchRoll(y, x, z);
+        node.rotationQuaternion = baseQ ? baseQ.multiply(deltaQ) : deltaQ;
+        return;
+      }
+      if (dinoSkeleton && Array.isArray(dinoSkeleton.bones)) {
+        const bone = dinoSkeleton.bones.find((b) => b && b.name === name);
+        if (bone) {
+          const linked = bone.getTransformNode && bone.getTransformNode();
+          if (linked) {
+            captureBaseline(linked);
+            const baseQ = baselineQuats.get(linked);
+            const deltaQ = BABYLON.Quaternion.RotationYawPitchRoll(y, x, z);
+            linked.rotationQuaternion = baseQ ? baseQ.multiply(deltaQ) : deltaQ;
+          } else if (typeof bone.setYawPitchRoll === "function") {
+            bone.setYawPitchRoll(y, x, z);
+          }
+        }
+      }
+    }
+
+    function resetAllJoints() {
+      dinoNodes.forEach((n) => {
+        if (!n) return;
+        const baseQ = baselineQuats.get(n);
+        if (baseQ) n.rotationQuaternion = baseQ.clone();
+      });
     }
 
     function refreshAdminRigUI(res) {
-      rigJoints = [];
+      rigEntries = [];
       const lines = [];
 
       const bones = (res && Array.isArray(res.skeletons) && res.skeletons[0] && Array.isArray(res.skeletons[0].bones))
@@ -880,27 +910,30 @@
       bones.forEach((b, i) => {
         if (!b) return;
         const pos = b.getAbsolutePosition ? b.getAbsolutePosition() : b.position;
-        rigJoints.push({ kind: "bone", name: b.name || `bone_${i}`, obj: b });
+        rigEntries.push({ kind: "bone", name: b.name || `bone_${i}`, ref: b });
         lines.push(`[B${i}] ${b.name} ${fmtVec(pos)}`);
       });
 
       const nodes = Array.isArray(res && res.transformNodes) ? res.transformNodes : (scene.transformNodes || []);
       nodes.forEach((n, i) => {
         if (!n) return;
+        captureBaseline(n);
         const pos = n.getAbsolutePosition ? n.getAbsolutePosition() : n.position;
-        rigJoints.push({ kind: "node", name: n.name || `node_${i}`, obj: n });
+        rigEntries.push({ kind: "node", name: n.name || `node_${i}`, ref: n });
         lines.push(`[N${i}] ${n.name} ${fmtVec(pos)}`);
       });
 
-      const names = rigJoints.map((j) => j.name);
+      const uniqueNames = Array.from(new Set(rigEntries.map((r) => r.name)));
       const sel = document.getElementById("adminJointSelect");
       const dump = document.getElementById("adminBoneDump");
 
-      if (!names.length) {
-        sel.innerHTML = `<option value="">No bones or transform nodes detected</option>`;
+      if (!rigEntries.length) {
+        sel.innerHTML = `<option value="">No bones or transform nodes found</option>`;
         dump.textContent = "No bones or TransformNodes detected in dino_01.glb.";
       } else {
-        sel.innerHTML = names.map((n, i) => `<option value="${i}">${n}</option>`).join("");
+        sel.innerHTML = rigEntries
+          .map((r, i) => `<option value="${i}">[${r.kind.toUpperCase()}] ${r.name}</option>`)
+          .join("");
         dump.textContent = lines.join("\n");
       }
 
@@ -908,7 +941,7 @@
       roleGrid.innerHTML = LIMB_ROLES.map((role) => {
         const cur = state.limbMap[role] || "";
         const opts = [`<option value="">(None)</option>`]
-          .concat(names.map((n) => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
+          .concat(uniqueNames.map((n) => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
           .join("");
         return `<div><label>${role}</label><select data-limb-role="${role}">${opts}</select></div>`;
       }).join("");
@@ -922,13 +955,14 @@
           dinoMesh = null;
           dinoSkeleton = null;
           dinoNodes = [];
+          importedGroups = [];
         }
         const res = await BABYLON.SceneLoader.ImportMeshAsync("", "./", DINO_MODEL_FILE, scene);
-        if (res && Array.isArray(res.animationGroups)) {
-          res.animationGroups.forEach((ag) => {
-            try { ag.stop(); } catch {}
-          });
-        }
+        importedGroups = (res && Array.isArray(res.animationGroups)) ? res.animationGroups : [];
+        importedGroups.forEach((ag) => {
+          try { ag.stop(); } catch {}
+        });
+
         dinoMesh = (res && Array.isArray(res.meshes) && res.meshes[0]) ? res.meshes[0] : null;
         dinoSkeleton = (res && Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
         dinoNodes = Array.isArray(res && res.transformNodes) ? res.transformNodes : (scene.transformNodes || []);
@@ -952,6 +986,7 @@
     function playAction(mode) {
       animMode = mode;
       animTime = 0;
+      resetAllJoints();
       if (dinoMesh && dinoMesh.position && dinoMesh.rotation) {
         dinoMesh.position.y = baseY;
         dinoMesh.rotation.set(0, dinoMesh.rotation.y || 0, 0);
@@ -972,59 +1007,51 @@
       const dt = Math.min(0.05, engine.getDeltaTime() * 0.001);
       animTime += dt;
 
-      const head = findJointObj(state.limbMap.head);
-      const jaw = findJointObj(state.limbMap.jaw);
-      const lArm = findJointObj(state.limbMap.leftArm);
-      const rArm = findJointObj(state.limbMap.rightArm);
-      const lLeg = findJointObj(state.limbMap.leftLeg);
-      const rLeg = findJointObj(state.limbMap.rightLeg);
-      const tail = findJointObj(state.limbMap.tail);
-
       if (animMode === "idle") {
         const wave = Math.sin(animTime * 2.2);
         dinoMesh.position.y = baseY + wave * 0.02;
         dinoMesh.rotation.z = wave * 0.015;
-        rotateJoint(head, wave * 0.05, Math.sin(animTime * 1.2) * 0.08, 0);
-        rotateJoint(tail, 0, Math.cos(animTime * 2.0) * 0.12, 0);
+        applyJointOffset(state.limbMap.head, wave * 0.05, Math.sin(animTime * 1.2) * 0.08, 0);
+        applyJointOffset(state.limbMap.tail, 0, Math.cos(animTime * 2.0) * 0.14, 0);
       } else if (animMode === "setComplete") {
         const jump = Math.abs(Math.sin(animTime * 5.2));
         const wag = Math.sin(animTime * 15);
         dinoMesh.position.y = baseY + jump * 0.46;
         dinoMesh.rotation.z = wag * 0.09;
-        rotateJoint(head, -0.22 - jump * 0.22, wag * 0.15, 0);
-        rotateJoint(jaw, 0.22 + jump * 0.16, 0, 0);
-        rotateJoint(lArm, -0.85 - jump * 0.3, 0, 0.5);
-        rotateJoint(rArm, -0.85 - jump * 0.3, 0, -0.5);
-        rotateJoint(lLeg, wag * 0.4, 0, 0);
-        rotateJoint(rLeg, -wag * 0.4, 0, 0);
-        rotateJoint(tail, 0, wag * 0.42, 0);
+        applyJointOffset(state.limbMap.head, -0.25 - jump * 0.2, wag * 0.16, 0);
+        applyJointOffset(state.limbMap.jaw, 0.25 + jump * 0.15, 0, 0);
+        applyJointOffset(state.limbMap.leftArm, -0.85 - jump * 0.3, 0, 0.5);
+        applyJointOffset(state.limbMap.rightArm, -0.85 - jump * 0.3, 0, -0.5);
+        applyJointOffset(state.limbMap.leftLeg, wag * 0.4, 0, 0);
+        applyJointOffset(state.limbMap.rightLeg, -wag * 0.4, 0, 0);
+        applyJointOffset(state.limbMap.tail, 0, wag * 0.42, 0);
         if (animTime > 2.7) playAction("idle");
       } else if (animMode === "celebrate") {
         const hop = Math.abs(Math.sin(animTime * 6.5));
         const wag = Math.sin(animTime * 10);
         dinoMesh.position.y = baseY + hop * 0.25;
         dinoMesh.rotation.z = wag * 0.07;
-        rotateJoint(head, -hop * 0.2, wag * 0.12, 0);
-        rotateJoint(jaw, hop * 0.18, 0, 0);
-        rotateJoint(lArm, -0.55 - hop * 0.25, 0, 0.35);
-        rotateJoint(rArm, -0.55 - hop * 0.25, 0, -0.35);
-        rotateJoint(tail, 0, wag * 0.26, 0);
+        applyJointOffset(state.limbMap.head, -hop * 0.2, wag * 0.12, 0);
+        applyJointOffset(state.limbMap.jaw, hop * 0.18, 0, 0);
+        applyJointOffset(state.limbMap.leftArm, -0.55 - hop * 0.25, 0, 0.35);
+        applyJointOffset(state.limbMap.rightArm, -0.55 - hop * 0.25, 0, -0.35);
+        applyJointOffset(state.limbMap.tail, 0, wag * 0.26, 0);
         if (animTime > 2.0) playAction("idle");
       } else if (animMode === "curious") {
         const tilt = Math.sin(animTime * 4.5);
         dinoMesh.rotation.z = tilt * 0.05;
-        rotateJoint(head, -0.08, tilt * 0.14, tilt * 0.2);
+        applyJointOffset(state.limbMap.head, -0.08, tilt * 0.14, tilt * 0.22);
         if (animTime > 1.5) playAction("idle");
       } else if (animMode === "encourage") {
         const nod = Math.sin(animTime * 6.5);
         dinoMesh.rotation.x = nod * 0.04;
-        rotateJoint(head, nod * 0.2, 0, 0);
+        applyJointOffset(state.limbMap.head, nod * 0.22, 0, 0);
         if (animTime > 1.5) playAction("idle");
       } else if (animMode === "calm") {
         const breath = Math.sin(animTime * (Math.PI / 3));
         dinoMesh.position.y = baseY + breath * 0.032;
-        rotateJoint(head, -breath * 0.06, 0, 0);
-        rotateJoint(tail, 0, breath * 0.06, 0);
+        applyJointOffset(state.limbMap.head, -breath * 0.06, 0, 0);
+        applyJointOffset(state.limbMap.tail, 0, breath * 0.06, 0);
       }
     });
 
@@ -1836,6 +1863,22 @@
       }
     }
 
+    function nudgeSelectedAxis(axis) {
+      const idx = parseInt(document.getElementById("adminJointSelect").value, 10);
+      const item = rigEntries[idx];
+      if (!item) return showToast("Select a bone or node first");
+      const target = (item.kind === "bone" && item.ref.getTransformNode && item.ref.getTransformNode()) || item.ref;
+      if (!target) return showToast("Target has no transform handle");
+      captureBaseline(target);
+      const step = 0.45;
+      const dq = axis === "x"
+        ? BABYLON.Quaternion.RotationAxis(BABYLON.Axis.X, step)
+        : BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, step);
+      target.rotationQuaternion = (target.rotationQuaternion || BABYLON.Quaternion.Identity()).multiply(dq);
+      playGentleBell(587.33);
+      showToast(`Nudged ${item.name} (${axis.toUpperCase()})`);
+    }
+
     document.getElementById("btnAdminGate").onclick = () => {
       if (adminUnlocked) {
         switchTab("admin");
@@ -1861,31 +1904,13 @@
       }
     };
 
-    document.getElementById("btnAdminNudge").onclick = () => {
-      const idx = parseInt(document.getElementById("adminJointSelect").value, 10);
-      const item = rigJoints[idx];
-      if (!item || !item.obj || !item.obj.rotation) return showToast("Select a joint first");
-      try {
-        item.obj.rotationQuaternion = null;
-        item.obj.rotation.x += 0.35;
-        playGentleBell(587.33);
-        showToast(`Nudged ${item.name}`);
-      } catch {
-        showToast(`Unable to rotate ${item.name}`);
-      }
-    };
+    document.getElementById("btnAdminNudgeX").onclick = () => nudgeSelectedAxis("x");
+    document.getElementById("btnAdminNudgeY").onclick = () => nudgeSelectedAxis("y");
 
     document.getElementById("btnAdminResetPose").onclick = () => {
-      rigJoints.forEach((j) => {
-        if (j && j.obj && j.obj.rotation) {
-          try {
-            j.obj.rotationQuaternion = null;
-            j.obj.rotation.set(0, 0, 0);
-          } catch {}
-        }
-      });
+      resetAllJoints();
       playAction("idle");
-      showToast("Reset bone rotations");
+      showToast("Reset bone pose");
     };
 
     document.getElementById("btnAdminCopyList").onclick = async () => {
