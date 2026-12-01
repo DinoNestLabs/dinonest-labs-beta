@@ -726,14 +726,13 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module">
-    const STORAGE_KEY = "dinonest_labs_jurassic_stage_v1";
+  <script>
+    const STORAGE_KEY = "dinonest_labs_stable_v4";
     const DINO_MODEL_FILE = "dino_01.glb";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
     const MODULE_SIZE = 50;
 
-    // Saved bone assignments discovered for Pip (dino_01.glb)
     const DEFAULT_LIMB_MAP = {
       head: "Bone_020",
       jaw: "Bone_033",
@@ -815,7 +814,7 @@
     let state = loadState();
     let adminUnlocked = false;
     let rigEntries = [];
-    const baselineQuats = new WeakMap();
+    const baselineQuats = new Map();
 
     function loadState() {
       try {
@@ -859,7 +858,7 @@
       return Boolean(state.birthdayPreview) || Number(state.birthMonth) === nowMonth;
     }
 
-    // --- Deterministic 50-Unique-Question Generator per Subject & Grade (K–8) ---
+    // --- 50 Unique Questions per Subject & Grade (K–8) ---
     const MODULE_CACHE = {};
 
     function getModuleQuestions(subject, gIdx) {
@@ -1086,153 +1085,15 @@
       } catch {}
     }
 
-    // --- Babylon.js Prehistoric Stage, Animated Scenery & Bone Choreography ---
-    const canvas = document.getElementById("renderCanvas");
-    const engine = new BABYLON.Engine(canvas, true);
-    const scene = new BABYLON.Scene(engine);
-
-    // 3/4 view angle so Pip's face, arms, legs, and tail are all clearly visible
-    const camera = new BABYLON.ArcRotateCamera(
-      "cam",
-      Math.PI / 2.65,
-      Math.PI / 2.35,
-      3.7,
-      new BABYLON.Vector3(0, 0.85, 0),
-      scene
-    );
-    camera.attachControl(canvas, true);
-    camera.lowerRadiusLimit = 1.4;
-    camera.upperRadiusLimit = 9.5;
-
-    const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
-    hemiLight.intensity = 1.25;
-
-    const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.4), scene);
-    dirLight.position = new BABYLON.Vector3(3, 6, 3);
-    dirLight.intensity = 1.05;
-
-    function buildPrehistoricEnvironment() {
-      // Valley ground & mossy dino nest pad
-      const ground = BABYLON.MeshBuilder.CreateGround("valleyGround", { width: 16, height: 16, subdivisions: 8 }, scene);
-      const groundMat = new BABYLON.StandardMaterial("groundMat", scene);
-      groundMat.diffuseColor = new BABYLON.Color3(0.13, 0.29, 0.21);
-      groundMat.specularColor = new BABYLON.Color3(0.05, 0.08, 0.06);
-      ground.material = groundMat;
-      ground.isPickable = false;
-
-      const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 2.05, tessellation: 48 }, scene);
-      pad.position.y = 0.01;
-      pad.rotation.x = Math.PI / 2;
-      const padMat = new BABYLON.StandardMaterial("padMat", scene);
-      padMat.diffuseColor = new BABYLON.Color3(0.18, 0.39, 0.29);
-      pad.material = padMat;
-      pad.isPickable = false;
-
-      // Glowing prehistoric sun / amber orb on the horizon
-      const sun = BABYLON.MeshBuilder.CreateSphere("prehistoricSun", { diameter: 1.5, segments: 24 }, scene);
-      sun.position = new BABYLON.Vector3(-4.2, 3.6, -6.5);
-      const sunMat = new BABYLON.StandardMaterial("sunMat", scene);
-      sunMat.emissiveColor = new BABYLON.Color3(0.96, 0.68, 0.24);
-      sunMat.disableLighting = true;
-      sun.material = sunMat;
-      sun.isPickable = false;
-
-      // Distant volcanic cone & mountain peaks
-      const volcano = BABYLON.MeshBuilder.CreateCylinder("volcanoCone", {
-        diameterTop: 1.45,
-        diameterBottom: 5.2,
-        height: 3.1,
-        tessellation: 24,
-      }, scene);
-      volcano.position = new BABYLON.Vector3(3.4, 1.45, -6.2);
-      const volcanoMat = new BABYLON.StandardMaterial("volcanoMat", scene);
-      volcanoMat.diffuseColor = new BABYLON.Color3(0.14, 0.22, 0.24);
-      volcano.material = volcanoMat;
-      volcano.isPickable = false;
-
-      const craterGlow = BABYLON.MeshBuilder.CreateDisc("craterEmber", { radius: 0.56, tessellation: 24 }, scene);
-      craterGlow.position = new BABYLON.Vector3(3.4, 3.02, -6.2);
-      craterGlow.rotation.x = Math.PI / 2;
-      const craterMat = new BABYLON.StandardMaterial("craterMat", scene);
-      craterMat.emissiveColor = new BABYLON.Color3(0.95, 0.36, 0.12);
-      craterMat.disableLighting = true;
-      craterGlow.material = craterMat;
-      craterGlow.isPickable = false;
-
-      const peakLeft = BABYLON.MeshBuilder.CreateCylinder("peakLeft", {
-        diameterTop: 0.4,
-        diameterBottom: 4.4,
-        height: 2.3,
-        tessellation: 18,
-      }, scene);
-      peakLeft.position = new BABYLON.Vector3(-2.6, 1.05, -6.8);
-      peakLeft.material = volcanoMat;
-      peakLeft.isPickable = false;
-
-      // Swaying prehistoric fern fronds & river boulders around the clearing
-      const fernMat = new BABYLON.StandardMaterial("fernMat", scene);
-      fernMat.diffuseColor = new BABYLON.Color3(0.24, 0.68, 0.48);
-
-      const rockMat = new BABYLON.StandardMaterial("rockMat", scene);
-      rockMat.diffuseColor = new BABYLON.Color3(0.27, 0.34, 0.33);
-
-      const swayingFronds = [];
-      const frondSpots = [
-        [-1.85, 0.15, -0.6],
-        [-1.55, 0.12, 1.15],
-        [1.85, 0.15, -0.5],
-        [1.6, 0.12, 1.2],
-        [-0.85, 0.1, -2.2],
-        [0.95, 0.1, -2.35],
-      ];
-
-      frondSpots.forEach(([x, y, z], idx) => {
-        const frond = BABYLON.MeshBuilder.CreateBox(`fern_${idx}`, { width: 0.16, height: 0.65, depth: 0.05 }, scene);
-        frond.position = new BABYLON.Vector3(x, y + 0.25, z);
-        frond.rotation.z = idx % 2 === 0 ? 0.38 : -0.38;
-        frond.material = fernMat;
-        frond.isPickable = false;
-        swayingFronds.push({ mesh: frond, phase: idx * 0.9 });
-      });
-
-      const rockSpots = [
-        [-2.1, 0.18, 0.35],
-        [2.15, 0.2, 0.42],
-        [-1.2, 0.14, -1.75],
-      ];
-      rockSpots.forEach(([x, y, z], idx) => {
-        const rock = BABYLON.MeshBuilder.CreateSphere(`boulder_${idx}`, { diameter: 0.55, segments: 12 }, scene);
-        rock.position = new BABYLON.Vector3(x, y, z);
-        rock.scaling = new BABYLON.Vector3(1.2, 0.72, 1.0);
-        rock.material = rockMat;
-        rock.isPickable = false;
-      });
-
-      // Floating golden amber spores drifting softly in the valley air
-      const spores = [];
-      const sporeMat = new BABYLON.StandardMaterial("sporeMat", scene);
-      sporeMat.emissiveColor = new BABYLON.Color3(1.0, 0.82, 0.34);
-      sporeMat.disableLighting = true;
-
-      for (let i = 0; i < 14; i++) {
-        const sp = BABYLON.MeshBuilder.CreateSphere(`spore_${i}`, { diameter: 0.055, segments: 8 }, scene);
-        const startX = -2.4 + ((i * 37) % 48) * 0.1;
-        const startY = 0.4 + ((i * 19) % 18) * 0.12;
-        const startZ = -1.8 + ((i * 29) % 34) * 0.1;
-        sp.position = new BABYLON.Vector3(startX, startY, startZ);
-        sp.material = sporeMat;
-        sp.isPickable = false;
-        spores.push({ mesh: sp, baseX: startX, baseY: startY, baseZ: startZ, phase: i * 0.7 });
-      }
-
-      return { swayingFronds, spores, craterMat };
-    }
-
-    const envAnim = buildPrehistoricEnvironment();
-
+    // --- Safe Babylon.js Prehistoric Stage & Model Loader ---
+    let engine = null;
+    let scene = null;
     let dinoMesh = null;
     let dinoSkeleton = null;
     let dinoNodes = [];
+    let swayingFronds = [];
+    let spores = [];
+    let craterMat = null;
     let baseY = 0;
     let animMode = "idle";
     let animTime = 0;
@@ -1254,7 +1115,7 @@
     }
 
     function applyJointOffset(name, x, y, z) {
-      if (!name) return;
+      if (!name || !window.BABYLON) return;
       const node = dinoNodes.find((n) => n && n.name === name);
       if (node) {
         captureBaseline(node);
@@ -1287,6 +1148,118 @@
       });
     }
 
+    function buildPrehistoricEnvironment() {
+      if (!scene || !window.BABYLON) return;
+      swayingFronds = [];
+      spores = [];
+      craterMat = null;
+
+      const ground = BABYLON.MeshBuilder.CreateGround("valleyGround", { width: 16, height: 16 }, scene);
+      const groundMat = new BABYLON.StandardMaterial("groundMat", scene);
+      groundMat.diffuseColor = new BABYLON.Color3(0.14, 0.31, 0.22);
+      ground.material = groundMat;
+      ground.isPickable = false;
+
+      const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 2.05, tessellation: 48 }, scene);
+      pad.position.y = 0.01;
+      pad.rotation.x = Math.PI / 2;
+      const padMat = new BABYLON.StandardMaterial("padMat", scene);
+      padMat.diffuseColor = new BABYLON.Color3(0.19, 0.41, 0.3);
+      pad.material = padMat;
+      pad.isPickable = false;
+
+      const sun = BABYLON.MeshBuilder.CreateSphere("prehistoricSun", { diameter: 1.5 }, scene);
+      sun.position = new BABYLON.Vector3(-4.0, 3.5, -6.2);
+      const sunMat = new BABYLON.StandardMaterial("sunMat", scene);
+      sunMat.emissiveColor = new BABYLON.Color3(0.96, 0.68, 0.24);
+      sunMat.disableLighting = true;
+      sun.material = sunMat;
+      sun.isPickable = false;
+
+      const volcano = BABYLON.MeshBuilder.CreateCylinder("volcanoCone", {
+        diameterTop: 1.4,
+        diameterBottom: 5.0,
+        height: 3.0,
+        tessellation: 24,
+      }, scene);
+      volcano.position = new BABYLON.Vector3(3.3, 1.5, -6.0);
+      const volcanoMat = new BABYLON.StandardMaterial("volcanoMat", scene);
+      volcanoMat.diffuseColor = new BABYLON.Color3(0.15, 0.24, 0.26);
+      volcano.material = volcanoMat;
+      volcano.isPickable = false;
+
+      const craterGlow = BABYLON.MeshBuilder.CreateDisc("craterEmber", { radius: 0.52, tessellation: 24 }, scene);
+      craterGlow.position = new BABYLON.Vector3(3.3, 3.02, -6.0);
+      craterGlow.rotation.x = Math.PI / 2;
+      craterMat = new BABYLON.StandardMaterial("craterMat", scene);
+      craterMat.emissiveColor = new BABYLON.Color3(0.95, 0.36, 0.12);
+      craterMat.disableLighting = true;
+      craterGlow.material = craterMat;
+      craterGlow.isPickable = false;
+
+      const peakLeft = BABYLON.MeshBuilder.CreateCylinder("peakLeft", {
+        diameterTop: 0.4,
+        diameterBottom: 4.2,
+        height: 2.2,
+        tessellation: 18,
+      }, scene);
+      peakLeft.position = new BABYLON.Vector3(-2.5, 1.1, -6.5);
+      peakLeft.material = volcanoMat;
+      peakLeft.isPickable = false;
+
+      const fernMat = new BABYLON.StandardMaterial("fernMat", scene);
+      fernMat.diffuseColor = new BABYLON.Color3(0.25, 0.72, 0.5);
+
+      const frondSpots = [
+        [-1.85, 0.35, -0.6],
+        [-1.55, 0.32, 1.15],
+        [1.85, 0.35, -0.5],
+        [1.6, 0.32, 1.2],
+        [-0.85, 0.3, -2.2],
+        [0.95, 0.3, -2.35],
+      ];
+
+      frondSpots.forEach(([x, y, z], idx) => {
+        const frond = BABYLON.MeshBuilder.CreateBox(`fern_${idx}`, { width: 0.16, height: 0.65, depth: 0.05 }, scene);
+        frond.position = new BABYLON.Vector3(x, y, z);
+        frond.rotation.z = idx % 2 === 0 ? 0.38 : -0.38;
+        frond.material = fernMat;
+        frond.isPickable = false;
+        swayingFronds.push({ mesh: frond, phase: idx * 0.9 });
+      });
+
+      const rockMat = new BABYLON.StandardMaterial("rockMat", scene);
+      rockMat.diffuseColor = new BABYLON.Color3(0.28, 0.36, 0.35);
+
+      const rockSpots = [
+        [-2.1, 0.18, 0.35],
+        [2.15, 0.2, 0.42],
+        [-1.2, 0.14, -1.75],
+      ];
+      rockSpots.forEach(([x, y, z], idx) => {
+        const rock = BABYLON.MeshBuilder.CreateSphere(`boulder_${idx}`, { diameter: 0.55 }, scene);
+        rock.position = new BABYLON.Vector3(x, y, z);
+        rock.scaling = new BABYLON.Vector3(1.2, 0.72, 1.0);
+        rock.material = rockMat;
+        rock.isPickable = false;
+      });
+
+      const sporeMat = new BABYLON.StandardMaterial("sporeMat", scene);
+      sporeMat.emissiveColor = new BABYLON.Color3(1.0, 0.82, 0.34);
+      sporeMat.disableLighting = true;
+
+      for (let i = 0; i < 14; i++) {
+        const sp = BABYLON.MeshBuilder.CreateSphere(`spore_${i}`, { diameter: 0.055 }, scene);
+        const startX = -2.4 + ((i * 37) % 48) * 0.1;
+        const startY = 0.4 + ((i * 19) % 18) * 0.12;
+        const startZ = -1.8 + ((i * 29) % 34) * 0.1;
+        sp.position = new BABYLON.Vector3(startX, startY, startZ);
+        sp.material = sporeMat;
+        sp.isPickable = false;
+        spores.push({ mesh: sp, baseX: startX, baseY: startY, baseZ: startZ, phase: i * 0.7 });
+      }
+    }
+
     function refreshAdminRigUI(res) {
       rigEntries = [];
       const lines = [];
@@ -1301,7 +1274,7 @@
         lines.push(`[B${i}] ${b.name} ${fmtVec(pos)}`);
       });
 
-      const nodes = Array.isArray(res && res.transformNodes) ? res.transformNodes : (scene.transformNodes || []);
+      const nodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : ((scene && scene.transformNodes) || []);
       nodes.forEach((n, i) => {
         if (!n) return;
         captureBaseline(n);
@@ -1336,6 +1309,10 @@
 
     async function loadDinoModel() {
       const statusEl = document.getElementById("glbStatus");
+      if (!scene || !window.BABYLON || !BABYLON.SceneLoader) {
+        statusEl.textContent = `${getActiveDino().name} is cheering you on!`;
+        return;
+      }
       try {
         if (dinoMesh) {
           dinoMesh.dispose();
@@ -1351,7 +1328,7 @@
         }
         dinoMesh = (res && Array.isArray(res.meshes) && res.meshes[0]) ? res.meshes[0] : null;
         dinoSkeleton = (res && Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
-        dinoNodes = Array.isArray(res && res.transformNodes) ? res.transformNodes : (scene.transformNodes || []);
+        dinoNodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : (scene.transformNodes || []);
 
         if (dinoMesh) {
           dinoMesh.rotationQuaternion = null;
@@ -1388,92 +1365,132 @@
       document.getElementById("animBadge").textContent = badgeText[mode] || "Waiting";
     }
 
-    scene.registerBeforeRender(() => {
-      const dt = Math.min(0.05, engine.getDeltaTime() * 0.001);
-      worldClock += dt;
+    function initBabylonStage() {
+      try {
+        if (!window.BABYLON) return;
+        const canvas = document.getElementById("renderCanvas");
+        engine = new BABYLON.Engine(canvas, true);
+        scene = new BABYLON.Scene(engine);
 
-      // Animate prehistoric scenery continuously
-      if (envAnim && envAnim.swayingFronds) {
-        envAnim.swayingFronds.forEach((f) => {
-          f.mesh.rotation.z = (f.phase % 2 === 0 ? 0.38 : -0.38) + Math.sin(worldClock * 1.6 + f.phase) * 0.07;
+        const camera = new BABYLON.ArcRotateCamera(
+          "cam",
+          Math.PI / 2.65,
+          Math.PI / 2.35,
+          3.7,
+          new BABYLON.Vector3(0, 0.85, 0),
+          scene
+        );
+        camera.attachControl(canvas, true);
+        camera.lowerRadiusLimit = 1.4;
+        camera.upperRadiusLimit = 9.5;
+
+        const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+        hemiLight.intensity = 1.25;
+
+        const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.4), scene);
+        dirLight.position = new BABYLON.Vector3(3, 6, 3);
+        dirLight.intensity = 1.05;
+
+        buildPrehistoricEnvironment();
+
+        scene.registerBeforeRender(() => {
+          try {
+            const dt = engine ? Math.min(0.05, engine.getDeltaTime() * 0.001) : 0.016;
+            worldClock += dt;
+
+            swayingFronds.forEach((f) => {
+              if (f && f.mesh) {
+                f.mesh.rotation.z = (f.phase % 2 === 0 ? 0.38 : -0.38) + Math.sin(worldClock * 1.6 + f.phase) * 0.07;
+              }
+            });
+            spores.forEach((s) => {
+              if (s && s.mesh) {
+                s.mesh.position.x = s.baseX + Math.sin(worldClock * 0.8 + s.phase) * 0.18;
+                s.mesh.position.y = s.baseY + ((worldClock * 0.16 + s.phase) % 0.95);
+                s.mesh.position.z = s.baseZ + Math.cos(worldClock * 0.7 + s.phase) * 0.18;
+              }
+            });
+            if (craterMat) {
+              const pulse = 0.8 + Math.sin(worldClock * 2.2) * 0.2;
+              craterMat.emissiveColor = new BABYLON.Color3(0.95 * pulse, 0.36 * pulse, 0.12 * pulse);
+            }
+
+            if (!dinoMesh || !dinoMesh.position || !dinoMesh.rotation) return;
+            animTime += dt;
+
+            if (animMode === "idle") {
+              const wave = Math.sin(animTime * 2.2);
+              const tailSwing = Math.sin(animTime * 2.5);
+              dinoMesh.position.y = baseY + wave * 0.02;
+              dinoMesh.rotation.z = wave * 0.015;
+              applyJointOffset(state.limbMap.head, wave * 0.06, Math.sin(animTime * 1.1) * 0.14, 0);
+              applyJointOffset(state.limbMap.jaw, -0.05 - Math.max(0, wave) * 0.05, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, wave * 0.08, 0, -0.06);
+              applyJointOffset(state.limbMap.rightArm, -wave * 0.08, 0, 0.06);
+              applyJointOffset(state.limbMap.tail, 0.08, tailSwing * 0.36, tailSwing * 0.22);
+              applyJointOffset("Bone_017", 0.05, tailSwing * 0.3, tailSwing * 0.18);
+            } else if (animMode === "setComplete") {
+              const jump = Math.abs(Math.sin(animTime * 5.2));
+              const wag = Math.sin(animTime * 15);
+              dinoMesh.position.y = baseY + jump * 0.48;
+              dinoMesh.rotation.z = wag * 0.09;
+              applyJointOffset(state.limbMap.head, -0.22 - jump * 0.2, wag * 0.15, 0);
+              applyJointOffset(state.limbMap.jaw, -0.34 - jump * 0.22, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, -0.85 - jump * 0.32, 0, -0.52);
+              applyJointOffset(state.limbMap.rightArm, -0.85 - jump * 0.32, 0, 0.52);
+              applyJointOffset(state.limbMap.leftLeg, wag * 0.42, 0, 0);
+              applyJointOffset(state.limbMap.rightLeg, -wag * 0.42, 0, 0);
+              applyJointOffset(state.limbMap.tail, 0.18, wag * 0.78, wag * 0.48);
+              applyJointOffset("Bone_017", 0.12, wag * 0.68, wag * 0.42);
+              applyJointOffset("Bone_015", 0.08, wag * 0.55, wag * 0.35);
+              if (animTime > 2.7) playAction("idle");
+            } else if (animMode === "celebrate") {
+              const hop = Math.abs(Math.sin(animTime * 6.5));
+              const wag = Math.sin(animTime * 11);
+              dinoMesh.position.y = baseY + hop * 0.26;
+              dinoMesh.rotation.z = wag * 0.07;
+              applyJointOffset(state.limbMap.head, -hop * 0.2, wag * 0.12, 0);
+              applyJointOffset(state.limbMap.jaw, -0.26 - hop * 0.18, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, -0.58 - hop * 0.25, 0, -0.38);
+              applyJointOffset(state.limbMap.rightArm, -0.58 - hop * 0.25, 0, 0.38);
+              applyJointOffset(state.limbMap.tail, 0.12, wag * 0.58, wag * 0.36);
+              applyJointOffset("Bone_017", 0.08, wag * 0.46, wag * 0.28);
+              if (animTime > 1.8) playAction("idle");
+            } else if (animMode === "hint") {
+              const tilt = Math.sin(animTime * 4.5);
+              dinoMesh.rotation.z = tilt * 0.04;
+              applyJointOffset(state.limbMap.head, -0.1, tilt * 0.16, tilt * 0.26);
+              applyJointOffset(state.limbMap.jaw, -0.12, 0, 0);
+              applyJointOffset(state.limbMap.rightArm, -0.65, 0, 0.35);
+              applyJointOffset(state.limbMap.tail, 0.06, tilt * 0.32, tilt * 0.2);
+              if (animTime > 1.8) playAction("idle");
+            } else if (animMode === "encourage") {
+              const nod = Math.sin(animTime * 6.5);
+              dinoMesh.rotation.x = nod * 0.04;
+              applyJointOffset(state.limbMap.head, nod * 0.24, 0, 0);
+              applyJointOffset(state.limbMap.tail, 0.05, nod * 0.22, 0);
+              if (animTime > 1.5) playAction("idle");
+            } else if (animMode === "calm") {
+              const breath = Math.sin(animTime * (Math.PI / 3));
+              dinoMesh.position.y = baseY + breath * 0.035;
+              applyJointOffset(state.limbMap.head, -breath * 0.08, 0, 0);
+              applyJointOffset(state.limbMap.leftArm, breath * 0.06, 0, -0.06);
+              applyJointOffset(state.limbMap.rightArm, breath * 0.06, 0, 0.06);
+              applyJointOffset(state.limbMap.tail, 0.04, breath * 0.18, 0);
+            }
+          } catch {}
         });
-      }
-      if (envAnim && envAnim.spores) {
-        envAnim.spores.forEach((s) => {
-          s.mesh.position.x = s.baseX + Math.sin(worldClock * 0.8 + s.phase) * 0.18;
-          s.mesh.position.y = s.baseY + ((worldClock * 0.16 + s.phase) % 0.95);
-          s.mesh.position.z = s.baseZ + Math.cos(worldClock * 0.7 + s.phase) * 0.18;
+
+        engine.runRenderLoop(() => {
+          try {
+            if (scene && scene.activeCamera) scene.render();
+          } catch {}
         });
-      }
-      if (envAnim && envAnim.craterMat) {
-        const pulse = 0.8 + Math.sin(worldClock * 2.2) * 0.2;
-        envAnim.craterMat.emissiveColor = new BABYLON.Color3(0.95 * pulse, 0.36 * pulse, 0.12 * pulse);
-      }
-
-      if (!dinoMesh || !dinoMesh.position || !dinoMesh.rotation) return;
-      animTime += dt;
-
-      if (animMode === "idle") {
-        const wave = Math.sin(animTime * 2.2);
-        const tailSwing = Math.sin(animTime * 2.5);
-        dinoMesh.position.y = baseY + wave * 0.02;
-        dinoMesh.rotation.z = wave * 0.015;
-        applyJointOffset(state.limbMap.head, wave * 0.06, Math.sin(animTime * 1.1) * 0.14, 0);
-        applyJointOffset(state.limbMap.jaw, -0.05 - Math.max(0, wave) * 0.05, 0, 0);
-        applyJointOffset(state.limbMap.leftArm, wave * 0.08, 0, -0.06);
-        applyJointOffset(state.limbMap.rightArm, -wave * 0.08, 0, 0.06);
-        applyJointOffset(state.limbMap.tail, 0.08, tailSwing * 0.36, tailSwing * 0.22);
-        applyJointOffset("Bone_017", 0.05, tailSwing * 0.3, tailSwing * 0.18);
-      } else if (animMode === "setComplete") {
-        const jump = Math.abs(Math.sin(animTime * 5.2));
-        const wag = Math.sin(animTime * 15);
-        dinoMesh.position.y = baseY + jump * 0.48;
-        dinoMesh.rotation.z = wag * 0.09;
-        applyJointOffset(state.limbMap.head, -0.22 - jump * 0.2, wag * 0.15, 0);
-        applyJointOffset(state.limbMap.jaw, -0.34 - jump * 0.22, 0, 0);
-        applyJointOffset(state.limbMap.leftArm, -0.85 - jump * 0.32, 0, -0.52);
-        applyJointOffset(state.limbMap.rightArm, -0.85 - jump * 0.32, 0, 0.52);
-        applyJointOffset(state.limbMap.leftLeg, wag * 0.42, 0, 0);
-        applyJointOffset(state.limbMap.rightLeg, -wag * 0.42, 0, 0);
-        applyJointOffset(state.limbMap.tail, 0.18, wag * 0.78, wag * 0.48);
-        applyJointOffset("Bone_017", 0.12, wag * 0.68, wag * 0.42);
-        applyJointOffset("Bone_015", 0.08, wag * 0.55, wag * 0.35);
-        if (animTime > 2.7) playAction("idle");
-      } else if (animMode === "celebrate") {
-        const hop = Math.abs(Math.sin(animTime * 6.5));
-        const wag = Math.sin(animTime * 11);
-        dinoMesh.position.y = baseY + hop * 0.26;
-        dinoMesh.rotation.z = wag * 0.07;
-        applyJointOffset(state.limbMap.head, -hop * 0.2, wag * 0.12, 0);
-        applyJointOffset(state.limbMap.jaw, -0.26 - hop * 0.18, 0, 0);
-        applyJointOffset(state.limbMap.leftArm, -0.58 - hop * 0.25, 0, -0.38);
-        applyJointOffset(state.limbMap.rightArm, -0.58 - hop * 0.25, 0, 0.38);
-        applyJointOffset(state.limbMap.tail, 0.12, wag * 0.58, wag * 0.36);
-        applyJointOffset("Bone_017", 0.08, wag * 0.46, wag * 0.28);
-        if (animTime > 1.8) playAction("idle");
-      } else if (animMode === "hint") {
-        const tilt = Math.sin(animTime * 4.5);
-        dinoMesh.rotation.z = tilt * 0.04;
-        applyJointOffset(state.limbMap.head, -0.1, tilt * 0.16, tilt * 0.26);
-        applyJointOffset(state.limbMap.jaw, -0.12, 0, 0);
-        applyJointOffset(state.limbMap.rightArm, -0.65, 0, 0.35);
-        applyJointOffset(state.limbMap.tail, 0.06, tilt * 0.32, tilt * 0.2);
-        if (animTime > 1.8) playAction("idle");
-      } else if (animMode === "encourage") {
-        const nod = Math.sin(animTime * 6.5);
-        dinoMesh.rotation.x = nod * 0.04;
-        applyJointOffset(state.limbMap.head, nod * 0.24, 0, 0);
-        applyJointOffset(state.limbMap.tail, 0.05, nod * 0.22, 0);
-        if (animTime > 1.5) playAction("idle");
-      } else if (animMode === "calm") {
-        const breath = Math.sin(animTime * (Math.PI / 3));
-        dinoMesh.position.y = baseY + breath * 0.035;
-        applyJointOffset(state.limbMap.head, -breath * 0.08, 0, 0);
-        applyJointOffset(state.limbMap.leftArm, breath * 0.06, 0, -0.06);
-        applyJointOffset(state.limbMap.rightArm, breath * 0.06, 0, 0.06);
-        applyJointOffset(state.limbMap.tail, 0.04, breath * 0.18, 0);
-      }
-    });
+        window.addEventListener("resize", () => {
+          try { engine.resize(); } catch {}
+        });
+      } catch {}
+    }
 
     // --- Auto-Advancing 50-Question Module Engine ---
     let currentQ = null;
@@ -2385,7 +2402,7 @@
     function nudgeSelectedAxis(axis) {
       const idx = parseInt(document.getElementById("adminJointSelect").value, 10);
       const item = rigEntries[idx];
-      if (!item) return showToast("Select a bone or node first");
+      if (!item || !window.BABYLON) return showToast("Select a bone or node first");
       const target = (item.kind === "bone" && item.ref.getTransformNode && item.ref.getTransformNode()) || item.ref;
       if (!target) return showToast("Target has no transform handle");
       captureBaseline(target);
@@ -2398,48 +2415,246 @@
       showToast(`Nudged ${item.name} (${axis.toUpperCase()})`);
     }
 
-    document.getElementById("btnAdminGate").onclick = () => {
-      if (adminUnlocked) {
-        switchTab("admin");
-        return;
-      }
-      document.getElementById("adminPasscodeInput").value = "";
-      document.getElementById("adminModal").classList.add("open");
-      document.getElementById("adminPasscodeInput").focus();
-    };
+    function bindAllControls() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+      });
 
-    document.getElementById("btnCancelPasscode").onclick = () => {
-      document.getElementById("adminModal").classList.remove("open");
-    };
+      document.getElementById("btnAdminGate").onclick = () => {
+        if (adminUnlocked) {
+          switchTab("admin");
+          return;
+        }
+        document.getElementById("adminPasscodeInput").value = "";
+        document.getElementById("adminModal").classList.add("open");
+        document.getElementById("adminPasscodeInput").focus();
+      };
 
-    document.getElementById("btnSubmitPasscode").onclick = () => {
-      const entered = document.getElementById("adminPasscodeInput").value;
-      if (entered === (state.adminPasscode || "dino-admin")) {
+      document.getElementById("btnCancelPasscode").onclick = () => {
         document.getElementById("adminModal").classList.remove("open");
-        setAdminMode(true);
-        showToast("Admin mode unlocked");
-      } else {
-        showToast("Incorrect passcode");
-      }
-    };
+      };
 
-    document.getElementById("btnAdminNudgeX").onclick = () => nudgeSelectedAxis("x");
-    document.getElementById("btnAdminNudgeY").onclick = () => nudgeSelectedAxis("y");
+      document.getElementById("btnSubmitPasscode").onclick = () => {
+        const entered = document.getElementById("adminPasscodeInput").value;
+        if (entered === (state.adminPasscode || "dino-admin")) {
+          document.getElementById("adminModal").classList.remove("open");
+          setAdminMode(true);
+          showToast("Admin mode unlocked");
+        } else {
+          showToast("Incorrect passcode");
+        }
+      };
 
-    document.getElementById("btnAdminResetPose").onclick = () => {
-      resetAllJoints();
-      playAction("idle");
-      showToast("Reset bone pose");
-    };
+      document.getElementById("btnAdminNudgeX").onclick = () => nudgeSelectedAxis("x");
+      document.getElementById("btnAdminNudgeY").onclick = () => nudgeSelectedAxis("y");
 
-    document.getElementById("btnAdminCopyList").onclick = async () => {
-      const txt = document.getElementById("adminBoneDump").textContent;
-      try {
-        await navigator.clipboard.writeText(txt);
-        showToast("Copied bone list");
-      } catch {
-        showToast("Select and copy from box");
-      }
-    };
+      document.getElementById("btnAdminResetPose").onclick = () => {
+        resetAllJoints();
+        playAction("idle");
+        showToast("Reset bone pose");
+      };
 
-    document.getElement
+      document.getElementById("btnAdminCopyList").onclick = async () => {
+        const txt = document.getElementById("adminBoneDump").textContent;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("Copied bone list");
+        } catch {
+          showToast("Select and copy from box");
+        }
+      };
+
+      document.getElementById("btnSaveLimbRoles").onclick = () => {
+        document.querySelectorAll("#adminRoleGrid select").forEach((sel) => {
+          state.limbMap[sel.getAttribute("data-limb-role")] = sel.value;
+        });
+        saveState();
+        playAction("idle");
+        showToast("Saved limb roles");
+      };
+
+      document.getElementById("btnTestLeapRole").onclick = () => {
+        playGentleBell(783.99);
+        playAction("setComplete");
+      };
+
+      document.getElementById("btnUpdatePasscode").onclick = () => {
+        const nextCode = document.getElementById("newPasscodeInput").value.trim();
+        if (!nextCode) return showToast("Enter a passcode first");
+        state.adminPasscode = nextCode;
+        document.getElementById("newPasscodeInput").value = "";
+        saveState();
+        showToast("Admin passcode updated");
+      };
+
+      document.getElementById("btnLockAdmin").onclick = () => {
+        setAdminMode(false);
+        showToast("Admin locked");
+      };
+
+      document.getElementById("btnCheerStage").onclick = () => {
+        playGentleBell(783.99);
+        playAction("setComplete");
+      };
+      document.getElementById("btnCalmStage").onclick = () => playAction("calm");
+      document.getElementById("btnHatchStage").onclick = hatchReadyEgg;
+      document.getElementById("btnHatch").onclick = hatchReadyEgg;
+
+      document.getElementById("btnIncubate").onclick = () => {
+        if (state.amber < 25) return showToast("Need 25 Amber Shards!");
+        state.amber -= 25;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 25);
+        playAction("hint");
+        renderHUD();
+        saveState();
+      };
+
+      document.getElementById("btnBuyAccessory").onclick = () => {
+        if (state.amber < 15) return showToast("Need 15 Amber Shards!");
+        const locked = ACCESSORIES.filter((a) => !state.ownedAccessories.includes(a.id));
+        if (!locked.length) return showToast("All accessories already unlocked!");
+        state.amber -= 15;
+        const pick = locked[Math.floor(Math.random() * locked.length)];
+        state.ownedAccessories.push(pick.id);
+        state.equippedAccessories.push(pick.id);
+        playGentleBell(783.99);
+        playAction("celebrate");
+        renderHUD();
+        saveState();
+        showToast(`Unlocked & equipped ${pick.name}!`);
+      };
+
+      document.getElementById("btnClaimGame").onclick = () => {
+        state.xp += 15;
+        state.amber += 15;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 15);
+        playGentleBell(783.99);
+        playAction("celebrate");
+        renderHUD();
+        saveState();
+        showToast("+15 Amber & +15 XP!");
+      };
+
+      document.getElementById("subjectSelect").onchange = () => {
+        playAction("hint");
+        loadActiveModuleQuestion();
+      };
+      document.getElementById("gradeSelect").onchange = () => {
+        playAction("hint");
+        loadActiveModuleQuestion();
+      };
+      document.getElementById("btnHint").onclick = () => {
+        if (currentQ) {
+          playGentleBell(587.33);
+          playAction("hint");
+          document.getElementById("qFeedback").textContent = `Pip's Hint: ${currentQ.hint}`;
+        }
+      };
+
+      document.querySelectorAll("[data-mood]").forEach((btn) => {
+        btn.onclick = () => {
+          const m = btn.getAttribute("data-mood");
+          const advice = {
+            calm: "Steady & Calm: Enjoy Pip's calm rhythm or rake gentle waves in the Zen Garden.",
+            wiggly: "Wiggly / High Energy: Try the Dragonfly Lamp Jar or tap Pop-It bells!",
+            loud: "Sensory Overload: Try 4-4-4 Dino Breathing and tap stars quietly.",
+            worried: "Worried / Stuck: Try the 5-4-3-2-1 Grounding Nest step-by-step below.",
+            tired: "Low Battery / Tired: Take slow breaths alongside Pip at your own pace.",
+          };
+          document.getElementById("moodAdvice").textContent = advice[m];
+          playAction("calm");
+        };
+      });
+
+      document.getElementById("btnStartBreath").onclick = startBreathing;
+      document.getElementById("btnStopBreath").onclick = stopBreathing;
+      document.getElementById("btnResetStars").onclick = setupStars;
+
+      document.getElementById("btnNextGrounding").onclick = () => {
+        groundingIdx = (groundingIdx + 1) % GROUNDING_STEPS.length;
+        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[groundingIdx];
+        playGentleBell(587.33);
+        playAction("calm");
+      };
+      document.getElementById("btnResetGrounding").onclick = () => {
+        groundingIdx = 0;
+        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[0];
+      };
+
+      document.getElementById("btnRelightCandles").onclick = () => {
+        state.candlesLit = [true, true, true, true, true];
+        renderBirthdayParty();
+        saveState();
+      };
+      document.getElementById("btnBirthdayDance").onclick = () => {
+        playGentleBell(880.0);
+        playAction("setComplete");
+      };
+
+      document.getElementById("birthMonthSelect").onchange = (e) => {
+        state.birthMonth = Number(e.target.value);
+        renderBirthdayParty();
+        saveState();
+        showToast("Saved learner birth month");
+      };
+
+      document.getElementById("btnToggleBirthdayPreview").onclick = () => {
+        state.birthdayPreview = !state.birthdayPreview;
+        renderBirthdayParty();
+        saveState();
+        if (state.birthdayPreview) {
+          switchTab("birthday");
+          showToast("Birthday Party preview unlocked!");
+        } else {
+          showToast("Birthday preview turned off");
+        }
+      };
+
+      document.getElementById("btnParentAdvanceGrade").onclick = () => {
+        if (state.gradeIndex < GRADES.length - 1) {
+          state.gradeIndex += 1;
+          state.assessments.unshift({
+            date: new Date().toLocaleDateString(),
+            subject: "Grade Advancement",
+            grade: GRADES[state.gradeIndex],
+            result: `Advanced to Grade ${GRADES[state.gradeIndex]}`,
+          });
+          playAction("setComplete");
+          renderHUD();
+          renderParentView();
+          loadActiveModuleQuestion();
+          saveState();
+          showToast(`Advanced to Grade ${GRADES[state.gradeIndex]}!`);
+        }
+      };
+
+      document.getElementById("btnParentReset").onclick = () => {
+        const keepPass = state.adminPasscode || "dino-admin";
+        state = defaultState();
+        state.adminPasscode = keepPass;
+        localStorage.removeItem(STORAGE_KEY);
+        renderHUD();
+        renderParentView();
+        loadActiveModuleQuestion();
+        showToast("Progress reset");
+      };
+
+      document.getElementById("btnRefreshReport").onclick = () => {
+        document.getElementById("reportPreview").value = makeReportText();
+      };
+      document.getElementById("btnSendReport").onclick = sendAssessmentEmail;
+    }
+
+    // --- Boot ---
+    bindAllControls();
+    renderGamesMenu();
+    openMiniGame(selectedGame);
+    renderDinoActivities();
+    setupStars();
+    loadActiveModuleQuestion();
+    renderHUD();
+    initBabylonStage();
+    loadDinoModel();
+  </script>
+</body>
+</html>
