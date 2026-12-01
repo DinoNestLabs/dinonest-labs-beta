@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
-  <title>DinoNest Labs — K–8 Jurassic Learning &amp; Companion World</title>
+  <title>DinoNest Labs — Pokémon-Style Jurassic RPG &amp; K–8 Learning World</title>
   <style>
     :root {
       --bg-obsidian: #08120f;
@@ -18,7 +18,7 @@
       --rose: #ff758f;
       --text: #f4f9f6;
       --muted: #b0c7bd;
-      --line: rgba(245, 176, 65, 0.2);
+      --line: rgba(245, 176, 65, 0.22);
       --line-soft: rgba(255, 255, 255, 0.12);
     }
 
@@ -97,10 +97,10 @@
 
     .app-layout {
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.4fr);
+      grid-template-columns: minmax(320px, 1fr) minmax(400px, 1.45fr);
       gap: 16px;
       padding: 16px 20px 30px;
-      max-width: 1500px;
+      max-width: 1520px;
       width: 100%;
       margin: 0 auto;
       flex: 1;
@@ -123,7 +123,7 @@
     .canvas-wrap {
       position: relative;
       width: 100%;
-      height: 375px;
+      height: 365px;
       border-radius: 13px;
       overflow: hidden;
       border: 1px solid var(--line);
@@ -215,6 +215,66 @@
       color: var(--fern);
       font-size: 0.78rem;
       font-weight: 700;
+    }
+
+    /* Pokemon Overworld & Classic RPG Dialogue Frame */
+    .overworld-canvas {
+      width: 100%;
+      height: 225px;
+      border-radius: 12px;
+      border: 2px solid rgba(245, 176, 65, 0.45);
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .dpad-cluster {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 34px);
+      gap: 4px;
+    }
+
+    .dpad-btn {
+      background: var(--bg-tile);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active { background: var(--amber); color: #141814; }
+
+    .rpg-dialogue-box {
+      background: #081713;
+      border: 2px solid var(--amber);
+      box-shadow: inset 0 0 0 2px rgba(72, 201, 176, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .badge-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .badge-chip {
+      background: #0c1d18;
+      border: 1px solid var(--line-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge-chip.earned {
+      background: rgba(245, 176, 65, 0.18);
+      border-color: var(--amber);
+      color: var(--amber);
     }
 
     .choice-btn {
@@ -316,66 +376,6 @@
       box-shadow: 0 0 18px var(--amber);
     }
 
-    .backpack-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: #0b1915;
-      border: 1px solid var(--line-soft);
-    }
-
-    .loot-chip {
-      background: var(--bg-tile);
-      border: 1px solid rgba(245, 176, 65, 0.35);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    /* Pokemon-Style Field Quest Dialogue Box */
-    .poke-quest-box {
-      margin-top: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #091814;
-      border: 2px solid var(--amber);
-      box-shadow: inset 0 0 0 2px rgba(72, 201, 176, 0.25);
-    }
-
-    .quest-step-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0;
-    }
-
-    .quest-step-pill {
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--bg-tile);
-      color: var(--muted);
-      border: 1px solid var(--line-soft);
-    }
-
-    .quest-step-pill.done {
-      background: rgba(72, 201, 176, 0.24);
-      color: var(--fern);
-      border-color: var(--fern);
-    }
-
-    .quest-step-pill.current {
-      background: rgba(245, 176, 65, 0.25);
-      color: var(--amber);
-      border-color: var(--amber);
-    }
-
     .star-sky {
       position: relative;
       height: 185px;
@@ -465,12 +465,12 @@
   <header>
     <div class="brand">
       <h1>🦕 DinoNest Labs</h1>
-      <small>Grades K–8 Jurassic Sanctuary • Neurodivergent-Affirming Learning &amp; Companions</small>
+      <small>Pokémon-Style Jurassic RPG • Grades K–8 Learning &amp; Dino Companions</small>
     </div>
     <div class="header-right">
       <div class="stats-bar">
         <span class="pill" id="hudGrade">Grade: K</span>
-        <span class="pill" id="hudModule">Module: 0/50</span>
+        <span class="pill" id="hudBadges">Badges: 0/4</span>
         <span class="pill" id="hudXp">XP: 0</span>
         <span class="pill" id="hudAmber">Amber: 50</span>
       </div>
@@ -479,8 +479,9 @@
   </header>
 
   <nav class="tabs" id="mainNavTabs">
-    <button class="tab-btn active" data-tab="learn">📚 50-Q Modules</button>
-    <button class="tab-btn" data-tab="games">🎮 13 Mini-Games</button>
+    <button class="tab-btn active" data-tab="rpg">🗺️ Jurassic RPG &amp; Quests</button>
+    <button class="tab-btn" data-tab="learn">📚 50-Q Modules</button>
+    <button class="tab-btn" data-tab="games">🎮 12 Mini-Games</button>
     <button class="tab-btn" data-tab="activities">🦖 Dino Activities</button>
     <button class="tab-btn" data-tab="calm">🌿 Calming Nest</button>
     <button class="tab-btn" data-tab="accessories">🎒 Accessories</button>
@@ -491,7 +492,7 @@
   </nav>
 
   <main class="app-layout">
-    <!-- Left Column: Jurassic Stage & Live Companion -->
+    <!-- Left Column: Live 3D Companion Stage & Backpack Summary -->
     <section class="panel">
       <div class="canvas-wrap">
         <canvas id="jurassicBackdropCanvas"></canvas>
@@ -505,11 +506,12 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <h3 id="companionTitle">Pip • Jurassic Rex Companion</h3>
-          <span id="animBadge" class="trait-badge" style="margin-top:0;">Waiting</span>
+          <span id="animBadge" class="trait-badge" style="margin-top:0;">Patiently Waiting</span>
         </div>
-        <p id="companionBio" style="margin-top:4px;">Pip starts right beside you—leaping into the air with arms raised and tail wagging when you finish a streak or 50-question module, tilting curiously for hints, and guiding calm breaths.</p>
+        <p id="companionBio" style="margin-top:4px;">Pip explores the prehistoric trails beside you—leaping into the air when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.</p>
         <p id="equippedGearLine" style="font-size:0.82rem; color:var(--fern); margin-top:6px;">Equipped Gear: Explorer Scarf &amp; Trail Pack</p>
-        <p id="backpackSummaryLine" style="font-size:0.82rem; color:var(--amber); margin-top:4px;">Explorer Backpack: 0 Gems &amp; Treasures • 0 Quests Solved</p>
+        <p id="backpackLootLine" style="font-size:0.82rem; color:var(--amber); margin-top:4px;">Subject Backpack: 0 Subject Relics &amp; Gems</p>
+        <div class="badge-shelf" id="subjectBadgeShelf"></div>
         <div class="progress-track">
           <div class="progress-fill" id="eggMeterFill"></div>
         </div>
@@ -522,18 +524,60 @@
       </div>
     </section>
 
-    <!-- Right Column: App Workspaces -->
+    <!-- Right Column: Interactive Workspaces -->
     <section class="panel">
-      <!-- 1. K-8 50-QUESTION ADAPTIVE MODULES -->
-      <div class="view-section active" id="view-learn">
+      <!-- 1. POKEMON-STYLE JURASSIC RPG OVERWORLD & SUBJECT QUESTS -->
+      <div class="view-section active" id="view-rpg">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:10px;">
+            <div>
+              <h3>Jurassic Field Map • 4-Subject Quests</h3>
+              <p>Move your dino across the valley by tapping or using Arrow/WASD keys to visit <strong>Math</strong>, <strong>Reading</strong>, <strong>Science</strong>, and <strong>Social Studies</strong> shrines.</p>
+            </div>
+            <div class="dpad-cluster" aria-label="Dino D-Pad">
+              <div></div>
+              <button class="dpad-btn" id="btnDpadUp">▲</button>
+              <div></div>
+              <button class="dpad-btn" id="btnDpadLeft">◀</button>
+              <button class="dpad-btn" id="btnDpadDown">▼</button>
+              <button class="dpad-btn" id="btnDpadRight">▶</button>
+            </div>
+          </div>
+          <canvas class="overworld-canvas" id="overworldCanvas" width="640" height="225" style="margin-top:10px;"></canvas>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary" data-warp="math">🔢 Math Trail</button>
+            <button class="btn secondary" data-warp="reading">📖 Reading Grove</button>
+            <button class="btn secondary" data-warp="science">🌋 Science Peak</button>
+            <button class="btn secondary" data-warp="social">🧭 Social Ruins</button>
+          </div>
+        </div>
+
+        <div class="card rpg-dialogue-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong id="rpgQuestHeader" style="color:var(--amber);">Wild Encounter &amp; Quest Log</strong>
+            <span id="rpgSubjectTag" class="trait-badge" style="margin-top:0;">Ready to Explore</span>
+          </div>
+          <p id="rpgDialogueText" style="color:var(--text); margin-top:8px;">Guide your dino onto any glowing subject shrine on the map—or pick a trail button above—to trigger a Pokémon-style quest, make dino choices, and collect subject rewards into your backpack!</p>
+          <div id="rpgChoicesBox" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+          <div id="rpgOutcomeText" style="margin-top:10px; color:var(--fern); font-weight:700; font-size:0.88rem;"></div>
+        </div>
+
+        <div class="card">
+          <h3>Subject Rewards &amp; Relics in Backpack</h3>
+          <div class="grid-2" id="subjectLootGrid" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 2. K-8 50-QUESTION AUTO-ADVANCING MODULES -->
+      <div class="view-section" id="view-learn">
         <div class="card">
           <h3>K–8 Full 50-Question Modules</h3>
-          <p>Each grade and subject features <strong>50 completely unique questions</strong>. Answering correctly automatically advances straight to the next question until the entire 50-question module is complete!</p>
+          <p>Every subject and grade has <strong>50 unique questions</strong>. Answering right automatically moves straight to the next question until the 50-question module is finished.</p>
           <div class="grid-2" style="margin-top:10px;">
             <div>
               <label>Subject</label>
               <select id="subjectSelect">
-                <option value="math">Math (50 Unique Questions / Grade)</option>
+                <option value="math">Math (50 Unique / Grade)</option>
                 <option value="reading">Reading &amp; Language Arts (50 Unique / Grade)</option>
                 <option value="science">Jurassic &amp; Earth Science (50 Unique / Grade)</option>
                 <option value="social">Social Studies &amp; Civics (50 Unique / Grade)</option>
@@ -563,27 +607,27 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
             <strong id="qMeta" style="color:var(--fern);">MATH • Grade K • Question 1 of 50</strong>
-            <span id="qMastery" style="font-size:0.84rem; color:var(--muted);">Completed: 0/50</span>
+            <span id="qMastery" style="font-size:0.84rem; color:var(--muted);">Module: 0/50</span>
           </div>
           <p id="qPrompt" style="font-size:1.06rem; color:var(--text); margin-bottom:10px;"></p>
           <div id="qChoices" style="display:flex; flex-direction:column; gap:8px;"></div>
           <div id="qFeedback" style="margin-top:10px; font-size:0.9rem; color:var(--amber); font-weight:600;"></div>
           <div class="btn-row" style="margin-top:10px;">
-            <button class="btn secondary" id="btnHint">Ask Pip for a Hint</button>
+            <button class="btn secondary" id="btnHint">Ask Dino for a Hint</button>
           </div>
         </div>
       </div>
 
-      <!-- 2. 13 INTERACTIVE MINI-GAMES -->
+      <!-- 3. 12 INTERACTIVE MINI-GAMES -->
       <div class="view-section" id="view-games">
         <div class="card">
-          <h3>13 Interactive Jurassic Mini-Games</h3>
-          <p>Guide your dino in the Gem &amp; Treasure Explorer game, trigger glowing Pokémon-style 4-subject quests, touch dragonflies in the lantern jar, ring gentle Pop-It bells, rake the Zen Garden, and more.</p>
+          <h3>12 Interactive Jurassic Mini-Games</h3>
+          <p>Touch dragonflies in the lantern jar, ring gentle Pop-It bells, rake &amp; decorate the Zen Garden, and play all 12 sensory-friendly games.</p>
           <div class="grid-2" id="gameSelectorGrid" style="margin-top:10px;"></div>
         </div>
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3 id="gameTitle">1. Dino Gem &amp; Treasure Explorer</h3>
+            <h3 id="gameTitle">1. Dragonfly Lamp Jar</h3>
             <button class="btn amber" id="btnClaimGame">Collect Reward (+15 Amber)</button>
           </div>
           <p id="gameInstructions" style="margin-top:4px;"></p>
@@ -591,21 +635,20 @@
         </div>
       </div>
 
-      <!-- 3. DINO CARE & ACTIVITIES -->
+      <!-- 4. DINO ACTIVITIES -->
       <div class="view-section" id="view-activities">
         <div class="card">
           <h3>Companion Care &amp; Jurassic Activities</h3>
-          <p>Spend time with your active dino companion—every activity triggers a unique animation, increases bond hearts, and earns Amber Shards.</p>
+          <p>Do activities with your active dino to earn bond hearts, Amber Shards, and custom animations.</p>
           <p id="bondSummary" style="color:var(--fern); font-weight:700; margin-top:6px;">Companion Bond: Level 1 • 0 Hearts</p>
         </div>
         <div class="grid-2" id="dinoActivityGrid"></div>
       </div>
 
-      <!-- 4. CALMING NEST COPING SKILLS -->
+      <!-- 5. CALMING NEST -->
       <div class="view-section" id="view-calm">
         <div class="card">
           <h3>Calming Nest • Sensory Check-In &amp; Coping Skills</h3>
-          <p>How does your body or brain feel right now? Tap a state for a tailored coping skill with Pip:</p>
           <div class="btn-row" style="margin-top:8px;">
             <button class="btn secondary" data-mood="calm">🌿 Steady &amp; Calm</button>
             <button class="btn secondary" data-mood="wiggly">⚡ Wiggly / High Energy</button>
@@ -619,7 +662,7 @@
         <div class="grid-2">
           <div class="card">
             <h3>4-4-4 Dino Guided Breathing</h3>
-            <p id="breathInstruction" style="color:var(--text); margin:8px 0;">Press Start to breathe slowly alongside Pip.</p>
+            <p id="breathInstruction" style="color:var(--text); margin:8px 0;">Press Start to breathe slowly alongside your dino.</p>
             <div class="btn-row">
               <button class="btn" id="btnStartBreath">Start Breathing</button>
               <button class="btn secondary" id="btnStopBreath">Pause</button>
@@ -628,7 +671,7 @@
 
           <div class="card">
             <h3>Starlight Constellation</h3>
-            <p style="margin-bottom:8px;">Tap stars 1 → 5 in order under the quiet Jurassic sky.</p>
+            <p style="margin-bottom:8px;">Tap stars 1 → 5 in order.</p>
             <div class="star-sky" id="starSky"></div>
             <button class="btn secondary" id="btnResetStars" style="margin-top:8px;">Reset Stars</button>
           </div>
@@ -644,11 +687,10 @@
         </div>
       </div>
 
-      <!-- 5. ACCESSORIES & MYSTERY LOCKER -->
+      <!-- 6. ACCESSORIES -->
       <div class="view-section" id="view-accessories">
         <div class="card">
           <h3>Jurassic Accessories &amp; Companion Outfits</h3>
-          <p>Equip earned accessories on your dino companion or unlock new gear with Amber Shards.</p>
           <div class="btn-row" style="margin-top:10px;">
             <button class="btn amber" id="btnBuyAccessory">Unlock Mystery Accessory (15 Amber)</button>
           </div>
@@ -656,11 +698,11 @@
         <div class="grid-3" id="accessoriesGrid"></div>
       </div>
 
-      <!-- 6. DINO CREW & HATCHERY -->
+      <!-- 7. DINO CREW & HATCHERY -->
       <div class="view-section" id="view-hatchery">
         <div class="card">
           <h3>Jurassic Egg Hatchery &amp; Dino Crew</h3>
-          <p><strong>Pip</strong> starts unlocked. Complete 50-question modules or incubate eggs with Amber Shards to hatch new neurodivergent-affirming dino friends—plus unlock <strong>Astra</strong> during your birthday month!</p>
+          <p><strong>Pip</strong> starts unlocked. Complete subject quests or 50-question modules, or incubate eggs with Amber Shards to hatch dino friends—plus unlock <strong>Astra</strong> in your birthday month!</p>
           <div class="btn-row" style="margin-top:10px;">
             <button class="btn amber" id="btnIncubate">Incubate Egg (+25 / 25 Amber)</button>
             <button class="btn" id="btnHatch" disabled>Hatch Ready Egg!</button>
@@ -669,28 +711,28 @@
         <div class="grid-2" id="dinoCards"></div>
       </div>
 
-      <!-- 7. BIRTHDAY PARTY CELEBRATION (BIRTHDAY MONTH EXCLUSIVE) -->
+      <!-- 8. BIRTHDAY PARTY (BIRTHDAY MONTH EXCLUSIVE) -->
       <div class="view-section" id="view-birthday">
         <div class="cake-stage">
           <h2 style="color:#ffd166; font-size:1.3rem;">🎂 Happy Birthday Month Celebration! 🦕✨</h2>
-          <p style="color:#f4f9f6; margin-top:6px;">Because it is your birthday month, the Jurassic Starlight Party is open! Blow out all 5 glowing candles with Pip to unlock your special Birthday Dino, <strong>Astra</strong>!</p>
+          <p style="color:#f4f9f6; margin-top:6px;">Blow out all 5 glowing candles during your birthday month to unlock Birthday Dino <strong>Astra</strong>!</p>
           <div class="candle-row" id="birthdayCandles"></div>
           <div class="btn-row" style="justify-content:center; margin-top:10px;">
             <button class="btn amber" id="btnRelightCandles">Relight Candles</button>
-            <button class="btn berry" id="btnBirthdayDance">Birthday Leap with Pip &amp; Astra!</button>
+            <button class="btn berry" id="btnBirthdayDance">Birthday Leap!</button>
           </div>
           <p id="birthdayStatusText" style="margin-top:10px; color:#ffd166; font-weight:700;"></p>
         </div>
       </div>
 
-      <!-- 8. PARENTS DASHBOARD -->
+      <!-- 9. PARENTS DASHBOARD -->
       <div class="view-section" id="view-parent">
         <div class="card">
           <h3>Parents Dashboard • K–8 Progress &amp; Birthday Setup</h3>
           <div id="parentSummaryText" style="margin-bottom:10px;"></div>
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
-              <label>Learner's Birth Month (Unlocks Birthday Party &amp; Astra)</label>
+              <label>Learner's Birth Month</label>
               <select id="birthMonthSelect">
                 <option value="1">January</option>
                 <option value="2">February</option>
@@ -718,9 +760,6 @@
 
         <div class="card">
           <h3>Email Assessment &amp; Advancement Report</h3>
-          <p style="margin-bottom:8px;">
-            Sends via EmailJS REST API if configured, or opens your email client pre-filled with the report.
-          </p>
           <div class="grid-2">
             <div>
               <label>Parent Email</label>
@@ -748,11 +787,10 @@
         </div>
       </div>
 
-      <!-- 9. PASSWORD-PROTECTED RIG ADMIN -->
+      <!-- 10. PASSWORD-PROTECTED RIG ADMIN -->
       <div class="view-section" id="view-admin">
         <div class="card">
           <h3>Skeleton &amp; Limb Mapper (dino_01.glb)</h3>
-          <p>Pip's core bone assignments are saved automatically. You can test individual joints or customize roles anytime.</p>
           <div class="btn-row" style="margin-top:10px;">
             <select id="adminJointSelect" style="flex:1; min-width:170px;"></select>
             <button class="btn sky" id="btnAdminNudgeX">Nudge X +0.4</button>
@@ -839,7 +877,7 @@
       function draw(now) {
         const t = (now - start) * 0.001;
         const w = bgCanvas.clientWidth || 600;
-        const h = bgCanvas.clientHeight || 375;
+        const h = bgCanvas.clientHeight || 365;
 
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
         sky.addColorStop(0, "#233b52");
@@ -955,7 +993,7 @@
       requestAnimationFrame(draw);
     })();
 
-    const STORAGE_KEY = "dinonest_labs_poke_quests_v6";
+    const STORAGE_KEY = "dinonest_labs_pokemon_rpg_v1";
     const DINO_MODEL_FILE = "dino_01.glb";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
@@ -971,12 +1009,239 @@
       tail: "Bone_019",
     };
 
+    const SUBJECT_META = {
+      math: {
+        key: "math",
+        name: "Math",
+        icon: "🔢",
+        zoneName: "Amber Calculite Trail",
+        rewardIcon: "🟠",
+        rewardName: "Amber Calculite Gem",
+        badgeName: "Calculite Badge",
+        color: "#f5b041",
+        freq: 587.33,
+      },
+      reading: {
+        key: "reading",
+        name: "Reading",
+        icon: "📖",
+        zoneName: "Whispering Scroll Grove",
+        rewardIcon: "📜",
+        rewardName: "Story Scroll Relic",
+        badgeName: "Lexicon Badge",
+        color: "#48c9b0",
+        freq: 659.25,
+      },
+      science: {
+        key: "science",
+        name: "Science",
+        icon: "🌋",
+        zoneName: "Fossil Crater Peak",
+        rewardIcon: "💎",
+        rewardName: "Fossil Core Crystal",
+        badgeName: "Terra Badge",
+        color: "#5dade2",
+        freq: 783.99,
+      },
+      social: {
+        key: "social",
+        name: "Social Studies",
+        icon: "🧭",
+        zoneName: "Triassic Compass Ruins",
+        rewardIcon: "🧭",
+        rewardName: "Triassic Compass Seal",
+        badgeName: "Voyager Badge",
+        color: "#c77dff",
+        freq: 880.0,
+      },
+    };
+
+    // Multi-step Pokémon-style quests per subject with dino choices, hints, and outcomes
+    const RPG_QUESTS = {
+      math: [
+        {
+          id: "math_q1",
+          title: "Nest Tally Shrine",
+          intro: "A stone counter hums beside a clutch of warm eggs. How will your dino approach the shrine?",
+          steps: [
+            {
+              prompt: "Step 1: 4 nests each hold 3 amber stones. How many stones are in total?",
+              choices: ["12 stones", "7 stones", "10 stones"],
+              ansIdx: 0,
+              hint: "Add 3 four times (3 + 3 + 3 + 3) or multiply 4 × 3.",
+              outcome: "The counter chimes! 12 golden glints unlock the inner tally chamber.",
+            },
+            {
+              prompt: "Step 2: 5 stones roll into the stream and 2 float back to shore. How many are in the stream now?",
+              choices: ["3 stones", "7 stones", "2 stones"],
+              ansIdx: 0,
+              hint: "Subtract 2 from 5.",
+              outcome: "QUEST COMPLETE! An Amber Calculite Gem pops out for your dino's backpack!",
+            },
+          ],
+        },
+        {
+          id: "math_q2",
+          title: "Volcano Step Bridge",
+          intro: "Stepping stones cross a warm mineral spring in a clear number rhythm.",
+          steps: [
+            {
+              prompt: "Step 1: The stones are numbered 5, 10, 15, ___. Which number comes next?",
+              choices: ["20", "16", "25"],
+              ansIdx: 0,
+              hint: "Count forward by 5s.",
+              outcome: "The bridge lights up across the spring!",
+            },
+            {
+              prompt: "Step 2: You cross 6 stones in the morning and 6 more in the afternoon. How many stones crossed?",
+              choices: ["12 stones", "6 stones", "18 stones"],
+              ansIdx: 0,
+              hint: "Double 6.",
+              outcome: "QUEST COMPLETE! Another Amber Calculite Gem is packed safely away!",
+            },
+          ],
+        },
+      ],
+      reading: [
+        {
+          id: "read_q1",
+          title: "Grove of Carved Words",
+          intro: "Mossy tablets display glowing phrases from ancient valley storytellers.",
+          steps: [
+            {
+              prompt: "Step 1: 'Pip moved *quietly* through the ferns.' What does 'quietly' tell us?",
+              choices: ["How Pip moved with soft sound", "What color the fern is", "What time it rained"],
+              ansIdx: 0,
+              hint: "Adverbs ending in -ly often describe how an action happens.",
+              outcome: "Soft green leaves rustle as the first rune glows.",
+            },
+            {
+              prompt: "Step 2: Which word is closest in meaning to 'discover'?",
+              choices: ["Find", "Hide", "Drop"],
+              ansIdx: 0,
+              hint: "When an explorer finds a new trail, they discover it.",
+              outcome: "QUEST COMPLETE! A Story Scroll Relic lands in your dino's backpack!",
+            },
+          ],
+        },
+        {
+          id: "read_q2",
+          title: "Echoing Canyon Scroll",
+          intro: "A breeze flips an ancient stone book open to a riddle about prefixes.",
+          steps: [
+            {
+              prompt: "Step 1: In the word 'replant', what does the prefix 're-' mean?",
+              choices: ["Plant again", "Never plant", "Under the ground"],
+              ansIdx: 0,
+              hint: "'Re-' means again or back.",
+              outcome: "The canyon wall echoes back a pleasant chime!",
+            },
+            {
+              prompt: "Step 2: Which sentence uses clear punctuation for a calm question?",
+              choices: ["Where is the amber path?", "Where is the amber path.", "Where is the amber path!"],
+              ansIdx: 0,
+              hint: "Questions end with a question mark.",
+              outcome: "QUEST COMPLETE! A Story Scroll Relic is added to your backpack!",
+            },
+          ],
+        },
+      ],
+      science: [
+        {
+          id: "sci_q1",
+          title: "Fossil Ridge Dig Site",
+          intro: "Layered rock cliffs hold clues about ancient plants, fossils, and earth science.",
+          steps: [
+            {
+              prompt: "Step 1: Which type of rock most often preserves ancient plant and dinosaur fossils?",
+              choices: ["Sedimentary rock", "Glass mirror", "Pure steam"],
+              ansIdx: 0,
+              hint: "Layers of mud, silt, and sand harden into this rock over time.",
+              outcome: "A fossilized fern imprint shines in the cliff face!",
+            },
+            {
+              prompt: "Step 2: What do valley ferns need along with sunlight to grow healthy leaves?",
+              choices: ["Water and nutrients", "Metal gears", "Snowflakes only"],
+              ansIdx: 0,
+              hint: "Think about rain and soil around roots.",
+              outcome: "QUEST COMPLETE! A Fossil Core Crystal joins your backpack!",
+            },
+          ],
+        },
+        {
+          id: "sci_q2",
+          title: "Geyser & Cloud Lookout",
+          intro: "Warm mist rises toward the golden sky as clouds drift overhead.",
+          steps: [
+            {
+              prompt: "Step 1: When warm sun heats pond water into invisible vapor rising upward, what is that called?",
+              choices: ["Evaporation", "Freezing", "Rusting"],
+              ansIdx: 0,
+              hint: "Liquid water turns into gas/vapor.",
+              outcome: "A rainbow shimmer arcs across the mist!",
+            },
+            {
+              prompt: "Step 2: Which state of matter keeps its own steady shape on a table?",
+              choices: ["Solid", "Gas", "Mist"],
+              ansIdx: 0,
+              hint: "Rocks and amber shards are solids.",
+              outcome: "QUEST COMPLETE! A Fossil Core Crystal is tucked into your backpack!",
+            },
+          ],
+        },
+      ],
+      social: [
+        {
+          id: "soc_q1",
+          title: "Triassic Trail Crossroads",
+          intro: "Four stone trail signs point toward different landmarks in the valley.",
+          steps: [
+            {
+              prompt: "Step 1: You face North and make a quarter-turn (90°) to your right. Which direction do you face?",
+              choices: ["East", "South", "West"],
+              ansIdx: 0,
+              hint: "North → East → South → West clockwise.",
+              outcome: "The compass needle locks onto the eastern trail!",
+            },
+            {
+              prompt: "Step 2: A group of dino explorers trades extra berries for smooth river stones with no money. What is that called?",
+              choices: ["Bartering", "Volcanism", "Gravity"],
+              ansIdx: 0,
+              hint: "Exchanging goods directly without currency.",
+              outcome: "QUEST COMPLETE! A Triassic Compass Seal is added to your backpack!",
+            },
+          ],
+        },
+        {
+          id: "soc_q2",
+          title: "Sanctuary Council Stone",
+          intro: "A carved council rock reminds explorers how communities thrive together.",
+          steps: [
+            {
+              prompt: "Step 1: What does a map legend (key) help an explorer understand?",
+              choices: ["What map symbols and icons mean", "How loud the wind is", "How many pages are in a book"],
+              ansIdx: 0,
+              hint: "Legends decode symbols like trails, rivers, or landmarks.",
+              outcome: "The council map glows clearly with every trail marked!",
+            },
+            {
+              prompt: "Step 2: Why do communities create shared rules and agreements?",
+              choices: ["To keep everyone safe and treated fairly", "To stop teamwork", "To make travel confusing"],
+              ansIdx: 0,
+              hint: "Shared rules protect safety and fairness.",
+              outcome: "QUEST COMPLETE! A Triassic Compass Seal goes into your backpack!",
+            },
+          ],
+        },
+      ],
+    };
+
     const INITIAL_DINOS = [
-      { id: "pip", name: "Pip", species: "Jurassic Rex", trait: "Deep Focus & Hyperfocus", unlockRule: "Starter Companion (Unlocked)", bio: "Pip starts right beside you—leaping into the air with arms raised and tail wagging when you finish a streak or 50-question module, tilting curiously for hints, and guiding calm breaths.", unlocked: true },
-      { id: "fernie", name: "Fernie", species: "Shielded Triceratops", trait: "Sensory-Aware Explorer", unlockRule: "Complete a Math module (or hatch egg)", bio: "Fernie notices bright or loud shifts early and helps find steady calm spaces.", unlocked: false },
-      { id: "nova", name: "Nova", species: "Crested Parasaur", trait: "Big-Picture Pattern Thinker", unlockRule: "Complete a Reading module (or hatch egg)", bio: "Nova spots patterns across stories, ideas, and everyday life.", unlocked: false },
-      { id: "bree", name: "Bree", species: "Nimble Raptor", trait: "Movement & Rhythm Learner", unlockRule: "Complete a Science module (or hatch egg)", bio: "Bree loves rhythm, motion, and joyful problem solving.", unlocked: false },
-      { id: "taro", name: "Taro", species: "Valley Stegosaurus", trait: "Steady-Paced Routine Builder", unlockRule: "Complete a Social Studies module (or hatch egg)", bio: "Taro brings calm structure and thoughtful curiosity.", unlocked: false },
+      { id: "pip", name: "Pip", species: "Jurassic Rex", trait: "Deep Focus & Hyperfocus", unlockRule: "Starter Companion (Unlocked)", bio: "Pip explores the prehistoric trails beside you—leaping into the air when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.", unlocked: true },
+      { id: "fernie", name: "Fernie", species: "Shielded Triceratops", trait: "Sensory-Aware Explorer", unlockRule: "Earn Math Badge (or hatch egg)", bio: "Fernie notices bright or loud shifts early and helps find steady calm spaces.", unlocked: false },
+      { id: "nova", name: "Nova", species: "Crested Parasaur", trait: "Big-Picture Pattern Thinker", unlockRule: "Earn Reading Badge (or hatch egg)", bio: "Nova spots patterns across stories, ideas, and everyday life.", unlocked: false },
+      { id: "bree", name: "Bree", species: "Nimble Raptor", trait: "Movement & Rhythm Learner", unlockRule: "Earn Science Badge (or hatch egg)", bio: "Bree loves rhythm, motion, and joyful problem solving.", unlocked: false },
+      { id: "taro", name: "Taro", species: "Valley Stegosaurus", trait: "Steady-Paced Routine Builder", unlockRule: "Earn Social Studies Badge (or hatch egg)", bio: "Taro brings calm structure and thoughtful curiosity.", unlocked: false },
       { id: "astra", name: "Astra", species: "Starlight Birthday Dino", trait: "Celebration & Wonder Keeper", unlockRule: "Birthday Month Exclusive Reward", bio: "Astra arrives during your birthday month celebration—sparkling with starlight constellations and birthday wishes! (Custom model coming soon.)", unlocked: false },
     ];
 
@@ -989,131 +1254,28 @@
       { id: "crown", icon: "👑", name: "Birthday Star Crown", desc: "Festive star crown for celebration days." },
     ];
 
-    const TREASURE_TYPES = [
-      { id: "ruby_gem", icon: "💎", name: "Canyon Ruby Gem", color: "#ff5c8a", freq: 659.25, amber: 10 },
-      { id: "amber_shard", icon: "🟠", name: "Sunlit Amber Shard", color: "#ffb703", freq: 587.33, amber: 8 },
-      { id: "emerald_crystal", icon: "💚", name: "Fern Emerald Crystal", color: "#48c9b0", freq: 783.99, amber: 12 },
-      { id: "star_relic", icon: "⭐", name: "Starlight Relic", color: "#c77dff", freq: 880.0, amber: 15 },
-      { id: "fossil_shell", icon: "🐚", name: "Ancient Spiral Shell", color: "#90e0ef", freq: 523.25, amber: 8 },
-    ];
-
-    // Pokemon-style 4-subject quests triggered by glowing field shrines in the Explorer stage
-    const FOUR_SUBJECT_QUESTS = [
-      {
-        id: "sunstone_shrine",
-        title: "Sunstone Shrine of the Four Trails",
-        intro: "A glowing amber shrine hums in the valley! Four carved runes light up—connecting Math, Reading, Science, and Social Studies to unseal the Starlight Relic.",
-        rewardItem: "star_relic",
-        bonusAmber: 25,
-        steps: [
-          {
-            subject: "math",
-            label: "1. Math Rune",
-            prompt: "The Math rune glows: 3 nests each hold 4 sun-warmed eggs. How many eggs are in the shrine?",
-            choices: ["12 eggs", "7 eggs", "9 eggs"],
-            ansIdx: 0,
-            hint: "Multiply 3 groups of 4.",
-            outcome: "The stone dial clicks into place! 12 golden sparkles rise toward the Reading scroll.",
-          },
-          {
-            subject: "reading",
-            label: "2. Reading Rune",
-            prompt: "A carved scroll reads: 'Ancient ferns grow where gentle rain falls.' Which word means 'from a long time ago'?",
-            choices: ["Ancient", "Gentle", "Rain"],
-            ansIdx: 0,
-            hint: "Look at the first word in the sentence.",
-            outcome: "The scroll shimmers! Soft letters drift into the Science altar.",
-          },
-          {
-            subject: "science",
-            label: "3. Science Rune",
-            prompt: "The Science altar shows a fern leaf soaking in bright light and water. What does sunlight help the plant make?",
-            choices: ["Food energy for growth", "Volcanic lava", "Metal coins"],
-            ansIdx: 0,
-            hint: "Plants use light and water to stay healthy and grow.",
-            outcome: "Emerald light ripples across the basin, waking the Social Studies compass!",
-          },
-          {
-            subject: "social",
-            label: "4. Social Studies Rune",
-            prompt: "The final compass asks: Four dino explorers share one map at a camp. What helps everyone work together fairly?",
-            choices: ["Taking turns and sharing clues", "Hiding the map", "Shouting over others"],
-            ansIdx: 0,
-            hint: "Fairness in a community means everyone gets a voice and turn.",
-            outcome: "QUEST COMPLETE! All 4 runes align—the Starlight Relic drops into your backpack!",
-          },
-        ],
-      },
-      {
-        id: "canyon_echo_totem",
-        title: "Whispering Canyon Totem",
-        intro: "An ancient mossy totem blocks a hidden gem cache. Answer all 4 subject riddles to open the cache!",
-        rewardItem: "emerald_crystal",
-        bonusAmber: 25,
-        steps: [
-          {
-            subject: "math",
-            label: "1. Math Totem",
-            prompt: "You spot 14 river pebbles and toss 5 gently into the pool. How many pebbles stay on the bank?",
-            choices: ["9 pebbles", "19 pebbles", "6 pebbles"],
-            ansIdx: 0,
-            hint: "Subtract 5 from 14.",
-            outcome: "9 pebbles chime softly in pitch order!",
-          },
-          {
-            subject: "reading",
-            label: "2. Reading Totem",
-            prompt: "Carved above the gate: 'Pip can *discover* hidden gems.' What does 'discover' mean?",
-            choices: ["Find something new", "Throw away", "Fall asleep"],
-            ansIdx: 0,
-            hint: "Explorers 'discover' new places and treasures.",
-            outcome: "The gate runes glow turquoise as the words unlock!",
-          },
-          {
-            subject: "science",
-            label: "3. Science Totem",
-            prompt: "Deep cliff layers show fossils pressed in stone over millions of years. What kind of rock holds most fossils?",
-            choices: ["Sedimentary rock", "Ice cream", "Cotton candy"],
-            ansIdx: 0,
-            hint: "Sediment layers press together over time.",
-            outcome: "A warm breeze stirs the ferns around the totem!",
-          },
-          {
-            subject: "social",
-            label: "4. Social Studies Totem",
-            prompt: "A valley map shows a trail heading East toward the sunrise. If you face East, which way is North?",
-            choices: ["To your left", "Behind you", "Underground"],
-            ansIdx: 0,
-            hint: "Stand facing East (sunrise)—North is to your left.",
-            outcome: "QUEST COMPLETE! The canyon cache opens and packs a Fern Emerald Crystal!",
-          },
-        ],
-      },
-    ];
-
     const DINO_ACTIVITIES = [
-      { id: "feed", icon: "🌿", title: "Feed Crunchy Fern Treats", desc: "Share fresh Jurassic ferns with Pip and watch an excited happy hop.", anim: "celebrate", amber: 8, hearts: 2 },
-      { id: "brush", icon: "🪮", title: "Gentle Scale Brushing", desc: "Brush Pip's scales slowly for a calm, soothing rhythmic sway.", anim: "calm", amber: 6, hearts: 2 },
-      { id: "fetch", icon: "🟠", title: "Amber Orb Fetch", desc: "Toss a glowing amber orb and watch Pip leap into the air!", anim: "setComplete", amber: 10, hearts: 3 },
-      { id: "riddle", icon: "🔍", title: "Fossil Clue Hunt", desc: "Explore tracks together while Pip tilts his head curiously.", anim: "hint", amber: 8, hearts: 2 },
-      { id: "sing", icon: "🎵", title: "Twilight Bell Lullaby", desc: "Play gentle chimes and sway together in the Calming Nest.", anim: "calm", amber: 6, hearts: 2 },
-      { id: "dance", icon: "💃", title: "Jurassic Tail-Wag Dance", desc: "Celebrate your progress with a full arm-raising, tail-wagging dance!", anim: "setComplete", amber: 10, hearts: 3 },
+      { id: "feed", icon: "🌿", title: "Feed Crunchy Fern Treats", desc: "Share fresh Jurassic ferns with your dino for a joyful hop.", anim: "celebrate", amber: 8, hearts: 2 },
+      { id: "brush", icon: "🪮", title: "Gentle Scale Brushing", desc: "Brush scales slowly for a calm, soothing rhythmic sway.", anim: "calm", amber: 6, hearts: 2 },
+      { id: "fetch", icon: "🟠", title: "Amber Orb Fetch", desc: "Toss an amber orb and watch an excited air leap!", anim: "setComplete", amber: 10, hearts: 3 },
+      { id: "riddle", icon: "🔍", title: "Fossil Clue Hunt", desc: "Explore tracks together with a curious head tilt.", anim: "hint", amber: 8, hearts: 2 },
+      { id: "sing", icon: "🎵", title: "Twilight Bell Lullaby", desc: "Play gentle chimes and sway in the Calming Nest.", anim: "calm", amber: 6, hearts: 2 },
+      { id: "dance", icon: "💃", title: "Jurassic Tail-Wag Dance", desc: "Celebrate progress with arms raised and tail wagging!", anim: "setComplete", amber: 10, hearts: 3 },
     ];
 
     const MINI_GAMES = [
-      { id: "explorer", title: "1. Dino Gem & Treasure Explorer", desc: "Tap anywhere in the valley or use Arrow/WASD keys to guide your dino to gems & glowing 4-Subject Quest Shrines!" },
-      { id: "dragonfly", title: "2. Dragonfly Lamp Jar", desc: "Touch any multi-colored dragonfly to send it fluttering around the glowing jar with soft chimes!" },
-      { id: "popit", title: "3. Pop-It Bell Board", desc: "Tap colorful Pop-It bubbles to ring soft, gentle musical bells in different tones!" },
-      { id: "zen", title: "4. Interactive Zen Garden", desc: "Drag across the sand to rake calm waves, and add river stones, ferns, or glowing amber!" },
-      { id: "ambermatch", title: "5. Amber Match Pairs", desc: "Flip cards to match Jurassic treasures." },
-      { id: "pattern", title: "6. Fossil Pattern Builder", desc: "Complete the visual pattern sequence." },
-      { id: "volcano", title: "7. Volcano Stepping Stones", desc: "Tap mossy stepping stones 5 times to cross safely." },
-      { id: "tracks", title: "8. Dino Tracks Spotter", desc: "Identify which dinosaur group leaves a three-toed track." },
-      { id: "meteors", title: "9. Starlight Meteor Catch", desc: "Tap 6 shooting stars across the sky." },
-      { id: "compass", title: "10. Compass Trail Quest", desc: "Turn 90° right from North to find the direction." },
-      { id: "worddig", title: "11. Word Fossil Dig", desc: "Pick the word that describes a starry sky." },
-      { id: "echo", title: "12. Dino Bell Echo", desc: "Repeat the 3-note gentle chime melody on the colored bells!" },
-      { id: "bubble", title: "13. Amber Bubble Float", desc: "Tap rising golden bubbles to release soft bell tones." },
+      { id: "dragonfly", title: "1. Dragonfly Lamp Jar", desc: "Touch any multi-colored dragonfly to send it fluttering around the glowing jar with soft chimes!" },
+      { id: "popit", title: "2. Pop-It Bell Board", desc: "Tap colorful Pop-It bubbles to ring soft, gentle musical bells in different tones!" },
+      { id: "zen", title: "3. Interactive Zen Garden", desc: "Drag across the sand to rake calm waves, and add river stones, ferns, or glowing amber!" },
+      { id: "ambermatch", title: "4. Amber Match Pairs", desc: "Flip cards to match Jurassic treasures." },
+      { id: "pattern", title: "5. Fossil Pattern Builder", desc: "Complete the visual pattern sequence." },
+      { id: "volcano", title: "6. Volcano Stepping Stones", desc: "Tap mossy stepping stones 5 times to cross safely." },
+      { id: "tracks", title: "7. Dino Tracks Spotter", desc: "Identify which dinosaur group leaves a three-toed track." },
+      { id: "meteors", title: "8. Starlight Meteor Catch", desc: "Tap 6 shooting stars across the sky." },
+      { id: "compass", title: "9. Compass Trail Quest", desc: "Turn 90° right from North to find the direction." },
+      { id: "worddig", title: "10. Word Fossil Dig", desc: "Pick the word that describes a starry sky." },
+      { id: "echo", title: "11. Dino Bell Echo", desc: "Repeat the 3-note gentle chime melody on the colored bells!" },
+      { id: "bubble", title: "12. Amber Bubble Float", desc: "Tap rising golden bubbles to release soft bell tones." },
     ];
 
     function defaultState() {
@@ -1126,12 +1288,12 @@
         eggProgress: 0,
         eggGoal: 50,
         bondHearts: 0,
-        completedQuests: [],
         activeDinoId: "pip",
         dinos: INITIAL_DINOS.map((d) => ({ ...d })),
         ownedAccessories: ["scarf", "pack"],
         equippedAccessories: ["scarf", "pack"],
-        backpackLoot: {},
+        subjectLoot: { math: 0, reading: 0, science: 0, social: 0 },
+        subjectBadges: { math: false, reading: false, science: false, social: false },
         moduleProgress: {},
         assessments: [],
         parentEmail: "",
@@ -1163,8 +1325,8 @@
           ...parsed,
           gradeIndex: Math.min(8, Math.max(0, Number(parsed.gradeIndex) || 0)),
           dinos: mergedDinos,
-          completedQuests: Array.isArray(parsed.completedQuests) ? parsed.completedQuests : [],
-          backpackLoot: { ...(parsed.backpackLoot || {}) },
+          subjectLoot: { ...defaultState().subjectLoot, ...(parsed.subjectLoot || {}) },
+          subjectBadges: { ...defaultState().subjectBadges, ...(parsed.subjectBadges || {}) },
           limbMap: { ...DEFAULT_LIMB_MAP, ...(parsed.limbMap || {}) },
         };
       } catch {
@@ -1193,8 +1355,12 @@
       return Boolean(state.birthdayPreview) || Number(state.birthMonth) === nowMonth;
     }
 
-    function getTotalBackpackCount() {
-      return Object.values(state.backpackLoot || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+    function getEarnedBadgeCount() {
+      return Object.values(state.subjectBadges || {}).filter(Boolean).length;
+    }
+
+    function getTotalSubjectLootCount() {
+      return Object.values(state.subjectLoot || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
     }
 
     // --- 50 Unique Questions per Subject & Grade (K–8) ---
@@ -1424,7 +1590,7 @@
       } catch {}
     }
 
-    // --- Transparent Babylon.js Stage & Bone Choreography Over Backdrop ---
+    // --- Transparent Babylon.js Stage & Bone Choreography ---
     let engine = null;
     let scene = null;
     let dinoMesh = null;
@@ -1467,866 +1633,3 @@
             captureBaseline(linked);
             const baseQ = baselineQuats.get(linked);
             const deltaQ = BABYLON.Quaternion.RotationYawPitchRoll(y, x, z);
-            linked.rotationQuaternion = baseQ ? baseQ.multiply(deltaQ) : deltaQ;
-          } else if (typeof bone.setYawPitchRoll === "function") {
-            bone.setYawPitchRoll(y, x, z);
-          }
-        }
-      }
-    }
-
-    function resetAllJoints() {
-      dinoNodes.forEach((n) => {
-        if (!n) return;
-        const baseQ = baselineQuats.get(n);
-        if (baseQ) n.rotationQuaternion = baseQ.clone();
-      });
-    }
-
-    function refreshAdminRigUI(res) {
-      rigEntries = [];
-      const lines = [];
-
-      const bones = (res && Array.isArray(res.skeletons) && res.skeletons[0] && Array.isArray(res.skeletons[0].bones))
-        ? res.skeletons[0].bones
-        : [];
-      bones.forEach((b, i) => {
-        if (!b) return;
-        const pos = b.getAbsolutePosition ? b.getAbsolutePosition() : b.position;
-        rigEntries.push({ kind: "bone", name: b.name || `bone_${i}`, ref: b });
-        lines.push(`[B${i}] ${b.name} ${fmtVec(pos)}`);
-      });
-
-      const nodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : ((scene && scene.transformNodes) || []);
-      nodes.forEach((n, i) => {
-        if (!n) return;
-        captureBaseline(n);
-        const pos = n.getAbsolutePosition ? n.getAbsolutePosition() : n.position;
-        rigEntries.push({ kind: "node", name: n.name || `node_${i}`, ref: n });
-        lines.push(`[N${i}] ${n.name} ${fmtVec(pos)}`);
-      });
-
-      const uniqueNames = Array.from(new Set(rigEntries.map((r) => r.name)));
-      const sel = document.getElementById("adminJointSelect");
-      const dump = document.getElementById("adminBoneDump");
-
-      if (!rigEntries.length) {
-        sel.innerHTML = `<option value="">No bones or transform nodes found</option>`;
-        dump.textContent = "No bones or TransformNodes detected in dino_01.glb.";
-      } else {
-        sel.innerHTML = rigEntries
-          .map((r, i) => `<option value="${i}">[${r.kind.toUpperCase()}] ${r.name}</option>`)
-          .join("");
-        dump.textContent = lines.join("\n");
-      }
-
-      const roleGrid = document.getElementById("adminRoleGrid");
-      roleGrid.innerHTML = LIMB_ROLES.map((role) => {
-        const cur = state.limbMap[role] || "";
-        const opts = [`<option value="">(None)</option>`]
-          .concat(uniqueNames.map((n) => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
-          .join("");
-        return `<div><label>${role}</label><select data-limb-role="${role}">${opts}</select></div>`;
-      }).join("");
-    }
-
-    async function loadDinoModel() {
-      const statusEl = document.getElementById("glbStatus");
-      if (!scene || !window.BABYLON || !BABYLON.SceneLoader) {
-        statusEl.textContent = `${getActiveDino().name} is cheering you on!`;
-        return;
-      }
-      try {
-        if (dinoMesh) {
-          dinoMesh.dispose();
-          dinoMesh = null;
-          dinoSkeleton = null;
-          dinoNodes = [];
-        }
-        const res = await BABYLON.SceneLoader.ImportMeshAsync("", "./", DINO_MODEL_FILE, scene);
-        if (res && Array.isArray(res.animationGroups)) {
-          res.animationGroups.forEach((ag) => {
-            try { ag.stop(); } catch {}
-          });
-        }
-        dinoMesh = (res && Array.isArray(res.meshes) && res.meshes[0]) ? res.meshes[0] : null;
-        dinoSkeleton = (res && Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
-        dinoNodes = (res && Array.isArray(res.transformNodes)) ? res.transformNodes : (scene.transformNodes || []);
-
-        if (dinoMesh) {
-          dinoMesh.rotationQuaternion = null;
-          dinoMesh.position = new BABYLON.Vector3(0, 0, 0);
-          dinoMesh.scaling = new BABYLON.Vector3(1, 1, 1);
-          baseY = 0;
-        }
-        refreshAdminRigUI(res);
-        statusEl.textContent = `${getActiveDino().name} is in the Jurassic valley!`;
-      } catch {
-        dinoMesh = null;
-        dinoSkeleton = null;
-        dinoNodes = [];
-        statusEl.textContent = `${getActiveDino().name} is cheering you on!`;
-      }
-    }
-
-    function playAction(mode) {
-      animMode = mode;
-      animTime = 0;
-      resetAllJoints();
-      if (dinoMesh && dinoMesh.position && dinoMesh.rotation) {
-        dinoMesh.position.y = baseY;
-        dinoMesh.rotation.set(0, dinoMesh.rotation.y || 0, 0);
-      }
-      const badgeText = {
-        idle: "Patiently Waiting",
-        setComplete: "Excited Leap!",
-        celebrate: "Happy Cheer!",
-        hint: "Thinking Hint",
-        encourage: "Gentle Nod",
-        calm: "Calm Breath",
-      };
-      document.getElementById("animBadge").textContent = badgeText[mode] || "Waiting";
-    }
-
-    function initBabylonStage() {
-      try {
-        if (!window.BABYLON) return;
-        const canvas = document.getElementById("renderCanvas");
-        engine = new BABYLON.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, alpha: true });
-        scene = new BABYLON.Scene(engine);
-        scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
-
-        const camera = new BABYLON.ArcRotateCamera(
-          "cam",
-          Math.PI / 2.65,
-          Math.PI / 2.35,
-          3.7,
-          new BABYLON.Vector3(0, 0.85, 0),
-          scene
-        );
-        camera.attachControl(canvas, true);
-        camera.lowerRadiusLimit = 1.4;
-        camera.upperRadiusLimit = 9.5;
-
-        const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
-        hemiLight.intensity = 1.3;
-
-        const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.4), scene);
-        dirLight.position = new BABYLON.Vector3(3, 6, 3);
-        dirLight.intensity = 1.05;
-
-        const pad = BABYLON.MeshBuilder.CreateDisc("nestPad", { radius: 1.45, tessellation: 48 }, scene);
-        pad.position.y = 0.01;
-        pad.rotation.x = Math.PI / 2;
-        const padMat = new BABYLON.StandardMaterial("padMat", scene);
-        padMat.diffuseColor = new BABYLON.Color3(0.12, 0.28, 0.2);
-        padMat.alpha = 0.35;
-        pad.material = padMat;
-        pad.isPickable = false;
-
-        scene.registerBeforeRender(() => {
-          try {
-            if (!dinoMesh || !dinoMesh.position || !dinoMesh.rotation) return;
-            const dt = engine ? Math.min(0.05, engine.getDeltaTime() * 0.001) : 0.016;
-            animTime += dt;
-
-            if (animMode === "idle") {
-              const wave = Math.sin(animTime * 2.2);
-              const tailSwing = Math.sin(animTime * 2.5);
-              dinoMesh.position.y = baseY + wave * 0.02;
-              dinoMesh.rotation.z = wave * 0.015;
-              applyJointOffset(state.limbMap.head, wave * 0.06, Math.sin(animTime * 1.1) * 0.14, 0);
-              applyJointOffset(state.limbMap.jaw, -0.05 - Math.max(0, wave) * 0.05, 0, 0);
-              applyJointOffset(state.limbMap.leftArm, wave * 0.08, 0, -0.06);
-              applyJointOffset(state.limbMap.rightArm, -wave * 0.08, 0, 0.06);
-              applyJointOffset(state.limbMap.tail, 0.08, tailSwing * 0.36, tailSwing * 0.22);
-              applyJointOffset("Bone_017", 0.05, tailSwing * 0.3, tailSwing * 0.18);
-            } else if (animMode === "setComplete") {
-              const jump = Math.abs(Math.sin(animTime * 5.2));
-              const wag = Math.sin(animTime * 15);
-              dinoMesh.position.y = baseY + jump * 0.48;
-              dinoMesh.rotation.z = wag * 0.09;
-              applyJointOffset(state.limbMap.head, -0.22 - jump * 0.2, wag * 0.15, 0);
-              applyJointOffset(state.limbMap.jaw, -0.34 - jump * 0.22, 0, 0);
-              applyJointOffset(state.limbMap.leftArm, -0.85 - jump * 0.32, 0, -0.52);
-              applyJointOffset(state.limbMap.rightArm, -0.85 - jump * 0.32, 0, 0.52);
-              applyJointOffset(state.limbMap.leftLeg, wag * 0.42, 0, 0);
-              applyJointOffset(state.limbMap.rightLeg, -wag * 0.42, 0, 0);
-              applyJointOffset(state.limbMap.tail, 0.18, wag * 0.78, wag * 0.48);
-              applyJointOffset("Bone_017", 0.12, wag * 0.68, wag * 0.42);
-              applyJointOffset("Bone_015", 0.08, wag * 0.55, wag * 0.35);
-              if (animTime > 2.7) playAction("idle");
-            } else if (animMode === "celebrate") {
-              const hop = Math.abs(Math.sin(animTime * 6.5));
-              const wag = Math.sin(animTime * 11);
-              dinoMesh.position.y = baseY + hop * 0.26;
-              dinoMesh.rotation.z = wag * 0.07;
-              applyJointOffset(state.limbMap.head, -hop * 0.2, wag * 0.12, 0);
-              applyJointOffset(state.limbMap.jaw, -0.26 - hop * 0.18, 0, 0);
-              applyJointOffset(state.limbMap.leftArm, -0.58 - hop * 0.25, 0, -0.38);
-              applyJointOffset(state.limbMap.rightArm, -0.58 - hop * 0.25, 0, 0.38);
-              applyJointOffset(state.limbMap.tail, 0.12, wag * 0.58, wag * 0.36);
-              applyJointOffset("Bone_017", 0.08, wag * 0.46, wag * 0.28);
-              if (animTime > 1.8) playAction("idle");
-            } else if (animMode === "hint") {
-              const tilt = Math.sin(animTime * 4.5);
-              dinoMesh.rotation.z = tilt * 0.04;
-              applyJointOffset(state.limbMap.head, -0.1, tilt * 0.16, tilt * 0.26);
-              applyJointOffset(state.limbMap.jaw, -0.12, 0, 0);
-              applyJointOffset(state.limbMap.rightArm, -0.65, 0, 0.35);
-              applyJointOffset(state.limbMap.tail, 0.06, tilt * 0.32, tilt * 0.2);
-              if (animTime > 1.8) playAction("idle");
-            } else if (animMode === "encourage") {
-              const nod = Math.sin(animTime * 6.5);
-              dinoMesh.rotation.x = nod * 0.04;
-              applyJointOffset(state.limbMap.head, nod * 0.24, 0, 0);
-              applyJointOffset(state.limbMap.tail, 0.05, nod * 0.22, 0);
-              if (animTime > 1.5) playAction("idle");
-            } else if (animMode === "calm") {
-              const breath = Math.sin(animTime * (Math.PI / 3));
-              dinoMesh.position.y = baseY + breath * 0.035;
-              applyJointOffset(state.limbMap.head, -breath * 0.08, 0, 0);
-              applyJointOffset(state.limbMap.leftArm, breath * 0.06, 0, -0.06);
-              applyJointOffset(state.limbMap.rightArm, breath * 0.06, 0, 0.06);
-              applyJointOffset(state.limbMap.tail, 0.04, breath * 0.18, 0);
-            }
-          } catch {}
-        });
-
-        engine.runRenderLoop(() => {
-          try {
-            if (scene && scene.activeCamera) scene.render();
-          } catch {}
-        });
-        window.addEventListener("resize", () => {
-          try { engine.resize(); } catch {}
-        });
-      } catch {}
-    }
-
-    // --- Auto-Advancing 50-Question Module Engine ---
-    let currentQ = null;
-    let advancingLock = false;
-
-    function loadActiveModuleQuestion() {
-      advancingLock = false;
-      const subject = document.getElementById("subjectSelect").value;
-      const gIdx = parseInt(document.getElementById("gradeSelect").value, 10);
-      state.gradeIndex = gIdx;
-
-      const all50 = getModuleQuestions(subject, gIdx);
-      const solvedIds = getSolvedSet(subject, gIdx);
-
-      let nextUnanswered = all50.find((q) => !solvedIds.includes(q.id));
-      const moduleDone = !nextUnanswered;
-      if (moduleDone) {
-        nextUnanswered = all50[Math.floor(Math.random() * all50.length)];
-      }
-      currentQ = { ...nextUnanswered, subject, gIdx, indexNum: Math.min(MODULE_SIZE, solvedIds.length + 1), moduleDone };
-      renderModuleQuestion();
-      renderHUD();
-      saveState();
-    }
-
-    function renderModuleQuestion() {
-      if (!currentQ) return;
-      const solvedCount = getSolvedSet(currentQ.subject, currentQ.gIdx).length;
-      const pct = Math.round((solvedCount / MODULE_SIZE) * 100);
-
-      document.getElementById("qMeta").textContent =
-        `${currentQ.subject.toUpperCase()} • Grade ${GRADES[currentQ.gIdx]} • Question ${currentQ.indexNum} of ${MODULE_SIZE}`;
-      document.getElementById("qMastery").textContent = `Module: ${solvedCount}/${MODULE_SIZE} (${pct}%)`;
-      document.getElementById("moduleProgressFill").style.width = `${pct}%`;
-      document.getElementById("moduleStatusLine").textContent = currentQ.moduleDone
-        ? `🎉 ${currentQ.subject.toUpperCase()} Grade ${GRADES[currentQ.gIdx]} 50-Question Module Complete!`
-        : `Auto-advances on every right answer • ${MODULE_SIZE - solvedCount} unique questions remaining in this module`;
-
-      document.getElementById("qPrompt").textContent = currentQ.prompt;
-      document.getElementById("qFeedback").textContent = "";
-
-      const box = document.getElementById("qChoices");
-      box.innerHTML = "";
-      currentQ.choices.forEach((choice, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "choice-btn";
-        btn.textContent = choice;
-        btn.onclick = () => submitModuleAnswer(idx, btn);
-        box.appendChild(btn);
-      });
-    }
-
-    function unlockSubjectDinoIfEligible(subject) {
-      const map = { math: "fernie", reading: "nova", science: "bree", social: "taro" };
-      const id = map[subject];
-      const dino = state.dinos.find((d) => d.id === id);
-      if (dino && !dino.unlocked) {
-        dino.unlocked = true;
-        state.activeDinoId = dino.id;
-        showToast(`Unlocked ${dino.name} (${dino.trait})!`);
-      }
-    }
-
-    function submitModuleAnswer(idx, clickedBtn) {
-      if (!currentQ || advancingLock) return;
-
-      if (idx === currentQ.ansIdx) {
-        advancingLock = true;
-        if (clickedBtn) clickedBtn.classList.add("correct-flash");
-
-        const solvedIds = getSolvedSet(currentQ.subject, currentQ.gIdx);
-        if (!solvedIds.includes(currentQ.id)) {
-          solvedIds.push(currentQ.id);
-        }
-
-        state.streakCount += 1;
-        state.xp += 15;
-        state.amber += 10;
-        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
-
-        state.assessments.unshift({
-          date: new Date().toLocaleDateString(),
-          subject: currentQ.subject,
-          grade: GRADES[currentQ.gIdx],
-          result: `Mastered ${solvedIds.length}/${MODULE_SIZE}`,
-        });
-        state.assessments = state.assessments.slice(0, 40);
-
-        const finishedWholeModule = solvedIds.length >= MODULE_SIZE;
-        if (finishedWholeModule) {
-          unlockSubjectDinoIfEligible(currentQ.subject);
-          playGentleBell(880.0);
-          playAction("setComplete");
-          document.getElementById("qFeedback").textContent =
-            `🏆 Full 50-Question ${currentQ.subject.toUpperCase()} Module Complete! Advancing...`;
-        } else if (state.streakCount % 5 === 0) {
-          playGentleBell(783.99);
-          playAction("setComplete");
-          document.getElementById("qFeedback").textContent =
-            `🌟 5-in-a-row streak! Pip leaps with joy! Moving to Question ${Math.min(MODULE_SIZE, solvedIds.length + 1)}...`;
-        } else {
-          playGentleBell(659.25);
-          playAction("celebrate");
-          document.getElementById("qFeedback").textContent =
-            `✨ Correct! +15 XP & +10 Amber — advancing automatically...`;
-        }
-
-        renderHUD();
-        saveState();
-
-        setTimeout(() => {
-          loadActiveModuleQuestion();
-        }, 650);
-      } else {
-        state.streakCount = 0;
-        playAction("encourage");
-        document.getElementById("qFeedback").textContent = `Good try! Hint: ${currentQ.hint}`;
-        saveState();
-      }
-    }
-
-    // --- 13 Interactive Mini-Games (Including Pokemon-Style 4-Subject Quest Triggers) ---
-    let selectedGame = "explorer";
-    let stopGameFn = null;
-
-    function cleanupGame() {
-      if (typeof stopGameFn === "function") {
-        stopGameFn();
-        stopGameFn = null;
-      }
-    }
-
-    function renderGamesMenu() {
-      const grid = document.getElementById("gameSelectorGrid");
-      grid.innerHTML = MINI_GAMES.map((g) => `
-        <button class="choice-btn ${g.id === selectedGame ? "active-game" : ""}" data-g="${g.id}"><strong>${g.title}</strong></button>
-      `).join("");
-      grid.querySelectorAll("[data-g]").forEach((btn) => {
-        btn.onclick = () => {
-          selectedGame = btn.getAttribute("data-g");
-          renderGamesMenu();
-          openMiniGame(selectedGame);
-        };
-      });
-    }
-
-    function renderBackpackStrip(container) {
-      const entries = TREASURE_TYPES.map((t) => {
-        const count = Number(state.backpackLoot[t.id] || 0);
-        return `<span class="loot-chip">${t.icon} ${t.name}: <strong>${count}</strong></span>`;
-      }).join("");
-      container.innerHTML = entries;
-    }
-
-    function buildDinoExplorerGame(stage) {
-      const dino = getActiveDino();
-      const cvs = document.createElement("canvas");
-      cvs.className = "game-canvas";
-      cvs.width = 600;
-      cvs.height = 235;
-      stage.appendChild(cvs);
-
-      const questBox = document.createElement("div");
-      questBox.className = "poke-quest-box";
-      questBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <strong style="color:var(--amber);">⚡ Field Action Trigger</strong>
-          <span style="font-size:0.78rem; color:var(--fern);">Tap a glowing ⛩️ Shrine in the valley or launch a 4-Subject Quest</span>
-        </div>
-        <p id="questNarrative" style="margin-top:6px; color:var(--text);">Explore the valley for gems or tap a glowing ⛩️ Shrine to start a 4-subject quest (Math • Reading • Science • Social Studies)!</p>
-        <div class="quest-step-pills" id="questStepPills"></div>
-        <div id="questChoices" style="display:flex; flex-direction:column; gap:7px; margin-top:6px;"></div>
-        <div class="btn-row" style="margin-top:8px;">
-          <button class="btn sky" id="btnTriggerQuest0">⛩️ Trigger Sunstone Quest</button>
-          <button class="btn secondary" id="btnTriggerQuest1">⛩️ Trigger Canyon Totem</button>
-        </div>
-      `;
-      stage.appendChild(questBox);
-
-      const bpBox = document.createElement("div");
-      bpBox.className = "backpack-strip";
-      stage.appendChild(bpBox);
-      renderBackpackStrip(bpBox);
-
-      const ctx = cvs.getContext("2d");
-      const explorer = { x: cvs.width * 0.2, y: cvs.height * 0.65, tx: cvs.width * 0.2, yTarget: cvs.height * 0.65, hop: 0 };
-
-      let activeQuest = null;
-      let activeStepIdx = 0;
-
-      function renderQuestUI() {
-        const narEl = document.getElementById("questNarrative");
-        const pillsEl = document.getElementById("questStepPills");
-        const choicesEl = document.getElementById("questChoices");
-        if (!narEl || !pillsEl || !choicesEl) return;
-
-        if (!activeQuest) {
-          narEl.textContent = "Explore the valley for gems or tap a glowing ⛩️ Shrine to start a 4-subject quest (Math • Reading • Science • Social Studies)!";
-          pillsEl.innerHTML = ["Math", "Reading", "Science", "Social Studies"]
-            .map((s) => `<span class="quest-step-pill">${s}</span>`)
-            .join("");
-          choicesEl.innerHTML = "";
-          return;
-        }
-
-        const step = activeQuest.steps[activeStepIdx];
-        pillsEl.innerHTML = activeQuest.steps.map((st, idx) => {
-          const cls = idx < activeStepIdx ? "done" : (idx === activeStepIdx ? "current" : "");
-          return `<span class="quest-step-pill ${cls}">${st.label}</span>`;
-        }).join("");
-
-        narEl.innerHTML = `<strong>${activeQuest.title}:</strong> ${step.prompt}`;
-        choicesEl.innerHTML = "";
-        step.choices.forEach((c, cIdx) => {
-          const b = document.createElement("button");
-          b.className = "choice-btn";
-          b.textContent = c;
-          b.onclick = () => {
-            if (cIdx === step.ansIdx) {
-              playGentleBell(659.25 + activeStepIdx * 65);
-              playAction("celebrate");
-              state.xp += 12;
-              state.amber += 6;
-
-              // Also record progress in the matching 50-question subject module
-              const solved = getSolvedSet(step.subject, state.gradeIndex);
-              const qBank = getModuleQuestions(step.subject, state.gradeIndex);
-              const nextQ = qBank.find((q) => !solved.includes(q.id));
-              if (nextQ) solved.push(nextQ.id);
-
-              if (activeStepIdx + 1 < activeQuest.steps.length) {
-                activeStepIdx += 1;
-                narEl.textContent = `${step.outcome} Next: ${activeQuest.steps[activeStepIdx].prompt}`;
-                renderQuestUI();
-              } else {
-                const reward = TREASURE_TYPES.find((t) => t.id === activeQuest.rewardItem) || TREASURE_TYPES[3];
-                state.backpackLoot[reward.id] = (state.backpackLoot[reward.id] || 0) + 1;
-                state.amber += activeQuest.bonusAmber;
-                state.bondHearts += 4;
-                if (!state.completedQuests.includes(activeQuest.id)) {
-                  state.completedQuests.push(activeQuest.id);
-                }
-                playGentleBell(880.0);
-                playAction("setComplete");
-                narEl.textContent = `${step.outcome} (+${activeQuest.bonusAmber} Amber & +4 Bond Hearts!)`;
-                activeQuest = null;
-                activeStepIdx = 0;
-                pillsEl.innerHTML = ["Math ✓", "Reading ✓", "Science ✓", "Social Studies ✓"]
-                  .map((s) => `<span class="quest-step-pill done">${s}</span>`)
-                  .join("");
-                choicesEl.innerHTML = "";
-                showToast(`Completed 4-Subject Quest & packed ${reward.name}!`);
-              }
-              renderBackpackStrip(bpBox);
-              renderHUD();
-              saveState();
-            } else {
-              playAction("encourage");
-              narEl.textContent = `Pip tilts his head: "${step.hint}" Try another choice!`;
-            }
-          };
-          choicesEl.appendChild(b);
-        });
-      }
-
-      function startQuestByIndex(qIdx) {
-        activeQuest = FOUR_SUBJECT_QUESTS[qIdx % FOUR_SUBJECT_QUESTS.length];
-        activeStepIdx = 0;
-        playGentleBell(587.33);
-        playAction("hint");
-        renderQuestUI();
-      }
-
-      document.getElementById("btnTriggerQuest0").onclick = () => startQuestByIndex(0);
-      document.getElementById("btnTriggerQuest1").onclick = () => startQuestByIndex(1);
-
-      function spawnLootItem(idxOffset = 0) {
-        const type = TREASURE_TYPES[(Math.floor(Math.random() * TREASURE_TYPES.length) + idxOffset) % TREASURE_TYPES.length];
-        return {
-          type,
-          x: 80 + Math.random() * (cvs.width - 160),
-          y: 55 + Math.random() * (cvs.height - 95),
-          bob: Math.random() * Math.PI * 2,
-        };
-      }
-
-      const items = [spawnLootItem(0), spawnLootItem(1), spawnLootItem(2)];
-      const shrines = [
-        { qIdx: 0, x: cvs.width * 0.78, y: cvs.height * 0.34, label: "⛩️1" },
-        { qIdx: 1, x: cvs.width * 0.76, y: cvs.height * 0.76, label: "⛩️2" },
-      ];
-
-      cvs.addEventListener("pointerdown", (e) => {
-        const r = cvs.getBoundingClientRect();
-        const px = ((e.clientX - r.left) / r.width) * cvs.width;
-        const py = ((e.clientY - r.top) / r.height) * cvs.height;
-
-        const hitShrine = shrines.find((sh) => Math.hypot(px - sh.x, py - sh.y) < 34);
-        if (hitShrine) {
-          explorer.tx = hitShrine.x;
-          explorer.yTarget = hitShrine.y;
-          startQuestByIndex(hitShrine.qIdx);
-          return;
-        }
-
-        explorer.tx = Math.max(36, Math.min(cvs.width - 36, px));
-        explorer.yTarget = Math.max(40, Math.min(cvs.height - 32, py));
-        explorer.hop = 14;
-        playGentleBell(523.25);
-      });
-
-      const onKey = (e) => {
-        if (selectedGame !== "explorer") return;
-        const step = 28;
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") explorer.tx = Math.max(36, explorer.tx - step);
-        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") explorer.tx = Math.min(cvs.width - 36, explorer.tx + step);
-        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") explorer.yTarget = Math.max(40, explorer.yTarget - step);
-        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") explorer.yTarget = Math.min(cvs.height - 32, explorer.yTarget + step);
-      };
-      window.addEventListener("keydown", onKey);
-
-      renderQuestUI();
-
-      let raf = null;
-      const frame = () => {
-        ctx.fillStyle = "#122921";
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-
-        ctx.strokeStyle = "rgba(245, 176, 65, 0.25)";
-        ctx.lineWidth = 18;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(45, cvs.height * 0.72);
-        ctx.quadraticCurveTo(cvs.width * 0.5, cvs.height * 0.35, cvs.width - 45, cvs.height * 0.72);
-        ctx.stroke();
-
-        // Draw Pokémon-style glowing quest shrines
-        shrines.forEach((sh) => {
-          ctx.fillStyle = "rgba(93, 173, 226, 0.24)";
-          ctx.beginPath();
-          ctx.arc(sh.x, sh.y, 24, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.font = "22px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("⛩️", sh.x, sh.y);
-
-          if (!activeQuest && Math.hypot(explorer.x - sh.x, explorer.y - sh.y) < 32) {
-            startQuestByIndex(sh.qIdx);
-          }
-        });
-
-        const dx = explorer.tx - explorer.x;
-        const dy = explorer.yTarget - explorer.y;
-        explorer.x += dx * 0.09;
-        explorer.y += dy * 0.09;
-        if (explorer.hop > 0) explorer.hop -= 0.7;
-
-        items.forEach((it, idx) => {
-          it.bob += 0.05;
-          const iy = it.y + Math.sin(it.bob) * 4;
-
-          ctx.fillStyle = "rgba(255, 224, 102, 0.2)";
-          ctx.beginPath();
-          ctx.arc(it.x, iy, 18, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.font = "22px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(it.type.icon, it.x, iy);
-
-          if (Math.hypot(explorer.x - it.x, explorer.y - iy) < 30) {
-            state.backpackLoot[it.type.id] = (state.backpackLoot[it.type.id] || 0) + 1;
-            state.amber += it.type.amber;
-            state.xp += 10;
-            state.eggProgress = Math.min(state.eggGoal, state.eggProgress + it.type.amber);
-            playGentleBell(it.type.freq);
-            playAction("celebrate");
-            renderBackpackStrip(bpBox);
-            renderHUD();
-            saveState();
-            showToast(`${dino.name} packed ${it.type.name} (+${it.type.amber} Amber)!`);
-            items[idx] = spawnLootItem(idx + 1);
-          }
-        });
-
-        const drawY = explorer.y - Math.max(0, explorer.hop);
-        ctx.fillStyle = "#c48b3f";
-        ctx.beginPath();
-        ctx.roundRect(explorer.x - 24, drawY - 14, 12, 18, 4);
-        ctx.fill();
-
-        ctx.fillStyle = "#48c9b0";
-        ctx.beginPath();
-        ctx.arc(explorer.x, drawY, 16, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffd166";
-        ctx.beginPath();
-        ctx.arc(explorer.x + 6, drawY - 3, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#f4f9f6";
-        ctx.font = "700 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${dino.name}`, explorer.x, drawY - 24);
-
-        raf = requestAnimationFrame(frame);
-      };
-      raf = requestAnimationFrame(frame);
-
-      stopGameFn = () => {
-        cancelAnimationFrame(raf);
-        window.removeEventListener("keydown", onKey);
-      };
-    }
-
-    function openMiniGame(id) {
-      cleanupGame();
-      const meta = MINI_GAMES.find((g) => g.id === id) || MINI_GAMES[0];
-      document.getElementById("gameTitle").textContent = meta.title;
-      document.getElementById("gameInstructions").textContent = meta.desc;
-      const stage = document.getElementById("gameStage");
-      stage.innerHTML = "";
-
-      if (id === "explorer") buildDinoExplorerGame(stage);
-      else if (id === "dragonfly") buildDragonflyLamp(stage);
-      else if (id === "popit") buildPopItBells(stage);
-      else if (id === "zen") buildInteractiveZen(stage);
-      else if (id === "ambermatch") buildAmberMatch(stage);
-      else if (id === "pattern") buildChoiceGame(stage, "Complete the sequence: 🦴, 🌿, 🦴, 🌿, ?", ["🦴", "🌋", "🪨"], 0);
-      else if (id === "volcano") buildTapGame(stage, "Tap mossy stepping stones", 5, 587.33);
-      else if (id === "tracks") buildChoiceGame(stage, "Which dinosaur leaves a three-toed footprint?", ["Theropod Dino", "Ocean Ray", "Beetle"], 0);
-      else if (id === "meteors") buildTapGame(stage, "Tap shooting stars", 6, 659.25);
-      else if (id === "compass") buildChoiceGame(stage, "Facing North and turning 90° right faces:", ["East", "South", "West"], 0);
-      else if (id === "worddig") buildChoiceGame(stage, "Which word describes a starry sky?", ["Starry", "Run", "Canyon"], 0);
-      else if (id === "echo") buildBellEchoGame(stage);
-      else if (id === "bubble") buildTapGame(stage, "Pop rising golden amber bubbles", 7, 523.25);
-    }
-
-    function buildDragonflyLamp(stage) {
-      const cvs = document.createElement("canvas");
-      cvs.className = "game-canvas";
-      cvs.width = 600;
-      cvs.height = 245;
-      stage.appendChild(cvs);
-      const ctx = cvs.getContext("2d");
-
-      const jar = { x: cvs.width * 0.5, y: cvs.height * 0.55 };
-      const colors = ["#ff6b8b", "#ffd166", "#48c9b0", "#72efdd", "#c77dff", "#ff9f43"];
-      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77];
-
-      const flies = colors.map((color, i) => {
-        const ang = (i / colors.length) * Math.PI * 2;
-        return {
-          color,
-          freq: notes[i % notes.length],
-          x: jar.x + Math.cos(ang) * 95,
-          y: jar.y + Math.sin(ang) * 52,
-          vx: Math.cos(ang + 1.2) * 1.4,
-          vy: Math.sin(ang + 1.2) * 1.1,
-          wing: i * 1.1,
-          flutter: 0,
-        };
-      });
-
-      cvs.addEventListener("pointerdown", (e) => {
-        const r = cvs.getBoundingClientRect();
-        const px = ((e.clientX - r.left) / r.width) * cvs.width;
-        const py = ((e.clientY - r.top) / r.height) * cvs.height;
-
-        let touched = null;
-        let best = 42;
-        flies.forEach((f) => {
-          const d = Math.hypot(px - f.x, py - f.y);
-          if (d < best) { best = d; touched = f; }
-        });
-
-        if (touched) {
-          touched.flutter = 45;
-          const a = Math.random() * Math.PI * 2;
-          touched.vx = Math.cos(a) * 3.2;
-          touched.vy = Math.sin(a) * 2.6;
-          playGentleBell(touched.freq);
-          playAction("hint");
-        } else {
-          flies.forEach((f, idx) => {
-            const a = Math.atan2(f.y - py, f.x - px) + 0.85;
-            f.vx = Math.cos(a) * 2.4;
-            f.vy = Math.sin(a) * 2.0;
-            f.flutter = 24;
-            if (idx === 0) playGentleBell(523.25);
-          });
-        }
-      });
-
-      let raf = null;
-      const frame = () => {
-        ctx.fillStyle = "#0b1922";
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-
-        const glow = ctx.createRadialGradient(jar.x, jar.y, 10, jar.x, jar.y, 115);
-        glow.addColorStop(0, "rgba(245, 176, 65, 0.36)");
-        glow.addColorStop(1, "rgba(245, 176, 65, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(jar.x, jar.y, 115, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(180, 235, 225, 0.16)";
-        ctx.strokeStyle = "#9be7d8";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(jar.x - 30, jar.y - 34, 60, 74, 14);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#c48b3f";
-        ctx.fillRect(jar.x - 24, jar.y - 42, 48, 9);
-        ctx.fillStyle = "#ffd166";
-        ctx.beginPath();
-        ctx.arc(jar.x, jar.y + 4, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        flies.forEach((f) => {
-          f.wing += f.flutter > 0 ? 0.55 : 0.25;
-          if (f.flutter > 0) f.flutter -= 1;
-
-          const dx = jar.x - f.x;
-          const dy = jar.y - f.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const pull = (dist - 85) * 0.0008;
-          f.vx += (dx / dist) * pull + (-dy / dist) * 0.015;
-          f.vy += (dy / dist) * pull + (dx / dist) * 0.015;
-
-          const spd = Math.hypot(f.vx, f.vy);
-          const cap = f.flutter > 0 ? 3.4 : 1.7;
-          if (spd > cap) {
-            f.vx = (f.vx / spd) * cap;
-            f.vy = (f.vy / spd) * cap;
-          }
-
-          f.x += f.vx;
-          f.y += f.vy;
-          if (f.x < 24 || f.x > cvs.width - 24) f.vx *= -1;
-          if (f.y < 24 || f.y > cvs.height - 24) f.vy *= -1;
-
-          const spread = 10 + Math.sin(f.wing) * 6;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-          ctx.beginPath();
-          ctx.ellipse(f.x - spread, f.y - 4, 9, 4, -0.35, 0, Math.PI * 2);
-          ctx.ellipse(f.x + spread, f.y - 4, 9, 4, 0.35, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.ellipse(f.x, f.y, 11, 4.5, Math.atan2(f.vy, f.vx), 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        raf = requestAnimationFrame(frame);
-      };
-      frame();
-      stopGameFn = () => cancelAnimationFrame(raf);
-    }
-
-    function buildPopItBells(stage) {
-      const grid = document.createElement("div");
-      grid.className = "popit-grid";
-      const bells = [
-        { label: "C5", color: "#ff8fab", freq: 523.25 },
-        { label: "D5", color: "#ffb36b", freq: 587.33 },
-        { label: "E5", color: "#ffe066", freq: 659.25 },
-        { label: "F5", color: "#80ed99", freq: 698.46 },
-        { label: "G5", color: "#72efdd", freq: 783.99 },
-        { label: "A5", color: "#90e0ef", freq: 880.0 },
-        { label: "B5", color: "#c77dff", freq: 987.77 },
-        { label: "C6", color: "#f4a261", freq: 1046.5 },
-      ];
-      bells.forEach((b) => {
-        const btn = document.createElement("button");
-        btn.className = "pop-bubble";
-        btn.style.background = b.color;
-        btn.textContent = `🔔 ${b.label}`;
-        btn.onclick = () => {
-          playGentleBell(b.freq);
-          btn.classList.add("ringing");
-          setTimeout(() => btn.classList.remove("ringing"), 220);
-        };
-        grid.appendChild(btn);
-      });
-      stage.appendChild(grid);
-    }
-
-    function buildBellEchoGame(stage) {
-      const bells = [
-        { label: "Rose Bell", color: "#ff8fab", freq: 523.25 },
-        { label: "Fern Bell", color: "#72efdd", freq: 659.25 },
-        { label: "Amber Bell", color: "#ffd166", freq: 783.99 },
-      ];
-      const pattern = [0, 1, 2];
-      let step = 0;
-
-      const playBtn = document.createElement("button");
-      playBtn.className = "btn sky";
-      playBtn.textContent = "🔊 Hear Melody";
-      playBtn.style.marginBottom = "10px";
-      playBtn.onclick = () => {
-        step = 0;
-        pattern.forEach((idx, i) => {
-          setTimeout(() => playGentleBell(bells[idx].freq), i * 420);
-        });
-      };
-      stage.appendChild(playBtn);
-
-      const row = document.createElement("div");
-      row.className = "btn-row";
-      bells.forEach((b, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "pop-bubble";
-        btn.style.width = "95px";
-        btn.style.borderRadius = "16px";
-        btn.style.background = b.color;
-        btn.textContent = b.label;
-        btn.onclick = () => {
-          playGentleBell(b.
