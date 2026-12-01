@@ -2861,4 +2861,466 @@
       return [
         "DinoNest Labs — K–8 Assessment & Advancement Report",
         `Learner: ${name} | Grade: ${g} | XP: ${state.xp} | Amber: ${state.amber} | Bond Hearts: ${state.bondHearts} | Badges: ${getEarnedBadgeCount()}/4`,
-        "Subject Quests, Relics & 50-Question
+        "Subject Quests, Relics & 50-Question Modules:",
+        ...subjLines,
+        "Recent Activity:",
+        ...(state.assessments.length
+          ? state.assessments.slice(0, 8).map((a) => `- [${a.date}] ${a.subject} (Grade ${a.grade}): ${a.result}`)
+          : ["- No completed assessments yet."]),
+      ].join("\n");
+    }
+
+    function renderParentView() {
+      const g = GRADES[state.gradeIndex] || "K";
+      const unlocked = state.dinos.filter((d) => d.unlocked).length;
+      document.getElementById("parentSummaryText").innerHTML = `
+        <p><strong>Grade:</strong> ${g} &nbsp;|&nbsp; <strong>XP:</strong> ${state.xp} &nbsp;|&nbsp; <strong>Badges:</strong> ${getEarnedBadgeCount()}/4 &nbsp;|&nbsp; <strong>Dinos:</strong> ${unlocked}/${state.dinos.length}</p>
+      `;
+      document.getElementById("birthMonthSelect").value = String(state.birthMonth || 1);
+      document.getElementById("parentEmailInput").value = state.parentEmail || "";
+      document.getElementById("learnerNameInput").value = state.learnerName || "Explorer";
+      document.getElementById("reportPreview").value = makeReportText();
+    }
+
+    async function sendAssessmentEmail() {
+      const email = document.getElementById("parentEmailInput").value.trim();
+      const learner = document.getElementById("learnerNameInput").value.trim() || "Explorer";
+      const key = document.getElementById("ejsPublicKey").value.trim();
+      const svc = document.getElementById("ejsServiceId").value.trim();
+      const tpl = document.getElementById("ejsTemplateId").value.trim();
+      const report = makeReportText();
+
+      state.parentEmail = email;
+      state.learnerName = learner;
+      saveState();
+
+      if (key && svc && tpl) {
+        try {
+          const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              user_id: key,
+              service_id: svc,
+              template_id: tpl,
+              template_params: {
+                to_email: email,
+                learner_name: learner,
+                grade: GRADES[state.gradeIndex],
+                report_text: report,
+              },
+            }),
+          });
+          if (res.ok) {
+            showToast("Assessment email sent!");
+            return;
+          }
+        } catch {}
+        showToast("Opening email client...");
+      }
+
+      const subj = encodeURIComponent(`DinoNest Labs Report — ${learner} (Grade ${GRADES[state.gradeIndex]})`);
+      const body = encodeURIComponent(report);
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subj}&body=${body}`;
+    }
+
+    function renderHUD() {
+      const g = GRADES[state.gradeIndex] || "K";
+      const badgesEarned = getEarnedBadgeCount();
+      const lootTotal = getTotalSubjectLootCount();
+
+      document.getElementById("hudGrade").textContent = `Grade: ${g}`;
+      document.getElementById("hudBadges").textContent = `Badges: ${badgesEarned}/4`;
+      document.getElementById("hudXp").textContent = `XP: ${state.xp}`;
+      document.getElementById("hudAmber").textContent = `Amber: ${state.amber}`;
+      document.getElementById("gradeSelect").value = String(state.gradeIndex);
+
+      const dino = getActiveDino();
+      document.getElementById("activeDinoLabel").textContent = `${dino.name} • ${dino.trait}`;
+      document.getElementById("companionTitle").textContent = `${dino.name} • ${dino.species}`;
+      document.getElementById("companionBio").textContent = dino.bio;
+
+      const gearNames = ACCESSORIES
+        .filter((a) => state.equippedAccessories.includes(a.id))
+        .map((a) => `${a.icon} ${a.name}`);
+      document.getElementById("equippedGearLine").textContent =
+        `Equipped Gear: ${gearNames.length ? gearNames.join(" • ") : "None"}`;
+
+      document.getElementById("backpackLootLine").textContent =
+        `Subject Backpack: ${lootTotal} ${lootTotal === 1 ? "Relic" : "Relics"} across 4 Subjects`;
+
+      document.getElementById("subjectBadgeShelf").innerHTML = Object.values(SUBJECT_META).map((m) => {
+        const has = Boolean(state.subjectBadges[m.key]);
+        return `<span class="badge-chip ${has ? "earned" : ""}">${has ? "🏅" : "○"} ${m.badgeName}</span>`;
+      }).join("");
+
+      document.getElementById("subjectLootGrid").innerHTML = Object.values(SUBJECT_META).map((m) => {
+        const count = Number(state.subjectLoot[m.key] || 0);
+        const modDone = getSolvedSet(m.key, state.gradeIndex).length;
+        return `
+          <div class="card">
+            <h3>${m.icon} ${m.rewardName}</h3>
+            <p>${m.name} Zone: <strong>${m.zoneName}</strong></p>
+            <p style="color:var(--amber); font-weight:700; margin-top:4px;">In Backpack: ${count} • Module: ${modDone}/${MODULE_SIZE}</p>
+          </div>
+        `;
+      }).join("");
+
+      const bondLvl = Math.floor(state.bondHearts / 10) + 1;
+      document.getElementById("bondSummary").textContent =
+        `Companion Bond: Level ${bondLvl} • ${state.bondHearts} Hearts`;
+
+      const pct = Math.min(100, Math.round((state.eggProgress / state.eggGoal) * 100));
+      document.getElementById("eggMeterFill").style.width = `${pct}%`;
+      document.getElementById("eggMeterText").textContent = `Egg Incubator: ${state.eggProgress} / ${state.eggGoal} Amber`;
+
+      const ready = state.eggProgress >= state.eggGoal;
+      document.getElementById("btnHatch").disabled = !ready;
+      document.getElementById("btnHatchStage").disabled = !ready;
+
+      document.getElementById("dinoCards").innerHTML = state.dinos.map((d) => {
+        const active = d.id === state.activeDinoId;
+        return `
+          <div class="card">
+            <h3>${d.unlocked ? d.name : (d.id === "astra" ? "🎂 Birthday Dino: Astra" : "🥚 Locked Dino Friend")}</h3>
+            <p><strong>${d.species}</strong></p>
+            <p style="margin-top:4px;">${d.bio}</p>
+            <p style="font-size:0.8rem; margin-top:6px; color:var(--amber);">${d.unlockRule}</p>
+            <span class="trait-badge">${d.trait}</span>
+            ${
+              d.unlocked
+                ? `<div style="margin-top:10px;"><button class="btn ${active ? "secondary" : ""}" data-pick-dino="${d.id}">${active ? "Active Companion" : "Select Companion"}</button></div>`
+                : ""
+            }
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-pick-dino]").forEach((btn) => {
+        btn.onclick = () => {
+          state.activeDinoId = btn.getAttribute("data-pick-dino");
+          saveState();
+          renderHUD();
+          playAction("hint");
+        };
+      });
+
+      document.getElementById("accessoriesGrid").innerHTML = ACCESSORIES.map((acc) => {
+        const owned = state.ownedAccessories.includes(acc.id);
+        const equipped = state.equippedAccessories.includes(acc.id);
+        return `
+          <div class="card" style="text-align:center; opacity:${owned ? 1 : 0.65};">
+            <div style="font-size:1.6rem;">${owned ? acc.icon : "🔒"}</div>
+            <div style="font-weight:700; margin-top:4px;">${acc.name}</div>
+            <p style="font-size:0.78rem; margin-top:4px;">${acc.desc}</p>
+            ${
+              owned
+                ? `<button class="btn ${equipped ? "amber" : "secondary"}" style="margin-top:8px;" data-equip-acc="${acc.id}">${equipped ? "Equipped" : "Equip"}</button>`
+                : ""
+            }
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-equip-acc]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-equip-acc");
+          if (state.equippedAccessories.includes(id)) {
+            state.equippedAccessories = state.equippedAccessories.filter((x) => x !== id);
+          } else {
+            state.equippedAccessories.push(id);
+          }
+          playGentleBell(659.25);
+          playAction("celebrate");
+          renderHUD();
+          saveState();
+        };
+      });
+
+      renderBirthdayParty();
+    }
+
+    // --- Admin Gate & Rig Controls ---
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+      const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (tabBtn) tabBtn.classList.add("active");
+      const sec = document.getElementById(`view-${tabName}`);
+      if (sec) sec.classList.add("active");
+      if (tabName === "parent") renderParentView();
+    }
+
+    function setAdminMode(unlocked) {
+      adminUnlocked = unlocked;
+      const adminTab = document.getElementById("adminTabBtn");
+      const gateBtn = document.getElementById("btnAdminGate");
+      adminTab.style.display = unlocked ? "inline-block" : "none";
+      gateBtn.textContent = unlocked ? "🔓 Admin Active" : "🔐 Admin";
+      if (unlocked) {
+        switchTab("admin");
+      } else if (document.getElementById("view-admin").classList.contains("active")) {
+        switchTab("rpg");
+      }
+    }
+
+    function nudgeSelectedAxis(axis) {
+      const idx = parseInt(document.getElementById("adminJointSelect").value, 10);
+      const item = rigEntries[idx];
+      if (!item || !window.BABYLON) return showToast("Select a bone or node first");
+      const target = (item.kind === "bone" && item.ref.getTransformNode && item.ref.getTransformNode()) || item.ref;
+      if (!target) return showToast("Target has no transform handle");
+      captureBaseline(target);
+      const step = 0.45;
+      const dq = axis === "x"
+        ? BABYLON.Quaternion.RotationAxis(BABYLON.Axis.X, step)
+        : BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, step);
+      target.rotationQuaternion = (target.rotationQuaternion || BABYLON.Quaternion.Identity()).multiply(dq);
+      playGentleBell(587.33);
+      showToast(`Nudged ${item.name} (${axis.toUpperCase()})`);
+    }
+
+    function bindAllControls() {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+      });
+
+      document.getElementById("btnAdminGate").onclick = () => {
+        if (adminUnlocked) {
+          switchTab("admin");
+          return;
+        }
+        document.getElementById("adminPasscodeInput").value = "";
+        document.getElementById("adminModal").classList.add("open");
+        document.getElementById("adminPasscodeInput").focus();
+      };
+
+      document.getElementById("btnCancelPasscode").onclick = () => {
+        document.getElementById("adminModal").classList.remove("open");
+      };
+
+      document.getElementById("btnSubmitPasscode").onclick = () => {
+        const entered = document.getElementById("adminPasscodeInput").value;
+        if (entered === (state.adminPasscode || "dino-admin")) {
+          document.getElementById("adminModal").classList.remove("open");
+          setAdminMode(true);
+          showToast("Admin mode unlocked");
+        } else {
+          showToast("Incorrect passcode");
+        }
+      };
+
+      document.getElementById("btnAdminNudgeX").onclick = () => nudgeSelectedAxis("x");
+      document.getElementById("btnAdminNudgeY").onclick = () => nudgeSelectedAxis("y");
+
+      document.getElementById("btnAdminResetPose").onclick = () => {
+        resetAllJoints();
+        playAction("idle");
+        showToast("Reset bone pose");
+      };
+
+      document.getElementById("btnAdminCopyList").onclick = async () => {
+        const txt = document.getElementById("adminBoneDump").textContent;
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast("Copied bone list");
+        } catch {
+          showToast("Select and copy from box");
+        }
+      };
+
+      document.getElementById("btnSaveLimbRoles").onclick = () => {
+        document.querySelectorAll("#adminRoleGrid select").forEach((sel) => {
+          state.limbMap[sel.getAttribute("data-limb-role")] = sel.value;
+        });
+        saveState();
+        playAction("idle");
+        showToast("Saved limb roles");
+      };
+
+      document.getElementById("btnTestLeapRole").onclick = () => {
+        playGentleBell(783.99);
+        playAction("setComplete");
+      };
+
+      document.getElementById("btnUpdatePasscode").onclick = () => {
+        const nextCode = document.getElementById("newPasscodeInput").value.trim();
+        if (!nextCode) return showToast("Enter a passcode first");
+        state.adminPasscode = nextCode;
+        document.getElementById("newPasscodeInput").value = "";
+        saveState();
+        showToast("Admin passcode updated");
+      };
+
+      document.getElementById("btnLockAdmin").onclick = () => {
+        setAdminMode(false);
+        showToast("Admin locked");
+      };
+
+      document.getElementById("btnCheerStage").onclick = () => {
+        playGentleBell(783.99);
+        playAction("setComplete");
+      };
+      document.getElementById("btnCalmStage").onclick = () => playAction("calm");
+      document.getElementById("btnHatchStage").onclick = hatchReadyEgg;
+      document.getElementById("btnHatch").onclick = hatchReadyEgg;
+
+      document.getElementById("btnIncubate").onclick = () => {
+        if (state.amber < 25) return showToast("Need 25 Amber Shards!");
+        state.amber -= 25;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 25);
+        playAction("hint");
+        renderHUD();
+        saveState();
+      };
+
+      document.getElementById("btnBuyAccessory").onclick = () => {
+        if (state.amber < 15) return showToast("Need 15 Amber Shards!");
+        const locked = ACCESSORIES.filter((a) => !state.ownedAccessories.includes(a.id));
+        if (!locked.length) return showToast("All accessories already unlocked!");
+        state.amber -= 15;
+        const pick = locked[Math.floor(Math.random() * locked.length)];
+        state.ownedAccessories.push(pick.id);
+        state.equippedAccessories.push(pick.id);
+        playGentleBell(783.99);
+        playAction("celebrate");
+        renderHUD();
+        saveState();
+        showToast(`Unlocked & equipped ${pick.name}!`);
+      };
+
+      document.getElementById("btnClaimGame").onclick = () => {
+        state.xp += 15;
+        state.amber += 15;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 15);
+        playGentleBell(783.99);
+        playAction("celebrate");
+        renderHUD();
+        saveState();
+        showToast("+15 Amber & +15 XP!");
+      };
+
+      document.getElementById("subjectSelect").onchange = () => {
+        playAction("hint");
+        loadActiveModuleQuestion();
+      };
+      document.getElementById("gradeSelect").onchange = () => {
+        playAction("hint");
+        loadActiveModuleQuestion();
+      };
+      document.getElementById("btnHint").onclick = () => {
+        if (currentQ) {
+          playGentleBell(587.33);
+          playAction("hint");
+          document.getElementById("qFeedback").textContent = `Dino Hint: ${currentQ.hint}`;
+        }
+      };
+
+      document.querySelectorAll("[data-mood]").forEach((btn) => {
+        btn.onclick = () => {
+          const m = btn.getAttribute("data-mood");
+          const advice = {
+            calm: "Steady & Calm: Enjoy your dino's calm rhythm or rake gentle waves in the Zen Garden.",
+            wiggly: "Wiggly / High Energy: Explore the Jurassic Field Map or tap Pop-It bells!",
+            loud: "Sensory Overload: Try 4-4-4 Dino Breathing and tap stars quietly.",
+            worried: "Worried / Stuck: Try the 5-4-3-2-1 Grounding Nest step-by-step below.",
+            tired: "Low Battery / Tired: Take slow breaths alongside your dino at your own pace.",
+          };
+          document.getElementById("moodAdvice").textContent = advice[m];
+          playAction("calm");
+        };
+      });
+
+      document.getElementById("btnStartBreath").onclick = startBreathing;
+      document.getElementById("btnStopBreath").onclick = stopBreathing;
+      document.getElementById("btnResetStars").onclick = setupStars;
+
+      document.getElementById("btnNextGrounding").onclick = () => {
+        groundingIdx = (groundingIdx + 1) % GROUNDING_STEPS.length;
+        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[groundingIdx];
+        playGentleBell(587.33);
+        playAction("calm");
+      };
+      document.getElementById("btnResetGrounding").onclick = () => {
+        groundingIdx = 0;
+        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[0];
+      };
+
+      document.getElementById("btnRelightCandles").onclick = () => {
+        state.candlesLit = [true, true, true, true, true];
+        renderBirthdayParty();
+        saveState();
+      };
+      document.getElementById("btnBirthdayDance").onclick = () => {
+        playGentleBell(880.0);
+        playAction("setComplete");
+      };
+
+      document.getElementById("birthMonthSelect").onchange = (e) => {
+        state.birthMonth = Number(e.target.value);
+        renderBirthdayParty();
+        saveState();
+        showToast("Saved learner birth month");
+      };
+
+      document.getElementById("btnToggleBirthdayPreview").onclick = () => {
+        state.birthdayPreview = !state.birthdayPreview;
+        renderBirthdayParty();
+        saveState();
+        if (state.birthdayPreview) {
+          switchTab("birthday");
+          showToast("Birthday Party preview unlocked!");
+        } else {
+          showToast("Birthday preview turned off");
+        }
+      };
+
+      document.getElementById("btnParentAdvanceGrade").onclick = () => {
+        if (state.gradeIndex < GRADES.length - 1) {
+          state.gradeIndex += 1;
+          state.assessments.unshift({
+            date: new Date().toLocaleDateString(),
+            subject: "Grade Advancement",
+            grade: GRADES[state.gradeIndex],
+            result: `Advanced to Grade ${GRADES[state.gradeIndex]}`,
+          });
+          playAction("setComplete");
+          renderHUD();
+          renderParentView();
+          loadActiveModuleQuestion();
+          saveState();
+          showToast(`Advanced to Grade ${GRADES[state.gradeIndex]}!`);
+        }
+      };
+
+      document.getElementById("btnParentReset").onclick = () => {
+        const keepPass = state.adminPasscode || "dino-admin";
+        state = defaultState();
+        state.adminPasscode = keepPass;
+        localStorage.removeItem(STORAGE_KEY);
+        renderHUD();
+        renderParentView();
+        loadActiveModuleQuestion();
+        showToast("Progress reset");
+      };
+
+      document.getElementById("btnRefreshReport").onclick = () => {
+        document.getElementById("reportPreview").value = makeReportText();
+      };
+      document.getElementById("btnSendReport").onclick = sendAssessmentEmail;
+    }
+
+    // --- Boot ---
+    bindAllControls();
+    initOverworld();
+    renderGamesMenu();
+    openMiniGame(selectedGame);
+    renderDinoActivities();
+    setupStars();
+    loadActiveModuleQuestion();
+    renderHUD();
+    initBabylonStage();
+    loadDinoModel();
+  </script>
+</body>
+</html>
