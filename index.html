@@ -97,7 +97,7 @@
 
     .app-layout {
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) minmax(400px, 1.45fr);
+      grid-template-columns: minmax(340px, 1.05fr) minmax(390px, 1.4fr);
       gap: 16px;
       padding: 16px 20px 30px;
       max-width: 1520px;
@@ -123,7 +123,7 @@
     .canvas-wrap {
       position: relative;
       width: 100%;
-      height: 365px;
+      height: 330px;
       border-radius: 13px;
       overflow: hidden;
       border: 1px solid var(--line);
@@ -164,6 +164,42 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    /* Interactive Animated Mini-Game Inside Dino Card */
+    .dino-card-game-canvas {
+      width: 100%;
+      height: 128px;
+      border-radius: 11px;
+      border: 1px solid rgba(245, 176, 65, 0.35);
+      display: block;
+      margin-top: 8px;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .card-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .card-mini-btn {
+      background: var(--bg-tile);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .card-mini-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
     }
 
     .card {
@@ -217,7 +253,6 @@
       font-weight: 700;
     }
 
-    /* Pokemon Overworld & Classic RPG Dialogue Frame */
     .overworld-canvas {
       width: 100%;
       height: 225px;
@@ -492,7 +527,7 @@
   </nav>
 
   <main class="app-layout">
-    <!-- Left Column: Live 3D Companion Stage & Backpack Summary -->
+    <!-- Left Column: Live 3D Companion + Interactive Game Card -->
     <section class="panel">
       <div class="canvas-wrap">
         <canvas id="jurassicBackdropCanvas"></canvas>
@@ -503,24 +538,43 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- Interactive Animated Dino Card with Choices & Activities -->
+      <div class="card" id="dinoCompanionCard">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <h3 id="companionTitle">Pip • Jurassic Rex Companion</h3>
           <span id="animBadge" class="trait-badge" style="margin-top:0;">Patiently Waiting</span>
         </div>
-        <p id="companionBio" style="margin-top:4px;">Pip explores the prehistoric trails beside you—leaping into the air when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.</p>
-        <p id="equippedGearLine" style="font-size:0.82rem; color:var(--fern); margin-top:6px;">Equipped Gear: Explorer Scarf &amp; Trail Pack</p>
-        <p id="backpackLootLine" style="font-size:0.82rem; color:var(--amber); margin-top:4px;">Subject Backpack: 0 Subject Relics &amp; Gems</p>
+        <p id="companionBio" style="margin-top:4px; font-size:0.84rem;">Pip explores alongside you—leaping when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.</p>
+
+        <!-- Animated Pocket Mini-Scene Inside Dino Card -->
+        <canvas class="dino-card-game-canvas" id="dinoCardGameCanvas" width="460" height="128"></canvas>
+        <p id="cardSceneStatus" style="font-size:0.8rem; color:var(--amber); font-weight:700; margin-top:6px;">
+          Tap inside Pip's meadow or pick a choice below!
+        </p>
+
+        <!-- Interactive Choices Right Inside the Card -->
+        <div class="card-choice-grid">
+          <button class="card-mini-btn" id="btnCardChoiceGem">💎 Dig for Glowing Gem</button>
+          <button class="card-mini-btn" id="btnCardChoiceTrail">🧭 Scout Subject Relic</button>
+          <button class="card-mini-btn" id="btnCardChoiceLeap">🌟 Celebrate with a Leap</button>
+          <button class="card-mini-btn" id="btnCardChoiceBreath">🌿 Take a Calm Breath</button>
+        </div>
+
+        <!-- Quick Activities Right Inside the Card -->
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn secondary" id="btnCardActFeed">🌿 Feed Fern</button>
+          <button class="btn secondary" id="btnCardActBrush">🪮 Brush</button>
+          <button class="btn secondary" id="btnCardActDance">💃 Tail Dance</button>
+          <button class="btn amber" id="btnHatchStage" disabled>Hatch Egg!</button>
+        </div>
+
+        <p id="equippedGearLine" style="font-size:0.78rem; color:var(--fern); margin-top:8px;">Equipped Gear: Explorer Scarf &amp; Trail Pack</p>
+        <p id="backpackLootLine" style="font-size:0.78rem; color:var(--amber); margin-top:2px;">Subject Backpack: 0 Subject Relics &amp; Gems</p>
         <div class="badge-shelf" id="subjectBadgeShelf"></div>
         <div class="progress-track">
           <div class="progress-fill" id="eggMeterFill"></div>
         </div>
-        <p id="eggMeterText" style="font-size:0.82rem; margin-top:6px;">Egg Incubator: 0 / 50 Amber</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn amber" id="btnHatchStage" disabled>Hatch Ready Egg!</button>
-          <button class="btn secondary" id="btnCheerStage">Excited Leap</button>
-          <button class="btn secondary" id="btnCalmStage">Calm Breath</button>
-        </div>
+        <p id="eggMeterText" style="font-size:0.78rem; margin-top:5px;">Egg Incubator: 0 / 50 Amber</p>
       </div>
     </section>
 
@@ -877,7 +931,7 @@
       function draw(now) {
         const t = (now - start) * 0.001;
         const w = bgCanvas.clientWidth || 600;
-        const h = bgCanvas.clientHeight || 365;
+        const h = bgCanvas.clientHeight || 330;
 
         const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
         sky.addColorStop(0, "#233b52");
@@ -993,7 +1047,7 @@
       requestAnimationFrame(draw);
     })();
 
-    const STORAGE_KEY = "dinonest_labs_pokemon_rpg_v1";
+    const STORAGE_KEY = "dinonest_labs_card_game_v1";
     const DINO_MODEL_FILE = "dino_01.glb";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
@@ -1056,7 +1110,6 @@
       },
     };
 
-    // Multi-step Pokémon-style quests per subject with dino choices, hints, and outcomes
     const RPG_QUESTS = {
       math: [
         {
@@ -1237,7 +1290,7 @@
     };
 
     const INITIAL_DINOS = [
-      { id: "pip", name: "Pip", species: "Jurassic Rex", trait: "Deep Focus & Hyperfocus", unlockRule: "Starter Companion (Unlocked)", bio: "Pip explores the prehistoric trails beside you—leaping into the air when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.", unlocked: true },
+      { id: "pip", name: "Pip", species: "Jurassic Rex", trait: "Deep Focus & Hyperfocus", unlockRule: "Starter Companion (Unlocked)", bio: "Pip explores alongside you—leaping when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.", unlocked: true },
       { id: "fernie", name: "Fernie", species: "Shielded Triceratops", trait: "Sensory-Aware Explorer", unlockRule: "Earn Math Badge (or hatch egg)", bio: "Fernie notices bright or loud shifts early and helps find steady calm spaces.", unlocked: false },
       { id: "nova", name: "Nova", species: "Crested Parasaur", trait: "Big-Picture Pattern Thinker", unlockRule: "Earn Reading Badge (or hatch egg)", bio: "Nova spots patterns across stories, ideas, and everyday life.", unlocked: false },
       { id: "bree", name: "Bree", species: "Nimble Raptor", trait: "Movement & Rhythm Learner", unlockRule: "Earn Science Badge (or hatch egg)", bio: "Bree loves rhythm, motion, and joyful problem solving.", unlocked: false },
@@ -1361,6 +1414,190 @@
 
     function getTotalSubjectLootCount() {
       return Object.values(state.subjectLoot || {}).reduce((acc, n) => acc + (Number(n) || 0), 0);
+    }
+
+    // --- Interactive Animated Mini-Scene Inside the Dino Companion Card ---
+    const cardSceneState = {
+      x: 110,
+      tx: 110,
+      hop: 0,
+      gemX: 340,
+      gemIcon: "💎",
+      moodLabel: "Calm Meadow",
+    };
+
+    function setCardStatus(msg) {
+      const el = document.getElementById("cardSceneStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function initDinoCardMiniGame() {
+      const cvs = document.getElementById("dinoCardGameCanvas");
+      if (!cvs) return;
+      const ctx = cvs.getContext("2d");
+
+      const moveCardDinoTo = (px, statusMsg, rewardSubject = null, anim = "hint", bellFreq = 659.25) => {
+        cardSceneState.tx = Math.max(45, Math.min(cvs.width - 45, px));
+        cardSceneState.hop = 16;
+        playGentleBell(bellFreq);
+        playAction(anim);
+
+        if (rewardSubject && SUBJECT_META[rewardSubject]) {
+          const meta = SUBJECT_META[rewardSubject];
+          state.subjectLoot[rewardSubject] = (state.subjectLoot[rewardSubject] || 0) + 1;
+          state.amber += 8;
+          state.xp += 10;
+          state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 8);
+          cardSceneState.gemIcon = meta.rewardIcon;
+          cardSceneState.gemX = cardSceneState.tx;
+          renderHUD();
+          saveState();
+        }
+        if (statusMsg) setCardStatus(statusMsg);
+      };
+
+      cvs.addEventListener("pointerdown", (e) => {
+        const r = cvs.getBoundingClientRect();
+        const px = ((e.clientX - r.left) / r.width) * cvs.width;
+        const subjects = ["math", "reading", "science", "social"];
+        const pickedSubj = subjects[Math.floor(Math.random() * subjects.length)];
+        const meta = SUBJECT_META[pickedSubj];
+        moveCardDinoTo(
+          px,
+          `${getActiveDino().name} found a ${meta.rewardName} (+8 Amber)!`,
+          pickedSubj,
+          "celebrate",
+          meta.freq
+        );
+      });
+
+      document.getElementById("btnCardChoiceGem").onclick = () => {
+        moveCardDinoTo(
+          355,
+          `${getActiveDino().name} dug up a Fossil Core Crystal (+8 Amber)!`,
+          "science",
+          "celebrate",
+          783.99
+        );
+      };
+
+      document.getElementById("btnCardChoiceTrail").onclick = () => {
+        const subjects = ["math", "reading", "science", "social"];
+        const s = subjects[Math.floor(Math.random() * subjects.length)];
+        const m = SUBJECT_META[s];
+        moveCardDinoTo(
+          260,
+          `${getActiveDino().name} scouted ${m.zoneName} and packed a ${m.rewardName}!`,
+          s,
+          "hint",
+          m.freq
+        );
+      };
+
+      document.getElementById("btnCardChoiceLeap").onclick = () => {
+        state.xp += 10;
+        state.bondHearts += 2;
+        moveCardDinoTo(
+          230,
+          `${getActiveDino().name} did a joyful celebration leap (+10 XP, +2 Hearts)!`,
+          null,
+          "setComplete",
+          880.0
+        );
+        renderHUD();
+        saveState();
+      };
+
+      document.getElementById("btnCardChoiceBreath").onclick = () => {
+        cardSceneState.tx = 165;
+        playAction("calm");
+        setCardStatus(`${getActiveDino().name} takes a slow, steady breath with you...`);
+      };
+
+      document.getElementById("btnCardActFeed").onclick = () => {
+        state.amber += 8;
+        state.bondHearts += 2;
+        moveCardDinoTo(310, `${getActiveDino().name} munched crunchy ferns (+8 Amber, +2 Hearts)!`, null, "celebrate", 659.25);
+        renderHUD();
+        saveState();
+      };
+
+      document.getElementById("btnCardActBrush").onclick = () => {
+        state.bondHearts += 2;
+        moveCardDinoTo(190, `${getActiveDino().name} enjoys a gentle scale brushing (+2 Hearts)!`, null, "calm", 523.25);
+        renderHUD();
+        saveState();
+      };
+
+      document.getElementById("btnCardActDance").onclick = () => {
+        state.xp += 10;
+        state.bondHearts += 3;
+        moveCardDinoTo(245, `${getActiveDino().name} busts out a tail-wag dance (+10 XP, +3 Hearts)!`, null, "setComplete", 783.99);
+        renderHUD();
+        saveState();
+      };
+
+      function drawCardScene(now) {
+        const t = (now || 0) * 0.001;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+        const sky = ctx.createLinearGradient(0, 0, 0, cvs.height);
+        sky.addColorStop(0, "#193842");
+        sky.addColorStop(0.58, "#2c5e4f");
+        sky.addColorStop(1, "#122920");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        // Ground strip
+        ctx.fillStyle = "#1e4736";
+        ctx.fillRect(0, cvs.height * 0.72, cvs.width, cvs.height * 0.28);
+
+        // Swaying fern accents
+        const sway = Math.sin(t * 2.2) * 4;
+        ctx.strokeStyle = "#6ce5b1";
+        ctx.lineWidth = 3;
+        [45, 415].forEach((fx) => {
+          ctx.beginPath();
+          ctx.moveTo(fx, cvs.height * 0.75);
+          ctx.quadraticCurveTo(fx + sway, cvs.height * 0.52, fx + sway * 1.4, cvs.height * 0.42);
+          ctx.stroke();
+        });
+
+        // Collectible relic / gem marker
+        const bob = Math.sin(t * 3.5) * 3;
+        ctx.font = "18px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cardSceneState.gemIcon, cardSceneState.gemX, cvs.height * 0.64 + bob);
+
+        // Smooth dino position & hop
+        cardSceneState.x += (cardSceneState.tx - cardSceneState.x) * 0.1;
+        if (cardSceneState.hop > 0) cardSceneState.hop -= 0.85;
+        const dy = cvs.height * 0.65 - Math.max(0, cardSceneState.hop) + Math.sin(t * 4) * 2;
+
+        // Backpack on dino
+        ctx.fillStyle = "#d49b35";
+        ctx.beginPath();
+        ctx.roundRect(cardSceneState.x - 21, dy - 12, 10, 15, 3);
+        ctx.fill();
+
+        // Chibi dino body
+        ctx.fillStyle = "#48c9b0";
+        ctx.beginPath();
+        ctx.arc(cardSceneState.x, dy, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(cardSceneState.x + 5, dy - 3, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f4f9f6";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText(getActiveDino().name, cardSceneState.x, dy - 20);
+
+        requestAnimationFrame(drawCardScene);
+      }
+      requestAnimationFrame(drawCardScene);
     }
 
     // --- 50 Unique Questions per Subject & Grade (K–8) ---
@@ -1945,7 +2182,6 @@
             state.amber += 10;
             state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
 
-            // Sync with 50-question subject module
             const solved = getSolvedSet(activeRpgQuest.subj, state.gradeIndex);
             const qList = getModuleQuestions(activeRpgQuest.subj, state.gradeIndex);
             const nextQ = qList.find((q) => !solved.includes(q.id));
@@ -1958,7 +2194,6 @@
               document.getElementById("rpgOutcomeText").textContent = step.outcome;
               renderRpgStep();
             } else {
-              // Complete quest & grant subject reward + badge
               state.subjectLoot[activeRpgQuest.subj] = (state.subjectLoot[activeRpgQuest.subj] || 0) + 1;
               state.amber += 15;
               state.bondHearts += 3;
@@ -2075,7 +2310,6 @@
         ctx.fillStyle = "#163327";
         ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-        // Cross-valley dirt trails connecting the 4 subject shrines
         ctx.strokeStyle = "rgba(245, 176, 65, 0.28)";
         ctx.lineWidth = 14;
         ctx.lineCap = "round";
@@ -2089,7 +2323,6 @@
         ctx.lineTo(505, 168);
         ctx.stroke();
 
-        // Smoothly walk dino toward target
         dinoWalker.x += (dinoWalker.tx - dinoWalker.x) * 0.1;
         dinoWalker.y += (dinoWalker.ty - dinoWalker.y) * 0.1;
 
@@ -2123,7 +2356,6 @@
           }
         });
 
-        // Draw active dino marker
         const bobY = Math.sin(t * 6) * 2.5;
         ctx.fillStyle = "#48c9b0";
         ctx.beginPath();
@@ -2383,944 +2615,4 @@
         ctx.fillRect(jar.x - 24, jar.y - 42, 48, 9);
         ctx.fillStyle = "#ffd166";
         ctx.beginPath();
-        ctx.arc(jar.x, jar.y + 4, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        flies.forEach((f) => {
-          f.wing += f.flutter > 0 ? 0.55 : 0.25;
-          if (f.flutter > 0) f.flutter -= 1;
-
-          const dx = jar.x - f.x;
-          const dy = jar.y - f.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          const pull = (dist - 85) * 0.0008;
-          f.vx += (dx / dist) * pull + (-dy / dist) * 0.015;
-          f.vy += (dy / dist) * pull + (dx / dist) * 0.015;
-
-          const spd = Math.hypot(f.vx, f.vy);
-          const cap = f.flutter > 0 ? 3.4 : 1.7;
-          if (spd > cap) {
-            f.vx = (f.vx / spd) * cap;
-            f.vy = (f.vy / spd) * cap;
-          }
-
-          f.x += f.vx;
-          f.y += f.vy;
-          if (f.x < 24 || f.x > cvs.width - 24) f.vx *= -1;
-          if (f.y < 24 || f.y > cvs.height - 24) f.vy *= -1;
-
-          const spread = 10 + Math.sin(f.wing) * 6;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-          ctx.beginPath();
-          ctx.ellipse(f.x - spread, f.y - 4, 9, 4, -0.35, 0, Math.PI * 2);
-          ctx.ellipse(f.x + spread, f.y - 4, 9, 4, 0.35, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = f.color;
-          ctx.beginPath();
-          ctx.ellipse(f.x, f.y, 11, 4.5, Math.atan2(f.vy, f.vx), 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        raf = requestAnimationFrame(frame);
-      };
-      frame();
-      stopGameFn = () => cancelAnimationFrame(raf);
-    }
-
-    function buildPopItBells(stage) {
-      const grid = document.createElement("div");
-      grid.className = "popit-grid";
-      const bells = [
-        { label: "C5", color: "#ff8fab", freq: 523.25 },
-        { label: "D5", color: "#ffb36b", freq: 587.33 },
-        { label: "E5", color: "#ffe066", freq: 659.25 },
-        { label: "F5", color: "#80ed99", freq: 698.46 },
-        { label: "G5", color: "#72efdd", freq: 783.99 },
-        { label: "A5", color: "#90e0ef", freq: 880.0 },
-        { label: "B5", color: "#c77dff", freq: 987.77 },
-        { label: "C6", color: "#f4a261", freq: 1046.5 },
-      ];
-      bells.forEach((b) => {
-        const btn = document.createElement("button");
-        btn.className = "pop-bubble";
-        btn.style.background = b.color;
-        btn.textContent = `🔔 ${b.label}`;
-        btn.onclick = () => {
-          playGentleBell(b.freq);
-          btn.classList.add("ringing");
-          setTimeout(() => btn.classList.remove("ringing"), 220);
-        };
-        grid.appendChild(btn);
-      });
-      stage.appendChild(grid);
-    }
-
-    function buildBellEchoGame(stage) {
-      const bells = [
-        { label: "Rose Bell", color: "#ff8fab", freq: 523.25 },
-        { label: "Fern Bell", color: "#72efdd", freq: 659.25 },
-        { label: "Amber Bell", color: "#ffd166", freq: 783.99 },
-      ];
-      const pattern = [0, 1, 2];
-      let step = 0;
-
-      const playBtn = document.createElement("button");
-      playBtn.className = "btn sky";
-      playBtn.textContent = "🔊 Hear Melody";
-      playBtn.style.marginBottom = "10px";
-      playBtn.onclick = () => {
-        step = 0;
-        pattern.forEach((idx, i) => {
-          setTimeout(() => playGentleBell(bells[idx].freq), i * 420);
-        });
-      };
-      stage.appendChild(playBtn);
-
-      const row = document.createElement("div");
-      row.className = "btn-row";
-      bells.forEach((b, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "pop-bubble";
-        btn.style.width = "95px";
-        btn.style.borderRadius = "16px";
-        btn.style.background = b.color;
-        btn.textContent = b.label;
-        btn.onclick = () => {
-          playGentleBell(b.freq);
-          if (idx === pattern[step]) {
-            step += 1;
-            if (step >= pattern.length) {
-              step = 0;
-              playAction("celebrate");
-              showToast("Melody matched!");
-            }
-          } else {
-            step = 0;
-            playAction("encourage");
-            showToast("Tap Hear Melody and try again!");
-          }
-        };
-        row.appendChild(btn);
-      });
-      stage.appendChild(row);
-    }
-
-    function buildInteractiveZen(stage) {
-      const bar = document.createElement("div");
-      bar.className = "btn-row";
-      bar.style.marginBottom = "8px";
-      let tool = "rake";
-      const tools = [
-        { id: "rake", label: "〰️ Rake Sand" },
-        { id: "stone", label: "🪨 Stone" },
-        { id: "fern", label: "🌿 Fern" },
-        { id: "amber", label: "🟠 Amber" },
-        { id: "clear", label: "✨ Smooth Sand" },
-      ];
-      const cvs = document.createElement("canvas");
-      cvs.className = "game-canvas";
-      cvs.width = 600;
-      cvs.height = 215;
-      const ctx = cvs.getContext("2d");
-
-      function resetSand() {
-        ctx.fillStyle = "#f4e7c5";
-        ctx.fillRect(0, 0, cvs.width, cvs.height);
-        ctx.strokeStyle = "rgba(182, 154, 108, 0.35)";
-        ctx.lineWidth = 2;
-        for (let y = 22; y < cvs.height; y += 22) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(cvs.width, y);
-          ctx.stroke();
-        }
-      }
-
-      tools.forEach((t) => {
-        const b = document.createElement("button");
-        b.className = `btn ${t.id === "rake" ? "amber" : "secondary"}`;
-        b.textContent = t.label;
-        b.onclick = () => {
-          if (t.id === "clear") { resetSand(); return; }
-          tool = t.id;
-          bar.querySelectorAll("button").forEach((el) => {
-            if (el.textContent !== "✨ Smooth Sand") el.className = "btn secondary";
-          });
-          b.className = "btn amber";
-        };
-        bar.appendChild(b);
-      });
-      stage.appendChild(bar);
-      stage.appendChild(cvs);
-      resetSand();
-
-      let raking = false;
-      cvs.addEventListener("pointerdown", (e) => {
-        const r = cvs.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * cvs.width;
-        const y = ((e.clientY - r.top) / r.height) * cvs.height;
-        if (tool === "rake") {
-          raking = true;
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-        } else if (tool === "stone") {
-          ctx.fillStyle = "#6c7d76";
-          ctx.beginPath();
-          ctx.ellipse(x, y, 22, 13, 0.15, 0, Math.PI * 2);
-          ctx.fill();
-          playGentleBell(659.25);
-        } else if (tool === "fern") {
-          ctx.strokeStyle = "#2d8a68";
-          ctx.lineWidth = 3;
-          for (let a = -0.8; a <= 0.8; a += 0.4) {
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + Math.sin(a) * 24, y - Math.cos(a) * 24);
-            ctx.stroke();
-          }
-          playGentleBell(783.99);
-        } else if (tool === "amber") {
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.arc(x, y, 11, 0, Math.PI * 2);
-          ctx.fill();
-          playGentleBell(880.0);
-        }
-      });
-
-      cvs.addEventListener("pointermove", (e) => {
-        if (!raking || tool !== "rake") return;
-        const r = cvs.getBoundingClientRect();
-        const x = ((e.clientX - r.left) / r.width) * cvs.width;
-        const y = ((e.clientY - r.top) / r.height) * cvs.height;
-        ctx.strokeStyle = "#c9b182";
-        ctx.lineWidth = 9;
-        ctx.lineCap = "round";
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      });
-
-      const endRake = () => { raking = false; };
-      window.addEventListener("pointerup", endRake);
-      stopGameFn = () => window.removeEventListener("pointerup", endRake);
-    }
-
-    function buildAmberMatch(stage) {
-      const syms = ["🦕", "🌿", "🟠", "✨"];
-      const cards = [...syms, ...syms].sort(() => Math.random() - 0.5);
-      let pick1 = null;
-      let found = new Set();
-      const grid = document.createElement("div");
-      grid.className = "popit-grid";
-
-      const draw = () => {
-        grid.innerHTML = "";
-        cards.forEach((sym, i) => {
-          const open = found.has(i) || pick1 === i;
-          const b = document.createElement("button");
-          b.className = "choice-btn";
-          b.style.textAlign = "center";
-          b.style.fontSize = "1.35rem";
-          b.textContent = open ? sym : "🥚";
-          b.onclick = () => {
-            if (found.has(i) || i === pick1) return;
-            playGentleBell(587.33);
-            if (pick1 === null) {
-              pick1 = i;
-              draw();
-            } else if (cards[pick1] === sym) {
-              found.add(pick1);
-              found.add(i);
-              pick1 = null;
-              playAction("celebrate");
-              if (found.size === cards.length) showToast("All pairs matched!");
-              draw();
-            } else {
-              pick1 = null;
-              playAction("encourage");
-              draw();
-            }
-          };
-          grid.appendChild(b);
-        });
-      };
-      draw();
-      stage.appendChild(grid);
-    }
-
-    function buildChoiceGame(stage, prompt, choices, correctIdx) {
-      const p = document.createElement("p");
-      p.style.color = "var(--text)";
-      p.style.marginBottom = "10px";
-      p.textContent = prompt;
-      stage.appendChild(p);
-      choices.forEach((c, idx) => {
-        const b = document.createElement("button");
-        b.className = "choice-btn";
-        b.style.marginBottom = "8px";
-        b.textContent = c;
-        b.onclick = () => {
-          if (idx === correctIdx) {
-            playGentleBell(659.25);
-            playAction("celebrate");
-            showToast("Nice match!");
-          } else {
-            playAction("encourage");
-            showToast("Try another choice!");
-          }
-        };
-        stage.appendChild(b);
-      });
-    }
-
-    function buildTapGame(stage, label, goal, freq) {
-      let n = 0;
-      const status = document.createElement("p");
-      status.style.marginBottom = "8px";
-      status.textContent = `${label}: 0 / ${goal}`;
-      const btn = document.createElement("button");
-      btn.className = "btn amber";
-      btn.textContent = `Tap (0/${goal})`;
-      btn.onclick = () => {
-        n += 1;
-        playGentleBell(freq + n * 35);
-        playAction("hint");
-        status.textContent = `${label}: ${Math.min(n, goal)} / ${goal}`;
-        btn.textContent = `Tap (${Math.min(n, goal)}/${goal})`;
-        if (n === goal) {
-          playAction("celebrate");
-          showToast("Goal complete!");
-        }
-      };
-      stage.appendChild(status);
-      stage.appendChild(btn);
-    }
-
-    // --- Dino Activities ---
-    function renderDinoActivities() {
-      const grid = document.getElementById("dinoActivityGrid");
-      grid.innerHTML = DINO_ACTIVITIES.map((act) => `
-        <div class="card">
-          <h3>${act.icon} ${act.title}</h3>
-          <p>${act.desc}</p>
-          <button class="btn" style="margin-top:10px;" data-act-id="${act.id}">Do Activity (+${act.amber} Amber)</button>
-        </div>
-      `).join("");
-
-      grid.querySelectorAll("[data-act-id]").forEach((btn) => {
-        btn.onclick = () => {
-          const act = DINO_ACTIVITIES.find((a) => a.id === btn.getAttribute("data-act-id"));
-          if (!act) return;
-          state.amber += act.amber;
-          state.bondHearts += act.hearts;
-          state.xp += 10;
-          state.eggProgress = Math.min(state.eggGoal, state.eggProgress + act.amber);
-          playGentleBell(659.25);
-          playAction(act.anim);
-          renderHUD();
-          saveState();
-          showToast(`${act.title}! +${act.hearts} Bond Hearts & +${act.amber} Amber`);
-        };
-      });
-    }
-
-    // --- Calming Nest ---
-    let breathTimer = null;
-    const BREATH_STEPS = [
-      { label: "Breathe In gently through your nose (4s)...", ms: 4000 },
-      { label: "Hold softly (4s)...", ms: 4000 },
-      { label: "Breathe Out slowly (4s)...", ms: 4000 },
-    ];
-
-    function startBreathing() {
-      stopBreathing();
-      playAction("calm");
-      let i = 0;
-      const step = () => {
-        document.getElementById("breathInstruction").textContent = BREATH_STEPS[i].label;
-        const w = BREATH_STEPS[i].ms;
-        i = (i + 1) % BREATH_STEPS.length;
-        breathTimer = setTimeout(step, w);
-      };
-      step();
-    }
-
-    function stopBreathing() {
-      clearTimeout(breathTimer);
-      breathTimer = null;
-    }
-
-    let starStep = 1;
-    function setupStars() {
-      starStep = 1;
-      const sky = document.getElementById("starSky");
-      sky.innerHTML = "";
-      const pts = [[16, 68], [34, 34], [52, 58], [70, 26], [86, 62]];
-      pts.forEach(([x, y], idx) => {
-        const num = idx + 1;
-        const btn = document.createElement("button");
-        btn.className = "star-btn";
-        btn.style.left = `${x}%`;
-        btn.style.top = `${y}%`;
-        btn.textContent = String(num);
-        btn.onclick = () => {
-          if (num === starStep) {
-            btn.classList.add("lit");
-            playGentleBell(523.25 + num * 60);
-            starStep += 1;
-            if (starStep > pts.length) {
-              playAction("calm");
-              showToast("Constellation complete!");
-            }
-          }
-        };
-        sky.appendChild(btn);
-      });
-    }
-
-    const GROUNDING_STEPS = [
-      "Step 1 of 5: Notice 5 calming things you can SEE around you right now.",
-      "Step 2 of 5: Notice 4 textures you can FEEL (a cozy sleeve, chair, or floor).",
-      "Step 3 of 5: Listen for 3 quiet SOUNDS near or far.",
-      "Step 4 of 5: Notice 2 comforting SCENTS in the air.",
-      "Step 5 of 5: Take 1 slow, steady breath with your dino. You are safe and grounded.",
-    ];
-    let groundingIdx = 0;
-
-    // --- Birthday Party (Birthday Month Gated) ---
-    function renderBirthdayParty() {
-      const accessible = isBirthdayAccessible();
-      const bTab = document.getElementById("birthdayTabBtn");
-      bTab.style.display = accessible ? "inline-block" : "none";
-
-      const row = document.getElementById("birthdayCandles");
-      row.innerHTML = state.candlesLit.map((lit, i) => `
-        <button class="candle-btn" data-candle="${i}">${lit ? "🕯️🔥" : "🕯️✨"}</button>
-      `).join("");
-
-      row.querySelectorAll("[data-candle]").forEach((btn) => {
-        btn.onclick = () => {
-          const i = Number(btn.getAttribute("data-candle"));
-          if (state.candlesLit[i]) {
-            state.candlesLit[i] = false;
-            playGentleBell(523.25 + i * 80);
-            playAction("celebrate");
-            if (state.candlesLit.every((c) => !c)) {
-              const astra = state.dinos.find((d) => d.id === "astra");
-              if (astra && !astra.unlocked) {
-                astra.unlocked = true;
-                state.activeDinoId = "astra";
-              }
-              state.amber += 50;
-              playAction("setComplete");
-              showToast("🎉 Birthday wish made! Unlocked Birthday Dino Astra + 50 Amber!");
-            }
-            renderBirthdayParty();
-            renderHUD();
-            saveState();
-          }
-        };
-      });
-
-      const astra = state.dinos.find((d) => d.id === "astra");
-      document.getElementById("birthdayStatusText").textContent =
-        astra && astra.unlocked
-          ? "🌟 Birthday Dino Astra is unlocked in your Dino Crew! Happy Birthday!"
-          : "Tap each glowing candle to blow it out and unlock Astra!";
-    }
-
-    // --- Hatchery, Accessories & Parent Dashboard ---
-    function hatchReadyEgg() {
-      if (state.eggProgress < state.eggGoal) return;
-      state.eggProgress = 0;
-      const next = state.dinos.find((d) => !d.unlocked && d.id !== "astra");
-      if (next) {
-        next.unlocked = true;
-        state.activeDinoId = next.id;
-        playAction("setComplete");
-        showToast(`Hatched ${next.name} (${next.trait})!`);
-      } else {
-        state.amber += 30;
-        playAction("celebrate");
-        showToast("All hatchable dinos unlocked! +30 Amber bonus");
-      }
-      renderHUD();
-      saveState();
-    }
-
-    function makeReportText() {
-      const name = document.getElementById("learnerNameInput").value.trim() || "Explorer";
-      const g = GRADES[state.gradeIndex] || "K";
-      const subjLines = Object.keys(SUBJECT_META).map((subj) => {
-        const done = getSolvedSet(subj, state.gradeIndex).length;
-        const relics = state.subjectLoot[subj] || 0;
-        const badge = state.subjectBadges[subj] ? "Badge Earned" : "In Progress";
-        return `- ${SUBJECT_META[subj].name} (Grade ${g}): ${done}/${MODULE_SIZE} module Qs • ${relics} relics • ${badge}`;
-      });
-      return [
-        "DinoNest Labs — K–8 Assessment & Advancement Report",
-        `Learner: ${name} | Grade: ${g} | XP: ${state.xp} | Amber: ${state.amber} | Bond Hearts: ${state.bondHearts} | Badges: ${getEarnedBadgeCount()}/4`,
-        "Subject Quests, Relics & 50-Question Modules:",
-        ...subjLines,
-        "Recent Activity:",
-        ...(state.assessments.length
-          ? state.assessments.slice(0, 8).map((a) => `- [${a.date}] ${a.subject} (Grade ${a.grade}): ${a.result}`)
-          : ["- No completed assessments yet."]),
-      ].join("\n");
-    }
-
-    function renderParentView() {
-      const g = GRADES[state.gradeIndex] || "K";
-      const unlocked = state.dinos.filter((d) => d.unlocked).length;
-      document.getElementById("parentSummaryText").innerHTML = `
-        <p><strong>Grade:</strong> ${g} &nbsp;|&nbsp; <strong>XP:</strong> ${state.xp} &nbsp;|&nbsp; <strong>Badges:</strong> ${getEarnedBadgeCount()}/4 &nbsp;|&nbsp; <strong>Dinos:</strong> ${unlocked}/${state.dinos.length}</p>
-      `;
-      document.getElementById("birthMonthSelect").value = String(state.birthMonth || 1);
-      document.getElementById("parentEmailInput").value = state.parentEmail || "";
-      document.getElementById("learnerNameInput").value = state.learnerName || "Explorer";
-      document.getElementById("reportPreview").value = makeReportText();
-    }
-
-    async function sendAssessmentEmail() {
-      const email = document.getElementById("parentEmailInput").value.trim();
-      const learner = document.getElementById("learnerNameInput").value.trim() || "Explorer";
-      const key = document.getElementById("ejsPublicKey").value.trim();
-      const svc = document.getElementById("ejsServiceId").value.trim();
-      const tpl = document.getElementById("ejsTemplateId").value.trim();
-      const report = makeReportText();
-
-      state.parentEmail = email;
-      state.learnerName = learner;
-      saveState();
-
-      if (key && svc && tpl) {
-        try {
-          const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              user_id: key,
-              service_id: svc,
-              template_id: tpl,
-              template_params: {
-                to_email: email,
-                learner_name: learner,
-                grade: GRADES[state.gradeIndex],
-                report_text: report,
-              },
-            }),
-          });
-          if (res.ok) {
-            showToast("Assessment email sent!");
-            return;
-          }
-        } catch {}
-        showToast("Opening email client...");
-      }
-
-      const subj = encodeURIComponent(`DinoNest Labs Report — ${learner} (Grade ${GRADES[state.gradeIndex]})`);
-      const body = encodeURIComponent(report);
-      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subj}&body=${body}`;
-    }
-
-    function renderHUD() {
-      const g = GRADES[state.gradeIndex] || "K";
-      const badgesEarned = getEarnedBadgeCount();
-      const lootTotal = getTotalSubjectLootCount();
-
-      document.getElementById("hudGrade").textContent = `Grade: ${g}`;
-      document.getElementById("hudBadges").textContent = `Badges: ${badgesEarned}/4`;
-      document.getElementById("hudXp").textContent = `XP: ${state.xp}`;
-      document.getElementById("hudAmber").textContent = `Amber: ${state.amber}`;
-      document.getElementById("gradeSelect").value = String(state.gradeIndex);
-
-      const dino = getActiveDino();
-      document.getElementById("activeDinoLabel").textContent = `${dino.name} • ${dino.trait}`;
-      document.getElementById("companionTitle").textContent = `${dino.name} • ${dino.species}`;
-      document.getElementById("companionBio").textContent = dino.bio;
-
-      const gearNames = ACCESSORIES
-        .filter((a) => state.equippedAccessories.includes(a.id))
-        .map((a) => `${a.icon} ${a.name}`);
-      document.getElementById("equippedGearLine").textContent =
-        `Equipped Gear: ${gearNames.length ? gearNames.join(" • ") : "None"}`;
-
-      document.getElementById("backpackLootLine").textContent =
-        `Subject Backpack: ${lootTotal} ${lootTotal === 1 ? "Relic" : "Relics"} across 4 Subjects`;
-
-      document.getElementById("subjectBadgeShelf").innerHTML = Object.values(SUBJECT_META).map((m) => {
-        const has = Boolean(state.subjectBadges[m.key]);
-        return `<span class="badge-chip ${has ? "earned" : ""}">${has ? "🏅" : "○"} ${m.badgeName}</span>`;
-      }).join("");
-
-      document.getElementById("subjectLootGrid").innerHTML = Object.values(SUBJECT_META).map((m) => {
-        const count = Number(state.subjectLoot[m.key] || 0);
-        const modDone = getSolvedSet(m.key, state.gradeIndex).length;
-        return `
-          <div class="card">
-            <h3>${m.icon} ${m.rewardName}</h3>
-            <p>${m.name} Zone: <strong>${m.zoneName}</strong></p>
-            <p style="color:var(--amber); font-weight:700; margin-top:4px;">In Backpack: ${count} • Module: ${modDone}/${MODULE_SIZE}</p>
-          </div>
-        `;
-      }).join("");
-
-      const bondLvl = Math.floor(state.bondHearts / 10) + 1;
-      document.getElementById("bondSummary").textContent =
-        `Companion Bond: Level ${bondLvl} • ${state.bondHearts} Hearts`;
-
-      const pct = Math.min(100, Math.round((state.eggProgress / state.eggGoal) * 100));
-      document.getElementById("eggMeterFill").style.width = `${pct}%`;
-      document.getElementById("eggMeterText").textContent = `Egg Incubator: ${state.eggProgress} / ${state.eggGoal} Amber`;
-
-      const ready = state.eggProgress >= state.eggGoal;
-      document.getElementById("btnHatch").disabled = !ready;
-      document.getElementById("btnHatchStage").disabled = !ready;
-
-      document.getElementById("dinoCards").innerHTML = state.dinos.map((d) => {
-        const active = d.id === state.activeDinoId;
-        return `
-          <div class="card">
-            <h3>${d.unlocked ? d.name : (d.id === "astra" ? "🎂 Birthday Dino: Astra" : "🥚 Locked Dino Friend")}</h3>
-            <p><strong>${d.species}</strong></p>
-            <p style="margin-top:4px;">${d.bio}</p>
-            <p style="font-size:0.8rem; margin-top:6px; color:var(--amber);">${d.unlockRule}</p>
-            <span class="trait-badge">${d.trait}</span>
-            ${
-              d.unlocked
-                ? `<div style="margin-top:10px;"><button class="btn ${active ? "secondary" : ""}" data-pick-dino="${d.id}">${active ? "Active Companion" : "Select Companion"}</button></div>`
-                : ""
-            }
-          </div>
-        `;
-      }).join("");
-
-      document.querySelectorAll("[data-pick-dino]").forEach((btn) => {
-        btn.onclick = () => {
-          state.activeDinoId = btn.getAttribute("data-pick-dino");
-          saveState();
-          renderHUD();
-          playAction("hint");
-        };
-      });
-
-      document.getElementById("accessoriesGrid").innerHTML = ACCESSORIES.map((acc) => {
-        const owned = state.ownedAccessories.includes(acc.id);
-        const equipped = state.equippedAccessories.includes(acc.id);
-        return `
-          <div class="card" style="text-align:center; opacity:${owned ? 1 : 0.65};">
-            <div style="font-size:1.6rem;">${owned ? acc.icon : "🔒"}</div>
-            <div style="font-weight:700; margin-top:4px;">${acc.name}</div>
-            <p style="font-size:0.78rem; margin-top:4px;">${acc.desc}</p>
-            ${
-              owned
-                ? `<button class="btn ${equipped ? "amber" : "secondary"}" style="margin-top:8px;" data-equip-acc="${acc.id}">${equipped ? "Equipped" : "Equip"}</button>`
-                : ""
-            }
-          </div>
-        `;
-      }).join("");
-
-      document.querySelectorAll("[data-equip-acc]").forEach((btn) => {
-        btn.onclick = () => {
-          const id = btn.getAttribute("data-equip-acc");
-          if (state.equippedAccessories.includes(id)) {
-            state.equippedAccessories = state.equippedAccessories.filter((x) => x !== id);
-          } else {
-            state.equippedAccessories.push(id);
-          }
-          playGentleBell(659.25);
-          playAction("celebrate");
-          renderHUD();
-          saveState();
-        };
-      });
-
-      renderBirthdayParty();
-    }
-
-    // --- Admin Gate & Rig Controls ---
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
-      const tabBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
-      if (tabBtn) tabBtn.classList.add("active");
-      const sec = document.getElementById(`view-${tabName}`);
-      if (sec) sec.classList.add("active");
-      if (tabName === "parent") renderParentView();
-    }
-
-    function setAdminMode(unlocked) {
-      adminUnlocked = unlocked;
-      const adminTab = document.getElementById("adminTabBtn");
-      const gateBtn = document.getElementById("btnAdminGate");
-      adminTab.style.display = unlocked ? "inline-block" : "none";
-      gateBtn.textContent = unlocked ? "🔓 Admin Active" : "🔐 Admin";
-      if (unlocked) {
-        switchTab("admin");
-      } else if (document.getElementById("view-admin").classList.contains("active")) {
-        switchTab("rpg");
-      }
-    }
-
-    function nudgeSelectedAxis(axis) {
-      const idx = parseInt(document.getElementById("adminJointSelect").value, 10);
-      const item = rigEntries[idx];
-      if (!item || !window.BABYLON) return showToast("Select a bone or node first");
-      const target = (item.kind === "bone" && item.ref.getTransformNode && item.ref.getTransformNode()) || item.ref;
-      if (!target) return showToast("Target has no transform handle");
-      captureBaseline(target);
-      const step = 0.45;
-      const dq = axis === "x"
-        ? BABYLON.Quaternion.RotationAxis(BABYLON.Axis.X, step)
-        : BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y, step);
-      target.rotationQuaternion = (target.rotationQuaternion || BABYLON.Quaternion.Identity()).multiply(dq);
-      playGentleBell(587.33);
-      showToast(`Nudged ${item.name} (${axis.toUpperCase()})`);
-    }
-
-    function bindAllControls() {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
-      });
-
-      document.getElementById("btnAdminGate").onclick = () => {
-        if (adminUnlocked) {
-          switchTab("admin");
-          return;
-        }
-        document.getElementById("adminPasscodeInput").value = "";
-        document.getElementById("adminModal").classList.add("open");
-        document.getElementById("adminPasscodeInput").focus();
-      };
-
-      document.getElementById("btnCancelPasscode").onclick = () => {
-        document.getElementById("adminModal").classList.remove("open");
-      };
-
-      document.getElementById("btnSubmitPasscode").onclick = () => {
-        const entered = document.getElementById("adminPasscodeInput").value;
-        if (entered === (state.adminPasscode || "dino-admin")) {
-          document.getElementById("adminModal").classList.remove("open");
-          setAdminMode(true);
-          showToast("Admin mode unlocked");
-        } else {
-          showToast("Incorrect passcode");
-        }
-      };
-
-      document.getElementById("btnAdminNudgeX").onclick = () => nudgeSelectedAxis("x");
-      document.getElementById("btnAdminNudgeY").onclick = () => nudgeSelectedAxis("y");
-
-      document.getElementById("btnAdminResetPose").onclick = () => {
-        resetAllJoints();
-        playAction("idle");
-        showToast("Reset bone pose");
-      };
-
-      document.getElementById("btnAdminCopyList").onclick = async () => {
-        const txt = document.getElementById("adminBoneDump").textContent;
-        try {
-          await navigator.clipboard.writeText(txt);
-          showToast("Copied bone list");
-        } catch {
-          showToast("Select and copy from box");
-        }
-      };
-
-      document.getElementById("btnSaveLimbRoles").onclick = () => {
-        document.querySelectorAll("#adminRoleGrid select").forEach((sel) => {
-          state.limbMap[sel.getAttribute("data-limb-role")] = sel.value;
-        });
-        saveState();
-        playAction("idle");
-        showToast("Saved limb roles");
-      };
-
-      document.getElementById("btnTestLeapRole").onclick = () => {
-        playGentleBell(783.99);
-        playAction("setComplete");
-      };
-
-      document.getElementById("btnUpdatePasscode").onclick = () => {
-        const nextCode = document.getElementById("newPasscodeInput").value.trim();
-        if (!nextCode) return showToast("Enter a passcode first");
-        state.adminPasscode = nextCode;
-        document.getElementById("newPasscodeInput").value = "";
-        saveState();
-        showToast("Admin passcode updated");
-      };
-
-      document.getElementById("btnLockAdmin").onclick = () => {
-        setAdminMode(false);
-        showToast("Admin locked");
-      };
-
-      document.getElementById("btnCheerStage").onclick = () => {
-        playGentleBell(783.99);
-        playAction("setComplete");
-      };
-      document.getElementById("btnCalmStage").onclick = () => playAction("calm");
-      document.getElementById("btnHatchStage").onclick = hatchReadyEgg;
-      document.getElementById("btnHatch").onclick = hatchReadyEgg;
-
-      document.getElementById("btnIncubate").onclick = () => {
-        if (state.amber < 25) return showToast("Need 25 Amber Shards!");
-        state.amber -= 25;
-        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 25);
-        playAction("hint");
-        renderHUD();
-        saveState();
-      };
-
-      document.getElementById("btnBuyAccessory").onclick = () => {
-        if (state.amber < 15) return showToast("Need 15 Amber Shards!");
-        const locked = ACCESSORIES.filter((a) => !state.ownedAccessories.includes(a.id));
-        if (!locked.length) return showToast("All accessories already unlocked!");
-        state.amber -= 15;
-        const pick = locked[Math.floor(Math.random() * locked.length)];
-        state.ownedAccessories.push(pick.id);
-        state.equippedAccessories.push(pick.id);
-        playGentleBell(783.99);
-        playAction("celebrate");
-        renderHUD();
-        saveState();
-        showToast(`Unlocked & equipped ${pick.name}!`);
-      };
-
-      document.getElementById("btnClaimGame").onclick = () => {
-        state.xp += 15;
-        state.amber += 15;
-        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 15);
-        playGentleBell(783.99);
-        playAction("celebrate");
-        renderHUD();
-        saveState();
-        showToast("+15 Amber & +15 XP!");
-      };
-
-      document.getElementById("subjectSelect").onchange = () => {
-        playAction("hint");
-        loadActiveModuleQuestion();
-      };
-      document.getElementById("gradeSelect").onchange = () => {
-        playAction("hint");
-        loadActiveModuleQuestion();
-      };
-      document.getElementById("btnHint").onclick = () => {
-        if (currentQ) {
-          playGentleBell(587.33);
-          playAction("hint");
-          document.getElementById("qFeedback").textContent = `Dino Hint: ${currentQ.hint}`;
-        }
-      };
-
-      document.querySelectorAll("[data-mood]").forEach((btn) => {
-        btn.onclick = () => {
-          const m = btn.getAttribute("data-mood");
-          const advice = {
-            calm: "Steady & Calm: Enjoy your dino's calm rhythm or rake gentle waves in the Zen Garden.",
-            wiggly: "Wiggly / High Energy: Explore the Jurassic Field Map or tap Pop-It bells!",
-            loud: "Sensory Overload: Try 4-4-4 Dino Breathing and tap stars quietly.",
-            worried: "Worried / Stuck: Try the 5-4-3-2-1 Grounding Nest step-by-step below.",
-            tired: "Low Battery / Tired: Take slow breaths alongside your dino at your own pace.",
-          };
-          document.getElementById("moodAdvice").textContent = advice[m];
-          playAction("calm");
-        };
-      });
-
-      document.getElementById("btnStartBreath").onclick = startBreathing;
-      document.getElementById("btnStopBreath").onclick = stopBreathing;
-      document.getElementById("btnResetStars").onclick = setupStars;
-
-      document.getElementById("btnNextGrounding").onclick = () => {
-        groundingIdx = (groundingIdx + 1) % GROUNDING_STEPS.length;
-        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[groundingIdx];
-        playGentleBell(587.33);
-        playAction("calm");
-      };
-      document.getElementById("btnResetGrounding").onclick = () => {
-        groundingIdx = 0;
-        document.getElementById("groundingPrompt").textContent = GROUNDING_STEPS[0];
-      };
-
-      document.getElementById("btnRelightCandles").onclick = () => {
-        state.candlesLit = [true, true, true, true, true];
-        renderBirthdayParty();
-        saveState();
-      };
-      document.getElementById("btnBirthdayDance").onclick = () => {
-        playGentleBell(880.0);
-        playAction("setComplete");
-      };
-
-      document.getElementById("birthMonthSelect").onchange = (e) => {
-        state.birthMonth = Number(e.target.value);
-        renderBirthdayParty();
-        saveState();
-        showToast("Saved learner birth month");
-      };
-
-      document.getElementById("btnToggleBirthdayPreview").onclick = () => {
-        state.birthdayPreview = !state.birthdayPreview;
-        renderBirthdayParty();
-        saveState();
-        if (state.birthdayPreview) {
-          switchTab("birthday");
-          showToast("Birthday Party preview unlocked!");
-        } else {
-          showToast("Birthday preview turned off");
-        }
-      };
-
-      document.getElementById("btnParentAdvanceGrade").onclick = () => {
-        if (state.gradeIndex < GRADES.length - 1) {
-          state.gradeIndex += 1;
-          state.assessments.unshift({
-            date: new Date().toLocaleDateString(),
-            subject: "Grade Advancement",
-            grade: GRADES[state.gradeIndex],
-            result: `Advanced to Grade ${GRADES[state.gradeIndex]}`,
-          });
-          playAction("setComplete");
-          renderHUD();
-          renderParentView();
-          loadActiveModuleQuestion();
-          saveState();
-          showToast(`Advanced to Grade ${GRADES[state.gradeIndex]}!`);
-        }
-      };
-
-      document.getElementById("btnParentReset").onclick = () => {
-        const keepPass = state.adminPasscode || "dino-admin";
-        state = defaultState();
-        state.adminPasscode = keepPass;
-        localStorage.removeItem(STORAGE_KEY);
-        renderHUD();
-        renderParentView();
-        loadActiveModuleQuestion();
-        showToast("Progress reset");
-      };
-
-      document.getElementById("btnRefreshReport").onclick = () => {
-        document.getElementById("reportPreview").value = makeReportText();
-      };
-      document.getElementById("btnSendReport").onclick = sendAssessmentEmail;
-    }
-
-    // --- Boot ---
-    bindAllControls();
-    initOverworld();
-    renderGamesMenu();
-    openMiniGame(selectedGame);
-    renderDinoActivities();
-    setupStars();
-    loadActiveModuleQuestion();
-    renderHUD();
-    initBabylonStage();
-    loadDinoModel();
-  </script>
-</body>
-</html>
+        ctx
