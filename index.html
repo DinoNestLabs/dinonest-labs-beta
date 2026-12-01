@@ -517,7 +517,7 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    const SAVE_KEY = "dinonest_labs_k8_v2";
+    const SAVE_KEY = "dinonest_labs_k8_full_v1";
     const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
     const CHALLENGE_TARGET = 5;
 
@@ -698,23 +698,31 @@
       return state.dinos.find((d) => d.id === state.activeDinoId) || state.dinos[0];
     }
 
-    // --- Babylon.js Stage & Null-Safe Skeletal + Root Animation ---
+    // --- Babylon.js Stage & Bounding-Box-Free GLB Loader + Limb Animation ---
     const canvas = document.getElementById("renderCanvas");
     const engine = new BABYLON.Engine(canvas, true);
     const scene = new BABYLON.Scene(engine);
 
-    const cameraTarget = new BABYLON.Vector3(0, 0.85, 0);
-    const camera = new BABYLON.ArcRotateCamera("cam", Math.PI / 2, Math.PI / 2.4, 3.8, cameraTarget, scene);
+    const camera = new BABYLON.ArcRotateCamera(
+      "cam",
+      Math.PI / 2,
+      Math.PI / 2.35,
+      3.5,
+      new BABYLON.Vector3(0, 0.85, 0),
+      scene
+    );
     camera.attachControl(canvas, true);
-    camera.lowerRadiusLimit = 1.4;
-    camera.upperRadiusLimit = 9.5;
+    camera.lowerRadiusLimit = 1.2;
+    camera.upperRadiusLimit = 12;
 
-    new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene).intensity = 1.15;
+    const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+    hemiLight.intensity = 1.3;
+
     const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.5, -1, -0.5), scene);
     dirLight.position = new BABYLON.Vector3(3, 5, 3);
-    dirLight.intensity = 0.85;
+    dirLight.intensity = 1.0;
 
-    const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 2.1, tessellation: 48 }, scene);
+    const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 2.2, tessellation: 48 }, scene);
     pad.rotation.x = Math.PI / 2;
     const padMat = new BABYLON.StandardMaterial("padMat", scene);
     padMat.diffuseColor = new BABYLON.Color3(0.15, 0.31, 0.24);
@@ -725,35 +733,6 @@
     let baseY = 0;
     let animState = "idle";
     let animClock = 0;
-
-    function safeSetCameraTarget(x, y, z) {
-      if (!camera || typeof camera.setTarget !== "function") return;
-      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
-        camera.setTarget(new BABYLON.Vector3(x, y, z));
-      }
-    }
-
-    function fitModel(mesh, targetHeight = 1.85) {
-      if (!mesh || typeof mesh.getHierarchyBoundingVectors !== "function") return;
-      mesh.computeWorldMatrix(true);
-      const b = mesh.getHierarchyBoundingVectors(true);
-      if (!b || !b.min || !b.max) return;
-      const h = b.max.y - b.min.y;
-      if (Number.isFinite(h) && h > 0.0001) {
-        mesh.scaling.scaleInPlace(targetHeight / h);
-        mesh.computeWorldMatrix(true);
-        const b2 = mesh.getHierarchyBoundingVectors(true);
-        if (b2 && b2.min && Number.isFinite(b2.min.y)) {
-          mesh.position.y -= b2.min.y;
-        }
-      }
-      baseY = Number.isFinite(mesh.position.y) ? mesh.position.y : 0;
-      const finalBox = mesh.getHierarchyBoundingVectors(true);
-      if (finalBox && finalBox.min && finalBox.max) {
-        const midY = (finalBox.min.y + finalBox.max.y) * 0.5;
-        safeSetCameraTarget(0, Number.isFinite(midY) ? midY : 0.85, 0);
-      }
-    }
 
     function boneByName(name) {
       if (!dinoSkeleton || !Array.isArray(dinoSkeleton.bones) || !name) return null;
@@ -772,23 +751,22 @@
       const statusEl = document.getElementById("stageStatus");
       try {
         const res = await BABYLON.SceneLoader.ImportMeshAsync("", "./", "image_0.glb", scene);
-        const imported = (res && Array.isArray(res.meshes) && res.meshes.length)
-          ? res.meshes.find((m) => m && m.name !== "__root__") || res.meshes[0]
-          : null;
-        dinoMesh = imported || null;
+        dinoMesh = (res && Array.isArray(res.meshes) && res.meshes[0]) ? res.meshes[0] : null;
         dinoSkeleton = (res && Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
+
         if (dinoMesh) {
           dinoMesh.rotationQuaternion = null;
-          fitModel(dinoMesh, 1.85);
+          dinoMesh.position = new BABYLON.Vector3(0, 0, 0);
+          dinoMesh.scaling = new BABYLON.Vector3(1, 1, 1);
+          baseY = 0;
           statusEl.textContent = `${activeDino().name} is ready to explore!`;
         } else {
-          statusEl.textContent = `${activeDino().name} companion active`;
+          statusEl.textContent = "image_0.glb returned no meshes";
         }
-      } catch {
+      } catch (err) {
         dinoMesh = null;
         dinoSkeleton = null;
-        safeSetCameraTarget(0, 0.85, 0);
-        statusEl.textContent = `${activeDino().name} ready in DinoNest Labs`;
+        statusEl.textContent = `GLB load error: ${err && err.message ? err.message : "check ./image_0.glb"}`;
       }
     }
 
