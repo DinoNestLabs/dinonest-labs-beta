@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DinoNest Labs — Jurassic Learning & Companion Sanctuary</title>
+  <style>
+    :root {
+      --bg-deep: #0b1512;
+      --bg-panel: #13241e;
+      --bg-card: #1b3129;
+      --accent-amber: #f5b041;
+      --accent-fern: #48c9b0;
+      --accent-sky: #5dade2;
+      --accent-coral: #ec7063;
+      --text-main: #f4f9f6;
+      --text-muted: #a7bdb3;
+      --border-soft: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #173027 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(11, 21, 18, 0.92);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+      color: var(--accent-amber);
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(19, 36, 30, 0.75);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-amber);
+      color: #141916;
+      border-color: var(--accent-amber);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.1fr) minmax(340px, 1.2fr);
+      gap: 18px;
+      padding: 18px 20px 28px;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 960px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1d3b32 0%, #0e1b17 100%);
+      border: 1px solid var(--border-soft);
+    }
+
+    #renderCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+    }
+
+    .status-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background: rgba(11, 21, 18, 0.85);
+      border: 1px solid var(--border-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .motion-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.action-btn {
+      background: var(--accent-fern);
+      color: #0c1815;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    button.action-btn.secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    button.action-btn.amber {
+      background: var(--accent-amber);
+      color: #161813;
+    }
+
+    button.action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .workspace-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      margin-bottom: 6px;
+      color: var(--accent-amber);
+      font-size: 1.05rem;
+    }
+
+    .card p, .card li {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .trait-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(72, 201, 176, 0.16);
+      border: 1px solid rgba(72, 201, 176, 0.45);
+      color: var(--accent-fern);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .locker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .mystery-slot {
+      background: rgba(11, 21, 18, 0.65);
+      border: 1px dashed rgba(245, 176, 65, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .mystery-slot.unlocked {
+      border-style: solid;
+      border-color: var(--accent-amber);
+      background: rgba(245, 176, 65, 0.1);
+    }
+
+    pre.bone-log {
+      background: #09110e;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 160px;
+      overflow: auto;
+      font-size: 0.78rem;
+      color: #c8e6dc;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--accent-amber);
+      color: #141815;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span style="font-size:1.5rem;">🦕</span>
+      <div>
+        <h1>DinoNest Labs</h1>
+        <div style="font-size:0.78rem; color:var(--text-muted);">Jurassic Learning, Hatchery &amp; Calm Sanctuary</div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <span class="pill" id="statGrade">Grade: K</span>
+      <span class="pill" id="statXp">XP: 0</span>
+      <span class="pill" id="statAmber">Amber Shards: 25</span>
+      <span class="pill" id="statEggs">Egg Progress: 0 / 50</span>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Primary Sections">
+    <button class="tab-btn active" data-tab="hatchery">🥚 Hatchery &amp; Dinos</button>
+    <button class="tab-btn" data-tab="locker">🎁 Mystery Locker</button>
+    <button class="tab-btn" data-tab="modules">📚 Learning Modules</button>
+    <button class="tab-btn" data-tab="games">🎮 10 Mini-Games</button>
+    <button class="tab-btn" data-tab="calm">🌿 Calming Space</button>
+    <button class="tab-btn" data-tab="parent">📊 Parent Space</button>
+  </nav>
+
+  <main class="app-layout">
+    <!-- Left Column: Live Babylon.js Jurassic Stage -->
+    <section class="stage-panel">
+      <div class="canvas-wrap">
+        <canvas id="renderCanvas"></canvas>
+        <div class="status-banner">
+          <span id="glbStatus">Loading image_0.glb...</span>
+          <span id="activeCompanionLabel" style="color:var(--accent-amber); font-weight:700;">Companion: Pippa Rex</span>
+        </div>
+      </div>
+
+      <div class="motion-row">
+        <button class="action-btn" id="btnIdle">Idle Sway</button>
+        <button class="action-btn amber" id="btnCelebrate">Celebrate Hop</button>
+        <button class="action-btn secondary" id="btnNod">Curious Nod</button>
+        <button class="action-btn secondary" id="btnCalm">Calm Breathe</button>
+        <button class="action-btn secondary" id="btnToggleBones">Inspect Bones</button>
+      </div>
+
+      <div id="boneInspectorBox" class="card" style="display:none;">
+        <h3>Skeleton &amp; Bone Inspector (image_0.glb)</h3>
+        <p style="margin-bottom:8px;">
+          Safe root animations are running automatically so your dino moves right away. When you're ready to wire specific <code>Bone_xxx</code> IDs, use this readout:
+        </p>
+        <pre class="bone-log" id="boneLogOutput">Waiting for skeleton...</pre>
+      </div>
+    </section>
+
+    <!-- Right Column: Active App Workspace -->
+    <section class="workspace-panel">
+      <!-- 1. Hatchery & Neurodivergent Dino Companions -->
+      <div class="view-section active" id="view-hatchery">
+        <div class="card">
+          <h3>Jurassic Egg Incubator</h3>
+          <p>
+            Earn <strong>Amber Shards</strong> by completing learning modules and mini-games. Incubate eggs to hatch new dinosaur companions—each one celebrates a real neurodivergent strength you can connect with.
+          </p>
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <button class="action-btn amber" id="btnIncubateEgg">Add 25 Amber to Egg (Cost: 25)</button>
+            <button class="action-btn" id="btnHatchEgg" disabled>Hatch Ready Egg!</button>
+            <button class="action-btn secondary" id="btnDemoReward">+15 Amber &amp; +1 Mystery Item (Test)</button>
+          </div>
+        </div>
+
+        <div class="grid-2" id="dinoRosterGrid"></div>
+      </div>
+
+      <!-- 2. Mystery Items & Expedition Locker -->
+      <div class="view-section" id="view-locker">
+        <div class="card">
+          <h3>Mystery Expedition Locker</h3>
+          <p>
+            Every completed learning module or milestone unlocks a sealed mystery discovery for your companion's Jurassic pack and calming kit.
+          </p>
+          <div style="margin-top:10px;">
+            <button class="action-btn amber" id="btnOpenMysteryCrate">Open Mystery Crate (Cost: 15 Amber)</button>
+          </div>
+        </div>
+        <div class="locker-grid" id="mysteryLockerGrid"></div>
+      </div>
+
+      <!-- 3. Learning Modules Placeholder (Expanded in Next Step) -->
+      <div class="view-section" id="view-modules">
+        <div class="card">
+          <h3>Non-Repetitive Learning Modules (Math, Reading, Science, Social Studies)</h3>
+          <p>
+            Grade-progressive lessons with non-repeating question generators and banks are queued for the next build step. Use the quick practice button below to test rewards, mystery items, and celebration animations right now.
+          </p>
+          <div style="margin-top:12px;">
+            <button class="action-btn amber" id="btnQuickModuleWin">Complete Sample Lesson (+20 XP, +15 Amber, Mystery Item)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 10 Mini-Games Placeholder (Expanded in Next Step) -->
+      <div class="view-section" id="view-games">
+        <div class="card">
+          <h3>10 Jurassic Mini-Games Hub</h3>
+          <p>
+            All 10 mini-games will plug into this hub in the next step—each triggering your dino's celebration, encourage, or calm animations and awarding Amber Shards.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5. Calming Space Placeholder (Expanded in Next Step) -->
+      <div class="view-section" id="view-calm">
+        <div class="card">
+          <h3>Jurassic Calming Space</h3>
+          <p>
+            Guided dino breathing, Starlight constellation games, an interactive Zen Garden, and sensory coping tools are coming in the next step. Clicking <strong>Calm Breathe</strong> on the left shifts your dino into a slow, steady breathing rhythm.
+          </p>
+        </div>
+      </div>
+
+      <!-- 6. Parent Space Placeholder (Expanded in Next Step) -->
+      <div class="view-section" id="view-parent">
+        <div class="card">
+          <h3>Parent Assessment &amp; Advancement Hub</h3>
+          <p>
+            Grade advancement tracking, subject mastery assessments, and email dispatch (EmailJS / mailto fallback) will be added in the next step.
+          </p>
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="action-btn secondary" id="btnAdvanceGrade">Advance Grade Level</button>
+            <button class="action-btn secondary" id="btnResetSave">Reset Saved Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script type="module">
+    const STORAGE_KEY = "dinonest_labs_v1";
+    const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th"];
+
+    const DINO_COMPANIONS = [
+      {
+        id: "pippa-rex",
+        name: "Pippa Rex",
+        species: "Chibi Tyrannosaurus",
+        trait: "Deep Focus & Hyperfocus",
+        bio: "When Pippa locks onto a pattern or puzzle, nothing can distract her—and she loves sharing exciting discoveries step by step.",
+        unlocked: true,
+      },
+      {
+        id: "fern-triceratops",
+        name: "Fernie",
+        species: "Shielded Triceratops",
+        trait: "Sensory-Aware Explorer",
+        bio: "Fernie notices bright lights, loud roars, and texture shifts right away, making her a go-to guide in the Calming Space.",
+        unlocked: false,
+      },
+      {
+        id: "nova-parasaur",
+        name: "Nova",
+        species: "Crested Parasaurolophus",
+        trait: "Big-Picture Pattern Thinker",
+        bio: "Nova connects clues across math, science, and stories that others miss at first glance.",
+        unlocked: false,
+      },
+      {
+        id: "bree-velociraptor",
+        name: "Bree",
+        species: "Nimble Raptor",
+        trait: "Movement & Rhythm Learner",
+        bio: "Bree thinks best when tapping, bouncing, or moving in a steady rhythm during tricky challenges.",
+        unlocked: false,
+      },
+    ];
+
+    const MYSTERY_ITEMS = [
+      { id: "amber-shard-orb", icon: "🟠", name: "Sunlit Amber", desc: "Warm fossil resin holding ancient sunlight." },
+      { id: "fern-frond", icon: "🌿", name: "Ancient Fern", desc: "Soft Jurassic frond for Zen Garden calm." },
+      { id: "starlight-prism", icon: "✨", name: "Starlight Prism", desc: "Catches twilight sparkles in Starlight mode." },
+      { id: "ear-defenders", icon: "🎧", name: "Quiet Cloud Muffs", desc: "Cozy sensory ear covers for loud moments." },
+      { id: "compass-fossil", icon: "🧭", name: "Triassic Compass", desc: "Guides explorers through new grade levels." },
+      { id: "pebble-stack", icon: "🪨", name: "Balance River Stones", desc: "Smooth stones for mindful stacking." },
+    ];
+
+    function defaultState() {
+      return {
+        gradeIndex: 0,
+        xp: 0,
+        amber: 25,
+        eggProgress: 0,
+        eggGoal: 50,
+        selectedDinoId: "pippa-rex",
+        unlockedDinoIds: ["pippa-rex"],
+        unlockedItemIds: ["amber-shard-orb"],
+        completedLessons: 0,
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+
+    function showToast(message) {
+      const el = document.getElementById("toastBox");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // --- Babylon.js Stage & Safe Root Animation Controller ---
+    const canvas = document.getElementById("renderCanvas");
+    const engine = new BABYLON.Engine(canvas, true);
+    const scene = new BABYLON.Scene(engine);
+
+    const camera = new BABYLON.ArcRotateCamera(
+      "dinoCam",
+      Math.PI / 2,
+      Math.PI / 2.4,
+      3.8,
+      new BABYLON.Vector3(0, 0.8, 0),
+      scene
+    );
+    camera.attachControl(canvas, true);
+    camera.lowerRadiusLimit = 1.6;
+    camera.upperRadiusLimit = 9;
+
+    const hemiLight = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+    hemiLight.intensity = 1.15;
+
+    const dirLight = new BABYLON.DirectionalLight("dir", new BABYLON.Vector3(-0.6, -1, -0.5), scene);
+    dirLight.position = new BABYLON.Vector3(3, 5, 3);
+    dirLight.intensity = 0.9;
+
+    // Ground disc for Jurassic depth
+    const ground = BABYLON.MeshBuilder.CreateDisc("jurassicPad", { radius: 2.2, tessellation: 48 }, scene);
+    ground.rotation.x = Math.PI / 2;
+    const groundMat = new BABYLON.StandardMaterial("groundMat", scene);
+    groundMat.diffuseColor = new BABYLON.Color3(0.14, 0.28, 0.22);
+    groundMat.specularColor = new BABYLON.Color3(0.05, 0.08, 0.06);
+    ground.material = groundMat;
+
+    let dinoRoot = null;
+    let dinoSkeleton = null;
+    let baseY = 0;
+    let currentMotion = "idle";
+    let motionClock = 0;
+
+    function normalizeModelSize(rootMesh, targetHeight = 1.8) {
+      rootMesh.computeWorldMatrix(true);
+      const bounds = rootMesh.getHierarchyBoundingVectors(true);
+      const height = bounds.max.y - bounds.min.y;
+      if (height > 0.0001) {
+        const scaleFactor = targetHeight / height;
+        rootMesh.scaling.scaleInPlace(scaleFactor);
+        rootMesh.computeWorldMatrix(true);
+        const updated = rootMesh.getHierarchyBoundingVectors(true);
+        rootMesh.position.y -= updated.min.y;
+      }
+      baseY = rootMesh.position.y;
+    }
+
+    async function loadDinoModel() {
+      const statusEl = document.getElementById("glbStatus");
+      const logEl = document.getElementById("boneLogOutput");
+      try {
+        const result = await BABYLON.SceneLoader.ImportMeshAsync("", "./", "image_0.glb", scene);
+        dinoRoot = result.meshes[0];
+        dinoSkeleton = result.skeletons[0] || null;
+
+        // Clear rotationQuaternion on root so Euler tilt/sway works smoothly
+        dinoRoot.rotationQuaternion = null;
+        normalizeModelSize(dinoRoot, 1.85);
+
+        const target = dinoRoot.getHierarchyBoundingVectors(true);
+        const centerY = (target.min.y + target.max.y) * 0.5;
+        camera.setTarget(new BABYLON.Vector3(0, centerY, 0));
+
+        statusEl.textContent = "Loaded image_0.glb • Ready";
+        if (dinoSkeleton) {
+          logEl.textContent = dinoSkeleton.bones
+            .map((b, idx) => {
+              const p = b.getAbsolutePosition();
+              return `[${idx}] ${b.name} (${p.x.toFixed(2)}, ${p.y.toFixed(2)}, ${p.z.toFixed(2)})`;
+            })
+            .join("\n");
+        } else {
+          logEl.textContent = "No skeleton found on mesh; root animations active.";
+        }
+      } catch (err) {
+        statusEl.textContent = "Could not load ./image_0.glb (serve folder over HTTP)";
+        logEl.textContent =
+          "Tip: Run a local server (such as VS Code Live Server or `python -m http.server`) in the folder containing image_0.glb.\n\nDetails: " +
+          err.message;
+      }
+    }
+
+    function setDinoMotion(mode) {
+      currentMotion = mode;
+      motionClock = 0;
+      if (dinoRoot) {
+        dinoRoot.position.y = baseY;
+        dinoRoot.rotation.set(0, dinoRoot.rotation.y, 0);
+      }
+    }
+
+    // Safe root-level animation loop (works reliably even before mapping Bone_xxx IDs)
+    scene.registerBeforeRender(() => {
+      if (!dinoRoot) return;
+      const dt = engine.getDeltaTime() * 0.001;
+      motionClock += dt;
+
+      if (currentMotion === "idle") {
+        dinoRoot.position.y = baseY + Math.sin(motionClock * 2.4) * 0.035;
+        dinoRoot.rotation.z = Math.sin(motionClock * 1.6) * 0.03;
+        dinoRoot.rotation.x = 0;
+      } else if (currentMotion === "celebrate") {
+        const hop = Math.abs(Math.sin(motionClock * 6.5)) * 0.28;
+        dinoRoot.position.y = baseY + hop;
+        dinoRoot.rotation.z = Math.sin(motionClock * 9) * 0.1;
+        dinoRoot.rotation.x = -Math.sin(motionClock * 6.5) * 0.08;
+        if (motionClock > 2.2) setDinoMotion("idle");
+      } else if (currentMotion === "nod") {
+        dinoRoot.rotation.x = Math.sin(motionClock * 7) * 0.14;
+        dinoRoot.position.y = baseY + Math.abs(Math.sin(motionClock * 3.5)) * 0.02;
+        if (motionClock > 1.6) setDinoMotion("idle");
+      } else if (currentMotion === "calm") {
+        // Slow 6-second breathing cycle
+        const breath = Math.sin(motionClock * (Math.PI / 3));
+        dinoRoot.position.y = baseY + breath * 0.04;
+        dinoRoot.rotation.x = -breath * 0.04;
+        dinoRoot.rotation.z = Math.cos(motionClock * (Math.PI / 6)) * 0.025;
+      }
+    });
+
+    // --- UI Rendering & Game Progression ---
+    function renderAll() {
+      const gradeLabel = GRADES[state.gradeIndex] || "5th";
+      document.getElementById("statGrade").textContent = `Grade: ${gradeLabel}`;
+      document.getElementById("statXp").textContent = `XP: ${state.xp}`;
+      document.getElementById("statAmber").textContent = `Amber Shards: ${state.amber}`;
+      document.getElementById("statEggs").textContent = `Egg Progress: ${state.eggProgress} / ${state.eggGoal}`;
+
+      const selectedDino = DINO_COMPANIONS.find((d) => d.id === state.selectedDinoId) || DINO_COMPANIONS[0];
+      document.getElementById("activeCompanionLabel").textContent = `Companion: ${selectedDino.name}`;
+
+      document.getElementById("btnHatchEgg").disabled = state.eggProgress < state.eggGoal;
+
+      renderDinoRoster();
+      renderMysteryLocker();
+      saveState();
+    }
+
+    function renderDinoRoster() {
+      const grid = document.getElementById("dinoRosterGrid");
+      grid.innerHTML = "";
+      DINO_COMPANIONS.forEach((dino) => {
+        const isUnlocked = state.unlockedDinoIds.includes(dino.id);
+        const isSelected = state.selectedDinoId === dino.id;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${isUnlocked ? dino.name : "🥚 Mystery Egg"}</h3>
+          <p><strong>${isUnlocked ? dino.species : "Unhatched Companion"}</strong></p>
+          <p style="margin-top:6px;">${isUnlocked ? dino.bio : "Incubate and hatch eggs to meet this dino friend and discover their strength."}</p>
+          <span class="trait-badge">${isUnlocked ? `Strength: ${dino.trait}` : "Locked Egg"}</span>
+          <div style="margin-top:10px;">
+            ${
+              isUnlocked
+                ? `<button class="action-btn ${isSelected ? "secondary" : ""}" data-select-dino="${dino.id}">
+                    ${isSelected ? "Active Companion" : "Select Dino"}
+                   </button>`
+                : ""
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-select-dino]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedDinoId = btn.getAttribute("data-select-dino");
+          setDinoMotion("nod");
+          renderAll();
+          showToast("Companion switched!");
+        });
+      });
+    }
+
+    function renderMysteryLocker() {
+      const grid = document.getElementById("mysteryLockerGrid");
+      grid.innerHTML = "";
+      MYSTERY_ITEMS.forEach((item) => {
+        const unlocked = state.unlockedItemIds.includes(item.id);
+        const slot = document.createElement("div");
+        slot.className = `mystery-slot ${unlocked ? "unlocked" : ""}`;
+        slot.innerHTML = `
+          <div style="font-size:1.6rem;">${unlocked ? item.icon : "❓"}</div>
+          <div style="font-weight:700; margin-top:4px;">${unlocked ? item.name : "Sealed Mystery"}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+            ${unlocked ? item.desc : "Earn from modules or crates"}
+          </div>
+        `;
+        grid.appendChild(slot);
+      });
+    }
+
+    function grantMysteryItem() {
+      const locked = MYSTERY_ITEMS.filter((item) => !state.unlockedItemIds.includes(item.id));
+      if (locked.length === 0) {
+        state.amber += 10;
+        showToast("All mystery items collected! +10 bonus Amber");
+        return null;
+      }
+      const chosen = locked[Math.floor(Math.random() * locked.length)];
+      state.unlockedItemIds.push(chosen.id);
+      showToast(`Found mystery item: ${chosen.name}!`);
+      return chosen;
+    }
+
+    // --- Event Listeners ---
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".view-section").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = `view-${btn.getAttribute("data-tab")}`;
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+
+    document.getElementById("btnIdle").onclick = () => setDinoMotion("idle");
+    document.getElementById("btnCelebrate").onclick = () => setDinoMotion("celebrate");
+    document.getElementById("btnNod").onclick = () => setDinoMotion("nod");
+    document.getElementById("btnCalm").onclick = () => {
+      setDinoMotion("calm");
+      showToast("Slow breathing rhythm active");
+    };
+
+    document.getElementById("btnToggleBones").onclick = () => {
+      const box = document.getElementById("boneInspectorBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    };
+
+    document.getElementById("btnIncubateEgg").onclick = () => {
+      if (state.amber < 25) {
+        showToast("Need 25 Amber Shards to incubate!");
+        return;
+      }
+      state.amber -= 25;
+      state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 25);
+      setDinoMotion("nod");
+      renderAll();
+      showToast(state.eggProgress >= state.eggGoal ? "Egg is ready to hatch!" : "Egg warmed up! +25 progress");
+    };
+
+    document.getElementById("btnHatchEgg").onclick = () => {
+      if (state.eggProgress < state.eggGoal) return;
+      state.eggProgress = 0;
+      const lockedDinos = DINO_COMPANIONS.filter((d) => !state.unlockedDinoIds.includes(d.id));
+      if (lockedDinos.length > 0) {
+        const hatched = lockedDinos[0];
+        state.unlockedDinoIds.push(hatched.id);
+        state.selectedDinoId = hatched.id;
+        showToast(`Hatched ${hatched.name} (${hatched.trait})!`);
+      } else {
+        state.amber += 30;
+        showToast("All starter dinos hatched! +30 Amber bonus");
+      }
+      setDinoMotion("celebrate");
+      renderAll();
+    };
+
+    document.getElementById("btnOpenMysteryCrate").onclick = () => {
+      if (state.amber < 15) {
+        showToast("Need 15 Amber Shards for a Mystery Crate!");
+        return;
+      }
+      state.amber -= 15;
+      grantMysteryItem();
+      setDinoMotion("celebrate");
+      renderAll();
+    };
+
+    document.getElementById("btnQuickModuleWin").onclick = () => {
+      state.xp += 20;
+      state.amber += 15;
+      state.completedLessons += 1;
+      grantMysteryItem();
+      setDinoMotion("celebrate");
+      renderAll();
+    };
+
+    document.getElementById("btnDemoReward").onclick = () => {
+      state.amber += 15;
+      grantMysteryItem();
+      setDinoMotion("celebrate");
+      renderAll();
+    };
+
+    document.getElementById("btnAdvanceGrade").onclick = () => {
+      if (state.gradeIndex < GRADES.length - 1) {
+        state.gradeIndex += 1;
+        state.amber += 20;
+        setDinoMotion("celebrate");
+        renderAll();
+        showToast(`Advanced to Grade ${GRADES[state.gradeIndex]}!`);
+      } else {
+        showToast("At top grade in current track!");
+      }
+    };
+
+    document.getElementById("btnResetSave").onclick = () => {
+      state = defaultState();
+      localStorage.removeItem(STORAGE_KEY);
+      setDinoMotion("idle");
+      renderAll();
+      showToast("Progress reset");
+    };
+
+    loadDinoModel();
+    renderAll();
+
+    engine.runRenderLoop(() => scene.render());
+    window.addEventListener("resize", () => engine.resize());
+  </script>
+</body>
+</html>
