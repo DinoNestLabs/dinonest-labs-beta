@@ -2,1178 +2,695 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
-  <title>DinoNest Labs — Interactive 3D Jurassic RPG &amp; K–8 Learning World</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DinoNest Labs: Chibi Jurassic 20-World RPG</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
-    :root {
-      --bg-obsidian: #08120f;
-      --bg-canopy: #10221b;
-      --bg-card: #173026;
-      --bg-tile: #1f4033;
-      --amber: #f5b041;
-      --fern: #48c9b0;
-      --sky: #5dade2;
-      --berry: #c77dff;
-      --rose: #ff758f;
-      --text: #f4f9f6;
-      --muted: #b0c7bd;
-      --line: rgba(245, 176, 65, 0.22);
-      --line-soft: rgba(255, 255, 255, 0.12);
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; font-family: 'Nunito', sans-serif; background: #142619;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 0%, rgba(72, 201, 176, 0.15), transparent 42%),
-        radial-gradient(circle at 85% 5%, rgba(245, 176, 65, 0.13), transparent 45%),
-        linear-gradient(180deg, #12271f 0%, var(--bg-obsidian) 78%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
     }
-
-    header {
-      background: rgba(8, 18, 15, 0.96);
-      border-bottom: 1px solid var(--line);
-      padding: 11px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.35); }
+    .btn-tactile:disabled { opacity: 0.45; cursor: not-allowed; }
+    @keyframes encounterFlash {
+      0% { opacity: 0; } 25% { opacity: 0.9; background: #fff; }
+      60% { opacity: 0.75; background: #fbbf24; } 100% { opacity: 0; }
     }
-
-    .brand h1 { font-size: 1.26rem; color: var(--amber); letter-spacing: 0.3px; }
-    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
-
-    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
-    .pill {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-weight: 600;
+    .animate-encounter { animation: encounterFlash 0.65s ease-out forwards; }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.14);
     }
-
-    nav.tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding: 10px 20px;
-      background: rgba(16, 34, 27, 0.94);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .tab-btn {
-      background: var(--bg-card);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--amber);
-      color: #141814;
-      border-color: var(--amber);
-    }
-
-    .tab-btn.bday-tab {
-      background: linear-gradient(90deg, #ff758f, #c77dff);
-      color: #120b18;
-      border-color: #ffd166;
-    }
-
-    .app-layout {
-      display: grid;
-      grid-template-columns: minmax(340px, 1.05fr) minmax(390px, 1.4fr);
-      gap: 16px;
-      padding: 16px 20px 30px;
-      max-width: 1520px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
-    }
-
-    @media (max-width: 980px) {
-      .app-layout { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--bg-canopy);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 335px;
-      border-radius: 13px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: #142b26;
-    }
-
-    #jurassicBackdropCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    #renderCanvas {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      display: block;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .stage-tip-pill {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      z-index: 2;
-      background: rgba(8, 18, 15, 0.78);
-      border: 1px solid var(--line-soft);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      color: var(--fern);
-      pointer-events: none;
-    }
-
-    .status-banner {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      z-index: 2;
-      background: rgba(8, 18, 15, 0.88);
-      border: 1px solid var(--line-soft);
-      padding: 7px 11px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dino-card-game-canvas {
-      width: 100%;
-      height: 124px;
-      border-radius: 11px;
-      border: 1px solid rgba(245, 176, 65, 0.35);
-      display: block;
-      margin-top: 8px;
-      cursor: pointer;
-      touch-action: none;
-    }
-
-    .card-choice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .card-mini-btn {
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 0.79rem;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .card-mini-btn:hover {
-      border-color: var(--amber);
-      color: var(--amber);
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: 13px;
-      padding: 14px;
-    }
-
-    .card h2, .card h3 { color: var(--amber); font-size: 1.04rem; margin-bottom: 6px; }
-    .card p, .card label { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    button.btn {
-      background: var(--fern);
-      color: #091612;
-      border: none;
-      padding: 8px 13px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-
-    button.btn.amber { background: var(--amber); color: #161812; }
-    button.btn.sky { background: var(--sky); color: #08141c; }
-    button.btn.berry { background: var(--berry); color: #150b21; }
-    button.btn.secondary {
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-    }
-    button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .view-section { display: none; flex-direction: column; gap: 12px; }
-    .view-section.active { display: flex; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
-
-    .trait-badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(72, 201, 176, 0.16);
-      border: 1px solid rgba(72, 201, 176, 0.45);
-      color: var(--fern);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .overworld-canvas {
-      width: 100%;
-      height: 225px;
-      border-radius: 12px;
-      border: 2px solid rgba(245, 176, 65, 0.45);
-      display: block;
-      touch-action: none;
-      cursor: pointer;
-    }
-
-    .dpad-cluster {
-      display: inline-grid;
-      grid-template-columns: repeat(3, 38px);
-      grid-template-rows: repeat(2, 34px);
-      gap: 4px;
-    }
-
-    .dpad-btn {
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .dpad-btn:active { background: var(--amber); color: #141814; }
-
-    .rpg-dialogue-box {
-      background: #081713;
-      border: 2px solid var(--amber);
-      box-shadow: inset 0 0 0 2px rgba(72, 201, 176, 0.25);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .badge-shelf {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 8px;
-    }
-
-    .badge-chip {
-      background: #0c1d18;
-      border: 1px solid var(--line-soft);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .badge-chip.earned {
-      background: rgba(245, 176, 65, 0.18);
-      border-color: var(--amber);
-      color: var(--amber);
-    }
-
-    .choice-btn {
-      width: 100%;
-      text-align: left;
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      padding: 10px 13px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .choice-btn:hover, .choice-btn.active-game {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 1px var(--amber);
-    }
-
-    .choice-btn.correct-flash {
-      background: rgba(72, 201, 176, 0.28);
-      border-color: var(--fern);
-    }
-
-    select, input, textarea {
-      width: 100%;
-      background: #0b1915;
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
-    }
-
-    .bone-dump {
-      background: #091511;
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 9px;
-      max-height: 135px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      color: var(--fern);
-      line-height: 1.45;
-      margin-top: 8px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 11px;
-      background: #0b1915;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--line-soft);
-      margin-top: 8px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--fern), var(--amber));
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .game-canvas {
-      width: 100%;
-      height: 235px;
-      border-radius: 12px;
-      border: 1px solid var(--line-soft);
-      display: block;
-      touch-action: none;
-    }
-
-    .popit-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      max-width: 390px;
-      margin: 8px auto;
-    }
-
-    .pop-bubble {
-      height: 66px;
-      border-radius: 50%;
-      border: 3px solid rgba(255, 255, 255, 0.35);
-      color: #101714;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
-      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
-
-    .pop-bubble:active, .pop-bubble.ringing {
-      transform: scale(0.88);
-      filter: brightness(1.22);
-      box-shadow: 0 0 18px var(--amber);
-    }
-
-    .star-sky {
-      position: relative;
-      height: 185px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 30% 25%, #1f3354, #090e1b 82%);
-      border: 1px solid var(--line-soft);
-      overflow: hidden;
-    }
-
-    .star-btn {
-      position: absolute;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 2px solid #fff3b0;
-      background: rgba(245, 176, 65, 0.25);
-      color: #fff;
-      font-weight: 700;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-    }
-
-    .star-btn.lit {
-      background: var(--amber);
-      color: #141712;
-      box-shadow: 0 0 14px var(--amber);
-    }
-
-    .cake-stage {
-      background: radial-gradient(circle at top, #2a183b, #121d24);
-      border: 1px solid rgba(255, 209, 102, 0.35);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-    }
-
-    .candle-row {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      margin: 10px 0;
-    }
-
-    .candle-btn {
-      background: #1f353d;
-      border: 2px solid #ffd166;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 1.4rem;
-      cursor: pointer;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 10, 8, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--amber);
-      color: #141712;
-      font-weight: 800;
-      padding: 11px 16px;
-      border-radius: 11px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 60;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
-  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>🦕 DinoNest Labs</h1>
-      <small>Interactive 3D Jurassic RPG • Grades K–8 Learning &amp; Dino Companions</small>
-    </div>
-    <div class="header-right">
-      <div class="stats-bar">
-        <span class="pill" id="hudGrade">Grade: K</span>
-        <span class="pill" id="hudBadges">Badges: 0/4</span>
-        <span class="pill" id="hudXp">XP: 0</span>
-        <span class="pill" id="hudAmber">Amber: 50</span>
-      </div>
-      <button class="btn secondary" id="btnAdminGate">🔐 Admin</button>
-    </div>
-  </header>
+<body class="text-white">
+  <canvas id="game-canvas"></canvas>
+  <div id="encounter-flash" class="fixed inset-0 pointer-events-none z-40 opacity-0"></div>
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
 
-  <nav class="tabs" id="mainNavTabs">
-    <button class="tab-btn active" data-tab="rpg">🗺️ Jurassic RPG &amp; Quests</button>
-    <button class="tab-btn" data-tab="learn">📚 50-Q Modules</button>
-    <button class="tab-btn" data-tab="games">🎮 12 Mini-Games</button>
-    <button class="tab-btn" data-tab="activities">🦖 Dino Activities</button>
-    <button class="tab-btn" data-tab="calm">🌿 Calming Nest</button>
-    <button class="tab-btn" data-tab="accessories">🎒 Accessories</button>
-    <button class="tab-btn" data-tab="hatchery">🥚 Dino Crew</button>
-    <button class="tab-btn bday-tab" data-tab="birthday" id="birthdayTabBtn" style="display:none;">🎂 Birthday Party</button>
-    <button class="tab-btn" data-tab="parent">📊 Parents Dashboard</button>
-    <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;">🛠️ Rig Admin</button>
-  </nav>
-
-  <main class="app-layout">
-    <!-- Left Column: Interactive 3D Companion + Live Game Card -->
-    <section class="panel">
-      <div class="canvas-wrap">
-        <canvas id="jurassicBackdropCanvas"></canvas>
-        <canvas id="renderCanvas"></canvas>
-        <span class="stage-tip-pill">✨ Tap Pip, the floating 3D crystal, or the nest pad!</span>
-        <div class="status-banner">
-          <span id="glbStatus">Welcoming Pip to the Jurassic valley...</span>
-          <span id="activeDinoLabel" style="color:var(--amber); font-weight:700;">Pip</span>
+  <!-- OVERWORLD HUD -->
+  <div id="overworld-hud" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <!-- Active Dino Card -->
+      <div class="glass-panel rounded-2xl p-3 pointer-events-auto shadow-xl flex items-center gap-3 min-w-[240px]">
+        <div id="hud-dino-avatar" class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-2xl border border-white/20 shrink-0">🦖</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span id="hud-dino-name" class="font-display font-bold text-base truncate text-amber-300">Rexy</span>
+            <span id="hud-dino-lvl" class="text-xs font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full">Lv.1</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-white/10">
+            <div id="hud-dino-hp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-300" style="width:100%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] font-bold text-slate-300 mt-0.5">
+            <span id="hud-dino-hp-text">HP 48/48</span>
+            <span id="hud-world-badge" class="text-sky-300 truncate max-w-[130px]">World 1/20</span>
+          </div>
         </div>
       </div>
 
-      <!-- Interactive Animated Dino Card with Choices & Activities -->
-      <div class="card" id="dinoCompanionCard">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h3 id="companionTitle">Pip • Jurassic Rex Companion</h3>
-          <span id="animBadge" class="trait-badge" style="margin-top:0;">Patiently Waiting</span>
+      <!-- Counters -->
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-lg">
+          <span class="text-xl">🔶</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-extrabold">Amber</div>
+            <div id="hud-amber-count" class="font-display font-bold text-base leading-none text-amber-300">25</div>
+          </div>
         </div>
-        <p id="companionBio" style="margin-top:4px; font-size:0.84rem;">Pip explores alongside you—leaping when you clear streaks or quests, tilting curiously for hints, and guiding calm breaths.</p>
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-lg">
+          <span class="text-xl">🦴</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-yellow-200/80 font-extrabold">Fossils</div>
+            <div id="hud-fossil-count" class="font-display font-bold text-base leading-none text-yellow-200">3</div>
+          </div>
+        </div>
+        <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-lg">
+          <span class="text-xl">🏅</span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-purple-300/80 font-extrabold">Relics</div>
+            <div id="hud-relic-count" class="font-display font-bold text-base leading-none text-purple-300">0/20</div>
+          </div>
+        </div>
+      </div>
 
-        <!-- Animated Pocket Mini-Scene Inside Dino Card -->
-        <canvas class="dino-card-game-canvas" id="dinoCardGameCanvas" width="460" height="124"></canvas>
-        <p id="cardSceneStatus" style="font-size:0.8rem; color:var(--amber); font-weight:700; margin-top:6px;">
-          Tap Pip in 3D above, tap the meadow, or choose an action below!
+      <!-- Controls -->
+      <div class="flex items-start gap-2 pointer-events-auto">
+        <button id="btn-worlds" class="btn-tactile bg-gradient-to-b from-sky-500 to-indigo-600 text-white font-display font-bold px-3.5 py-2.5 rounded-2xl text-sm border border-sky-300/30">
+          🗺️ 20 Worlds
+        </button>
+        <button id="btn-quest-skill" class="btn-tactile bg-gradient-to-b from-emerald-500 to-teal-600 text-white font-display font-bold px-3.5 py-2.5 rounded-2xl text-sm border border-emerald-300/30">
+          📘 Skill Quest
+        </button>
+        <button id="btn-hunt" class="btn-tactile bg-gradient-to-b from-rose-500 to-red-600 text-white font-display font-bold px-3.5 py-2.5 rounded-2xl text-sm border border-rose-300/30">
+          ⚔️ Hunt
+        </button>
+        <button id="btn-sanctuary" class="btn-tactile bg-gradient-to-b from-amber-400 to-orange-500 text-slate-950 font-display font-bold px-3.5 py-2.5 rounded-2xl text-sm border border-amber-200/50">
+          📦 GLB &amp; Lab
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Quest & World Banner -->
+    <div class="flex items-end justify-between gap-4">
+      <div class="glass-panel rounded-2xl px-4 py-3 pointer-events-auto max-w-md shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <span id="hud-world-title" class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">1. Amber Sun Meadow • Math</span>
+          <span id="hud-skill-progress" class="text-xs font-extrabold text-emerald-300">Skill: 0/3</span>
+        </div>
+        <p id="quest-text" class="text-xs sm:text-sm text-slate-100 font-semibold mt-1">
+          Complete 3 AdaptedMind skill steps in <strong>Math</strong> (walk into the glowing <strong>Skill Shrine</strong> or click <strong>Skill Quest</strong>) to unseal this world's relic!
         </p>
-
-        <!-- Interactive Choices Right Inside the Card -->
-        <div class="card-choice-grid">
-          <button class="card-mini-btn" id="btnCardChoiceGem">💎 Dig for Glowing Gem</button>
-          <button class="card-mini-btn" id="btnCardChoiceTrail">🧭 Scout Subject Relic</button>
-          <button class="card-mini-btn" id="btnCardChoiceLeap">🌟 Celebrate with a Leap</button>
-          <button class="card-mini-btn" id="btnCardChoiceBreath">🌿 Take a Calm Breath</button>
-        </div>
-
-        <!-- Quick Activities Right Inside the Card -->
-        <div class="btn-row" style="margin-top:8px;">
-          <button class="btn secondary" id="btnCardActFeed">🌿 Feed Fern</button>
-          <button class="btn secondary" id="btnCardActBrush">🪮 Brush</button>
-          <button class="btn secondary" id="btnCardActDance">💃 Tail Dance</button>
-          <button class="btn amber" id="btnHatchStage" disabled>Hatch Egg!</button>
-        </div>
-
-        <p id="equippedGearLine" style="font-size:0.78rem; color:var(--fern); margin-top:8px;">Equipped Gear: Explorer Scarf &amp; Trail Pack</p>
-        <p id="backpackLootLine" style="font-size:0.78rem; color:var(--amber); margin-top:2px;">Subject Backpack: 0 Subject Relics &amp; Gems</p>
-        <div class="badge-shelf" id="subjectBadgeShelf"></div>
-        <div class="progress-track">
-          <div class="progress-fill" id="eggMeterFill"></div>
-        </div>
-        <p id="eggMeterText" style="font-size:0.78rem; margin-top:5px;">Egg Incubator: 0 / 50 Amber</p>
-      </div>
-    </section>
-
-    <!-- Right Column: Interactive Workspaces -->
-    <section class="panel">
-      <!-- 1. POKEMON-STYLE JURASSIC RPG OVERWORLD & SUBJECT QUESTS -->
-      <div class="view-section active" id="view-rpg">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:10px;">
-            <div>
-              <h3>Jurassic Field Map • 4-Subject Quests</h3>
-              <p>Move your dino across the valley by tapping or using Arrow/WASD keys to visit <strong>Math</strong>, <strong>Reading</strong>, <strong>Science</strong>, and <strong>Social Studies</strong> shrines.</p>
-            </div>
-            <div class="dpad-cluster" aria-label="Dino D-Pad">
-              <div></div>
-              <button class="dpad-btn" id="btnDpadUp">▲</button>
-              <div></div>
-              <button class="dpad-btn" id="btnDpadLeft">◀</button>
-              <button class="dpad-btn" id="btnDpadDown">▼</button>
-              <button class="dpad-btn" id="btnDpadRight">▶</button>
-            </div>
-          </div>
-          <canvas class="overworld-canvas" id="overworldCanvas" width="640" height="225" style="margin-top:10px;"></canvas>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn secondary" data-warp="math">🔢 Math Trail</button>
-            <button class="btn secondary" data-warp="reading">📖 Reading Grove</button>
-            <button class="btn secondary" data-warp="science">🌋 Science Peak</button>
-            <button class="btn secondary" data-warp="social">🧭 Social Ruins</button>
-          </div>
-        </div>
-
-        <div class="card rpg-dialogue-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong id="rpgQuestHeader" style="color:var(--amber);">Wild Encounter &amp; Quest Log</strong>
-            <span id="rpgSubjectTag" class="trait-badge" style="margin-top:0;">Ready to Explore</span>
-          </div>
-          <p id="rpgDialogueText" style="color:var(--text); margin-top:8px;">Guide your dino onto any glowing subject shrine on the map—or pick a trail button above—to trigger a Pokémon-style quest, make dino choices, and collect subject rewards into your backpack!</p>
-          <div id="rpgChoicesBox" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
-          <div id="rpgOutcomeText" style="margin-top:10px; color:var(--fern); font-weight:700; font-size:0.88rem;"></div>
-        </div>
-
-        <div class="card">
-          <h3>Subject Rewards &amp; Relics in Backpack</h3>
-          <div class="grid-2" id="subjectLootGrid" style="margin-top:6px;"></div>
-        </div>
-      </div>
-
-      <!-- 2. K-8 50-QUESTION AUTO-ADVANCING MODULES -->
-      <div class="view-section" id="view-learn">
-        <div class="card">
-          <h3>K–8 Full 50-Question Modules</h3>
-          <p>Every subject and grade has <strong>50 unique questions</strong>. Answering right automatically moves straight to the next question until the 50-question module is finished.</p>
-          <div class="grid-2" style="margin-top:10px;">
-            <div>
-              <label>Subject</label>
-              <select id="subjectSelect">
-                <option value="math">Math (50 Unique / Grade)</option>
-                <option value="reading">Reading &amp; Language Arts (50 Unique / Grade)</option>
-                <option value="science">Jurassic &amp; Earth Science (50 Unique / Grade)</option>
-                <option value="social">Social Studies &amp; Civics (50 Unique / Grade)</option>
-              </select>
-            </div>
-            <div>
-              <label>Grade Level (K–8)</label>
-              <select id="gradeSelect">
-                <option value="0">Kindergarten (K)</option>
-                <option value="1">Grade 1</option>
-                <option value="2">Grade 2</option>
-                <option value="3">Grade 3</option>
-                <option value="4">Grade 4</option>
-                <option value="5">Grade 5</option>
-                <option value="6">Grade 6</option>
-                <option value="7">Grade 7</option>
-                <option value="8">Grade 8</option>
-              </select>
-            </div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="moduleProgressFill"></div>
-          </div>
-          <p id="moduleStatusLine" style="margin-top:8px; color:var(--amber); font-weight:600; font-size:0.85rem;"></p>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
-            <strong id="qMeta" style="color:var(--fern);">MATH • Grade K • Question 1 of 50</strong>
-            <span id="qMastery" style="font-size:0.84rem; color:var(--muted);">Module: 0/50</span>
-          </div>
-          <p id="qPrompt" style="font-size:1.06rem; color:var(--text); margin-bottom:10px;"></p>
-          <div id="qChoices" style="display:flex; flex-direction:column; gap:8px;"></div>
-          <div id="qFeedback" style="margin-top:10px; font-size:0.9rem; color:var(--amber); font-weight:600;"></div>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn secondary" id="btnHint">Ask Dino for a Hint</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. 12 INTERACTIVE MINI-GAMES -->
-      <div class="view-section" id="view-games">
-        <div class="card">
-          <h3>12 Interactive Jurassic Mini-Games</h3>
-          <p>Touch dragonflies in the lantern jar, ring gentle Pop-It bells, rake &amp; decorate the Zen Garden, and play all 12 sensory-friendly games.</p>
-          <div class="grid-2" id="gameSelectorGrid" style="margin-top:10px;"></div>
-        </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3 id="gameTitle">1. Dragonfly Lamp Jar</h3>
-            <button class="btn amber" id="btnClaimGame">Collect Reward (+15 Amber)</button>
-          </div>
-          <p id="gameInstructions" style="margin-top:4px;"></p>
-          <div id="gameStage" style="margin-top:12px;"></div>
-        </div>
-      </div>
-
-      <!-- 4. DINO ACTIVITIES -->
-      <div class="view-section" id="view-activities">
-        <div class="card">
-          <h3>Companion Care &amp; Jurassic Activities</h3>
-          <p>Do activities with your active dino to earn bond hearts, Amber Shards, and custom animations.</p>
-          <p id="bondSummary" style="color:var(--fern); font-weight:700; margin-top:6px;">Companion Bond: Level 1 • 0 Hearts</p>
-        </div>
-        <div class="grid-2" id="dinoActivityGrid"></div>
-      </div>
-
-      <!-- 5. CALMING NEST -->
-      <div class="view-section" id="view-calm">
-        <div class="card">
-          <h3>Calming Nest • Sensory Check-In &amp; Coping Skills</h3>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn secondary" data-mood="calm">🌿 Steady &amp; Calm</button>
-            <button class="btn secondary" data-mood="wiggly">⚡ Wiggly / High Energy</button>
-            <button class="btn secondary" data-mood="loud">🎧 Sensory Overload</button>
-            <button class="btn secondary" data-mood="worried">💭 Worried / Stuck</button>
-            <button class="btn secondary" data-mood="tired">🌙 Low Battery / Tired</button>
-          </div>
-          <p id="moodAdvice" style="margin-top:10px; color:var(--fern); font-weight:600;"></p>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h3>4-4-4 Dino Guided Breathing</h3>
-            <p id="breathInstruction" style="color:var(--text); margin:8px 0;">Press Start to breathe slowly alongside your dino.</p>
-            <div class="btn-row">
-              <button class="btn" id="btnStartBreath">Start Breathing</button>
-              <button class="btn secondary" id="btnStopBreath">Pause</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Starlight Constellation</h3>
-            <p style="margin-bottom:8px;">Tap stars 1 → 5 in order.</p>
-            <div class="star-sky" id="starSky"></div>
-            <button class="btn secondary" id="btnResetStars" style="margin-top:8px;">Reset Stars</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>5-4-3-2-1 Sensory Grounding Nest</h3>
-          <p id="groundingPrompt" style="color:var(--text); margin:6px 0;">Step 1 of 5: Notice 5 calming things you can SEE around you right now.</p>
-          <div class="btn-row">
-            <button class="btn sky" id="btnNextGrounding">Next Grounding Step</button>
-            <button class="btn secondary" id="btnResetGrounding">Start Over</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. ACCESSORIES -->
-      <div class="view-section" id="view-accessories">
-        <div class="card">
-          <h3>Jurassic Accessories &amp; Companion Outfits</h3>
-          <p>Equipping <strong>Starlight Neck Charm</strong> or <strong>Birthday Star Crown</strong> adds glowing 3D gear on your companion stage!</p>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnBuyAccessory">Unlock Mystery Accessory (15 Amber)</button>
-          </div>
-        </div>
-        <div class="grid-3" id="accessoriesGrid"></div>
-      </div>
-
-      <!-- 7. DINO CREW & HATCHERY -->
-      <div class="view-section" id="view-hatchery">
-        <div class="card">
-          <h3>Jurassic Egg Hatchery &amp; Dino Crew</h3>
-          <p><strong>Pip</strong> starts unlocked. Complete subject quests or 50-question modules, or incubate eggs with Amber Shards to hatch dino friends—plus unlock <strong>Astra</strong> in your birthday month!</p>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnIncubate">Incubate Egg (+25 / 25 Amber)</button>
-            <button class="btn" id="btnHatch" disabled>Hatch Ready Egg!</button>
-          </div>
-        </div>
-        <div class="grid-2" id="dinoCards"></div>
-      </div>
-
-      <!-- 8. BIRTHDAY PARTY (BIRTHDAY MONTH EXCLUSIVE) -->
-      <div class="view-section" id="view-birthday">
-        <div class="cake-stage">
-          <h2 style="color:#ffd166; font-size:1.3rem;">🎂 Happy Birthday Month Celebration! 🦕✨</h2>
-          <p style="color:#f4f9f6; margin-top:6px;">Blow out all 5 glowing candles during your birthday month to unlock Birthday Dino <strong>Astra</strong>!</p>
-          <div class="candle-row" id="birthdayCandles"></div>
-          <div class="btn-row" style="justify-content:center; margin-top:10px;">
-            <button class="btn amber" id="btnRelightCandles">Relight Candles</button>
-            <button class="btn berry" id="btnBirthdayDance">Birthday Leap!</button>
-          </div>
-          <p id="birthdayStatusText" style="margin-top:10px; color:#ffd166; font-weight:700;"></p>
-        </div>
-      </div>
-
-      <!-- 9. PARENTS DASHBOARD -->
-      <div class="view-section" id="view-parent">
-        <div class="card">
-          <h3>Parents Dashboard • K–8 Progress &amp; Birthday Setup</h3>
-          <div id="parentSummaryText" style="margin-bottom:10px;"></div>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div>
-              <label>Learner's Birth Month</label>
-              <select id="birthMonthSelect">
-                <option value="1">January</option>
-                <option value="2">February</option>
-                <option value="3">March</option>
-                <option value="4">April</option>
-                <option value="5">May</option>
-                <option value="6">June</option>
-                <option value="7">July</option>
-                <option value="8">August</option>
-                <option value="9">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-            </div>
-            <div style="display:flex; align-items:flex-end; gap:8px;">
-              <button class="btn berry" id="btnToggleBirthdayPreview">Preview Birthday Party</button>
-            </div>
-          </div>
-          <div class="btn-row">
-            <button class="btn amber" id="btnParentAdvanceGrade">Advance Grade Level</button>
-            <button class="btn secondary" id="btnParentReset">Reset Progress</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Email Assessment &amp; Advancement Report</h3>
-          <div class="grid-2">
-            <div>
-              <label>Parent Email</label>
-              <input type="email" id="parentEmailInput" placeholder="parent@example.com" />
-            </div>
-            <div>
-              <label>Learner Name</label>
-              <input type="text" id="learnerNameInput" value="Explorer" />
-            </div>
-            <div>
-              <label>EmailJS Public Key (optional)</label>
-              <input type="text" id="ejsPublicKey" placeholder="public_key" />
-            </div>
-            <div>
-              <label>EmailJS Service &amp; Template ID (optional)</label>
-              <input type="text" id="ejsServiceId" placeholder="service_id" />
-              <input type="text" id="ejsTemplateId" placeholder="template_id" style="margin-top:6px;" />
-            </div>
-          </div>
-          <textarea id="reportPreview" rows="6" style="margin-top:10px;" readonly></textarea>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnSendReport">Send Assessment Email</button>
-            <button class="btn secondary" id="btnRefreshReport">Refresh Report</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 10. PASSWORD-PROTECTED RIG ADMIN -->
-      <div class="view-section" id="view-admin">
-        <div class="card">
-          <h3>Skeleton &amp; Limb Mapper (dino_01.glb)</h3>
-          <div class="btn-row" style="margin-top:10px;">
-            <select id="adminJointSelect" style="flex:1; min-width:170px;"></select>
-            <button class="btn sky" id="btnAdminNudgeX">Nudge X +0.4</button>
-            <button class="btn sky" id="btnAdminNudgeY">Nudge Y +0.4</button>
-            <button class="btn secondary" id="btnAdminResetPose">Reset Pose</button>
-            <button class="btn secondary" id="btnAdminCopyList">Copy Bones</button>
-          </div>
-          <div class="bone-dump" id="adminBoneDump">Loading bones &amp; transform nodes...</div>
-        </div>
-
-        <div class="card">
-          <h3>Assign Limb Roles</h3>
-          <div class="grid-2" id="adminRoleGrid" style="margin-top:8px;"></div>
-          <div class="btn-row" style="margin-top:12px;">
-            <button class="btn amber" id="btnSaveLimbRoles">Save Limb Roles</button>
-            <button class="btn secondary" id="btnTestLeapRole">Test Excited Leap</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Admin Passcode &amp; Session</h3>
-          <div class="grid-2" style="margin-top:6px;">
-            <div>
-              <label>New Admin Passcode</label>
-              <input type="password" id="newPasscodeInput" placeholder="Enter new passcode" />
-            </div>
-            <div style="display:flex; align-items:flex-end; gap:8px;">
-              <button class="btn" id="btnUpdatePasscode">Update Passcode</button>
-              <button class="btn secondary" id="btnLockAdmin">Lock Admin</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div class="modal-backdrop" id="adminModal">
-    <div class="card" style="max-width:360px; width:100%;">
-      <h3>Admin Access</h3>
-      <p style="margin-bottom:10px;">Enter the administrator passcode to open the skeleton and limb mapper.</p>
-      <input type="password" id="adminPasscodeInput" placeholder="Passcode" style="margin-bottom:10px;" />
-      <div class="btn-row">
-        <button class="btn amber" id="btnSubmitPasscode">Unlock</button>
-        <button class="btn secondary" id="btnCancelPasscode">Cancel</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- ADAPTED-MIND SKILL QUEST MODAL -->
+  <div id="skill-modal" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-xl p-5 sm:p-6 border-2 border-emerald-400/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span id="skill-subject-tag" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">MATH SKILL • ADAPTIVE MASTERY</span>
+          <h2 id="skill-quest-title" class="font-display font-bold text-xl text-amber-300 mt-0.5">Amber Sun Meadow Quest</h2>
+        </div>
+        <button id="btn-close-skill" class="btn-tactile bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-1.5 rounded-xl text-xs">✕ Close</button>
+      </div>
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-white/10">
+        <div id="skill-mastery-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <p id="skill-prompt" class="text-base font-bold text-white leading-snug"></p>
+      <div id="skill-choices" class="space-y-2"></div>
+      <p id="skill-feedback" class="text-sm font-extrabold text-amber-300 min-h-[20px]"></p>
+    </div>
+  </div>
 
-  <script>
-    // --- Looping Golden-Hour Chibi Jurassic Backdrop Canvas ---
-    (function startChibiJurassicBackdrop() {
-      const bgCanvas = document.getElementById("jurassicBackdropCanvas");
-      if (!bgCanvas) return;
-      const ctx = bgCanvas.getContext("2d");
+  <!-- 20 WORLDS ATLAS MODAL -->
+  <div id="worlds-modal" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden border-2 border-sky-400/40 shadow-2xl">
+      <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-bold text-xl text-sky-300">20 Prehistoric Worlds • 4 Study Areas</h2>
+          <p class="text-xs text-slate-300">Each world pairs an AdaptedMind-style skill quest with a unique relic &amp; quest reward.</p>
+        </div>
+        <button id="btn-close-worlds" class="btn-tactile bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs">✕ Close</button>
+      </div>
+      <div id="worlds-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
 
-      const fireflies = Array.from({ length: 22 }, (_, i) => ({
-        x: ((i * 73) % 100) / 100,
-        y: 0.25 + (((i * 41) % 60) / 100),
-        r: 1.8 + (i % 3) * 0.9,
-        speed: 0.18 + (i % 5) * 0.04,
-        phase: i * 0.85,
-      }));
+  <!-- BATTLE HUD -->
+  <div id="battle-hud" class="fixed inset-0 z-20 pointer-events-none hidden flex-col justify-between p-3 sm:p-6">
+    <div class="flex justify-end">
+      <div class="glass-panel rounded-3xl p-4 w-full max-w-xs border-2 border-rose-400/40 pointer-events-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="battle-enemy-name" class="font-display font-bold text-lg text-white">Wild Trike</h3>
+          <span id="battle-enemy-lvl" class="text-xs font-bold bg-rose-500/30 px-2.5 py-1 rounded-full">Lv.1</span>
+        </div>
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mt-2">
+          <div id="battle-enemy-hp-bar" class="h-full bg-rose-500 transition-all duration-300" style="width:100%"></div>
+        </div>
+      </div>
+    </div>
 
-      const clouds = [
-        { x: 0.12, y: 0.18, w: 120, speed: 0.012 },
-        { x: 0.52, y: 0.14, w: 150, speed: 0.009 },
-        { x: 0.82, y: 0.24, w: 110, speed: 0.014 },
-      ];
+    <div class="flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3">
+      <div class="glass-panel rounded-3xl p-4 w-full lg:max-w-xs border-2 border-emerald-400/40 pointer-events-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="battle-player-name" class="font-display font-bold text-lg text-amber-300">Rexy</h3>
+          <span id="battle-player-lvl" class="text-xs font-bold bg-emerald-500/30 px-2.5 py-1 rounded-full">Lv.1</span>
+        </div>
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mt-2">
+          <div id="battle-player-hp-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:100%"></div>
+        </div>
+      </div>
 
-      function resizeBg() {
-        const rect = bgCanvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        bgCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        bgCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      <div class="glass-panel rounded-3xl p-4 w-full lg:max-w-xl pointer-events-auto space-y-3">
+        <div id="battle-log" class="bg-slate-950/70 rounded-2xl px-4 py-2.5 text-sm font-bold text-amber-100 border border-white/10">
+          A wild Chibi Dinosaur appeared!
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="cmd-fight" class="btn-tactile bg-rose-500 text-white font-display font-bold py-2.5 rounded-2xl text-sm">⚔️ Strike</button>
+          <button id="cmd-capture" class="btn-tactile bg-amber-400 text-slate-950 font-display font-bold py-2.5 rounded-2xl text-sm">🔮 Orb (<span id="orb-count-label">4</span>)</button>
+          <button id="cmd-flee" class="btn-tactile bg-slate-700 text-white font-display font-bold py-2.5 rounded-2xl text-sm">💨 Flee</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-      resizeBg();
-      window.addEventListener("resize", resizeBg);
+  <!-- GLB & SANCTUARY MODAL -->
+  <div id="sanctuary-modal" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl p-5 sm:p-6 border-2 border-amber-400/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-amber-300">📦 Articulated GLB Dino &amp; Companion Lab</h2>
+        <button id="btn-close-sanctuary" class="btn-tactile bg-rose-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs">✕ Resume</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        Drop or select any articulated <code class="text-amber-300">.glb</code> / <code class="text-amber-300">.gltf</code> dinosaur or companion model. Embedded animations (idle, walk/run, attack) are mapped automatically.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="dropzone-player" class="border-2 border-dashed border-amber-400/50 hover:border-amber-400 bg-slate-950/50 rounded-2xl p-4 text-center cursor-pointer">
+          <div class="text-3xl mb-1">🦖📦</div>
+          <div class="font-display font-bold text-sm text-amber-300">Load Player GLB Dino</div>
+          <input type="file" id="input-glb-player" accept=".glb,.gltf" class="hidden" />
+          <div id="player-glb-status" class="text-xs text-emerald-300 font-bold mt-2">Using Built-in Chibi Rig</div>
+        </div>
+        <div id="dropzone-companion" class="border-2 border-dashed border-sky-400/50 hover:border-sky-400 bg-slate-950/50 rounded-2xl p-4 text-center cursor-pointer">
+          <div class="text-3xl mb-1">🐾📦</div>
+          <div class="font-display font-bold text-sm text-sky-300">Load Companion GLB</div>
+          <input type="file" id="input-glb-companion" accept=".glb,.gltf" class="hidden" />
+          <div id="companion-glb-status" class="text-xs text-sky-300 font-bold mt-2">No Custom Companion GLB</div>
+        </div>
+      </div>
+      <div id="glb-clips-box" class="bg-slate-950/70 rounded-2xl p-3 border border-white/10 hidden">
+        <div class="text-xs font-extrabold text-indigo-300 uppercase">Detected GLB Animation Clips</div>
+        <div id="glb-clips-list" class="flex flex-wrap gap-1.5 mt-2"></div>
+      </div>
+    </div>
+  </div>
 
-      const start = performance.now();
-      function draw(now) {
-        const t = (now - start) * 0.001;
-        const w = bgCanvas.clientWidth || 600;
-        const h = bgCanvas.clientHeight || 335;
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        sky.addColorStop(0, "#233b52");
-        sky.addColorStop(0.52, "#6c6a78");
-        sky.addColorStop(1, "#f4b163");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h);
+    // 20 Distinct Prehistoric Worlds across Math, Reading, Science, and Social Studies
+    const WORLDS = [
+      { id: 1, name: "Amber Sun Meadow", subject: "math", skill: "Addition & Counting", relic: "Sunstone Tally", sky: 0x7dd3fc, ground: 0x4ade80, accent: 0xf59e0b },
+      { id: 2, name: "Tally Stone Ridge", subject: "math", skill: "Subtraction & Difference", relic: "Canyon Abacus", sky: 0x93c5fd, ground: 0x65a30d, accent: 0xfbbf24 },
+      { id: 3, name: "Nest Cluster Valley", subject: "math", skill: "Multiplication Groups", relic: "Clutch Matrix", sky: 0x67e8f9, ground: 0x34d399, accent: 0xf97316 },
+      { id: 4, name: "Basalt Share Gorge", subject: "math", skill: "Division & Fair Shares", relic: "Split Quartz", sky: 0xa5f3fc, ground: 0x22c55e, accent: 0xeab308 },
+      { id: 5, name: "Pattern Geyser Basin", subject: "math", skill: "Number Sequences & Patterns", relic: "Pulse Prism", sky: 0xbae6fd, ground: 0x10b981, accent: 0xf59e0b },
 
-        const sunX = w * 0.74;
-        const sunY = h * 0.34;
-        const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
-        sunGlow.addColorStop(0, "rgba(255, 236, 179, 0.95)");
-        sunGlow.addColorStop(0.45, "rgba(245, 176, 65, 0.45)");
-        sunGlow.addColorStop(1, "rgba(245, 176, 65, 0)");
-        ctx.fillStyle = sunGlow;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
-        ctx.fill();
+      { id: 6, name: "Whispering Fern Grove", subject: "reading", skill: "Vocabulary & Synonyms", relic: "Lexicon Leaf", sky: 0x86efac, ground: 0x16a34a, accent: 0x4ade80 },
+      { id: 7, name: "Rune Scroll Oasis", subject: "reading", skill: "Context Clues & Meaning", relic: "Ancient Papyrus", sky: 0x6ee7b7, ground: 0x15803d, accent: 0x2dd4bf },
+      { id: 8, name: "Echoing Canyon Library", subject: "reading", skill: "Prefixes & Root Words", relic: "Root Stone", sky: 0xa7f3d0, ground: 0x22c55e, accent: 0x34d399 },
+      { id: 9, name: "Storyteller Bluff", subject: "reading", skill: "Main Idea & Details", relic: "Lore Feather", sky: 0x99f6e4, ground: 0x166534, accent: 0x4ade80 },
+      { id: 10, name: "Moonlit Reed Marsh", subject: "reading", skill: "Grammar & Punctuation", relic: "Verse Crystal", sky: 0xc7d2fe, ground: 0x15803d, accent: 0x818cf8 },
 
-        clouds.forEach((c) => {
-          const cx = (((c.x + t * c.speed) % 1.25) - 0.12) * w;
-          const cy = c.y * h + Math.sin(t * 0.8 + c.w) * 3;
-          ctx.fillStyle = "rgba(255, 238, 214, 0.42)";
-          ctx.beginPath();
-          ctx.arc(cx, cy, c.w * 0.22, 0, Math.PI * 2);
-          ctx.arc(cx + c.w * 0.18, cy - 5, c.w * 0.26, 0, Math.PI * 2);
-          ctx.arc(cx + c.w * 0.38, cy + 2, c.w * 0.2, 0, Math.PI * 2);
-          ctx.fill();
-        });
+      { id: 11, name: "Fossil Cliff Outcrop", subject: "science", skill: "Fossils & Rock Layers", relic: "Trilobite Core", sky: 0x7dd3fc, ground: 0x84cc16, accent: 0x38bdf8 },
+      { id: 12, name: "Ember Caldera Rim", subject: "science", skill: "Earth Systems & Heat", relic: "Magma Shard", sky: 0xfdba74, ground: 0x4d7c0f, accent: 0xf97316 },
+      { id: 13, name: "Canopy Mist Falls", subject: "science", skill: "Water Cycle & Weather", relic: "Cloud Droplet", sky: 0x93c5fd, ground: 0x22c55e, accent: 0x60a5fa },
+      { id: 14, name: "Herbivore Hollow", subject: "science", skill: "Ecosystems & Adaptations", relic: "Spore Pod", sky: 0x86efac, ground: 0x4ade80, accent: 0x10b981 },
+      { id: 15, name: "Starlight Crater", subject: "science", skill: "Gravity & Space Science", relic: "Comet Seed", sky: 0x1e1b4b, ground: 0x1e3a2f, accent: 0xc084fc },
 
-        const vx = w * 0.76;
-        const vyBase = h * 0.62;
-        ctx.fillStyle = "#3b4c5e";
-        ctx.beginPath();
-        ctx.moveTo(vx - w * 0.24, vyBase);
-        ctx.lineTo(vx - w * 0.05, h * 0.37);
-        ctx.lineTo(vx + w * 0.05, h * 0.37);
-        ctx.lineTo(vx + w * 0.24, vyBase);
-        ctx.closePath();
-        ctx.fill();
+      { id: 16, name: "Compass Cairn Ridge", subject: "social", skill: "Cardinal Directions & Maps", relic: "Trail Compass", sky: 0xfde68a, ground: 0x65a30d, accent: 0xf59e0b },
+      { id: 17, name: "Barter Creek Ford", subject: "social", skill: "Trade, Goods & Resources", relic: "Trade Token", sky: 0x67e8f9, ground: 0x22c55e, accent: 0x14b8a6 },
+      { id: 18, name: "Council Stone Circle", subject: "social", skill: "Community Rules & Fairness", relic: "Accord Seal", sky: 0xe9d5ff, ground: 0x3f6212, accent: 0xc084fc },
+      { id: 19, name: "Heritage Mesa", subject: "social", skill: "History & Primary Sources", relic: "Chronicle Slate", sky: 0xfed7aa, ground: 0x84cc16, accent: 0xfb923c },
+      { id: 20, name: "Pangaea Horizon", subject: "social", skill: "Geography & Continents", relic: "Pangaea Crown", sky: 0xbae6fd, ground: 0x16a34a, accent: 0xfacc15 }
+    ];
 
-        const emberPulse = 0.65 + Math.sin(t * 2.1) * 0.25;
-        ctx.strokeStyle = `rgba(255, 169, 64, ${emberPulse})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(vx - w * 0.05, h * 0.37);
-        ctx.lineTo(vx + w * 0.05, h * 0.37);
-        ctx.stroke();
+    const DINO_SPECIES = {
+      trex: { speciesName: "Chibi T-Rex", emoji: "🦖", primaryColor: 0x34d399, bellyColor: 0xfef08a, accentColor: 0xf97316, baseHp: 48, baseAtk: 15 },
+      triceratops: { speciesName: "Chibi Triceratops", emoji: "🦕", primaryColor: 0x38bdf8, bellyColor: 0xe0f2fe, accentColor: 0xfacc15, baseHp: 56, baseAtk: 13 }
+    };
 
-        ctx.fillStyle = "#2b6b58";
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.65);
-        ctx.quadraticCurveTo(w * 0.28, h * 0.52, w * 0.56, h * 0.63);
-        ctx.quadraticCurveTo(w * 0.82, h * 0.71, w, h * 0.57);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
+    const state = {
+      mode: "overworld",
+      worldIndex: 0,
+      amber: 25,
+      fossils: 3,
+      orbs: 4,
+      relicsUnlocked: [],
+      skillProgress: {}, // worldId -> mastery count (0..3)
+      customPlayerGlbUrl: null,
+      customCompanionGlbUrl: null,
+      dino: { name: "Rexy", speciesKey: "trex", level: 1, hp: 48, maxHp: 48, atk: 15, evo: 1 }
+    };
 
-        const turf = ctx.createLinearGradient(0, h * 0.64, 0, h);
-        turf.addColorStop(0, "#3b8d6b");
-        turf.addColorStop(1, "#143025");
-        ctx.fillStyle = turf;
-        ctx.fillRect(0, h * 0.66, w, h * 0.34);
+    function currentWorld() {
+      return WORLDS[state.worldIndex] || WORLDS[0];
+    }
 
-        const drawStone = (sx, sy, rx, ry) => {
-          ctx.fillStyle = "#5c746d";
-          ctx.beginPath();
-          ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "rgba(128, 222, 178, 0.45)";
-          ctx.beginPath();
-          ctx.ellipse(sx, sy - ry * 0.35, rx * 0.78, ry * 0.42, 0, 0, Math.PI * 2);
-          ctx.fill();
+    function getWorldMastery(worldId) {
+      return Number(state.skillProgress[worldId] || 0);
+    }
+
+    function showToast(msg, tone = "amber") {
+      const box = document.getElementById("toast-container");
+      const tones = {
+        amber: "border-amber-400/60 text-amber-200",
+        emerald: "border-emerald-400/60 text-emerald-200",
+        rose: "border-rose-400/60 text-rose-200",
+        sky: "border-sky-400/60 text-sky-200"
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-2 rounded-2xl border-2 bg-slate-900/95 text-xs sm:text-sm font-bold shadow-xl ${tones[tone] || tones.amber}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    // AdaptedMind-style adaptive question generator tied to each world's subject & skill
+    let activeQuestion = null;
+    let skillModalLocked = false;
+
+    function buildSkillQuestion(world, stepIndex) {
+      const wId = world.id;
+      const base = (wId * 7 + stepIndex * 3) % 9 + 2;
+      if (world.subject === "math") {
+        const ans = base + 4;
+        return {
+          prompt: `[${world.skill}] ${state.dino.name} finds ${base} amber stones and uncovers 4 more. How many total?`,
+          choices: [`${ans} stones`, `${ans + 2} stones`, `${Math.max(1, ans - 2)} stones`],
+          ansIdx: 0,
+          hint: `Count forward 4 from ${base}.`
         };
-        drawStone(w * 0.13, h * 0.84, 28, 13);
-        drawStone(w * 0.2, h * 0.88, 18, 9);
-        drawStone(w * 0.86, h * 0.83, 30, 14);
+      }
+      if (world.subject === "reading") {
+        return {
+          prompt: `[${world.skill}] In "${world.name}", a sign says the trail is *ancient*. Which word is closest in meaning?`,
+          choices: ["Very old", "Brand new", "Tiny"],
+          ansIdx: 0,
+          hint: "'Ancient' means from a very long time ago."
+        };
+      }
+      if (world.subject === "science") {
+        return {
+          prompt: `[${world.skill}] Exploring ${world.name}, which rock layer most often preserves ancient fossils?`,
+          choices: ["Sedimentary rock", "Liquid lava", "Glass"],
+          ansIdx: 0,
+          hint: "Sediment layers build up over time."
+        };
+      }
+      return {
+        prompt: `[${world.skill}] On the map of ${world.name}, turning 90° clockwise from North points toward:`,
+        choices: ["East", "West", "South"],
+        ansIdx: 0,
+        hint: "Clockwise from North goes to East."
+      };
+    }
 
-        const sway = Math.sin(t * 1.8) * 6;
-        const drawFernCluster = (fx, fy, dir) => {
-          for (let k = -2; k <= 2; k++) {
-            ctx.strokeStyle = "#6ce5b1";
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(fx, fy);
-            ctx.quadraticCurveTo(
-              fx + k * 9 * dir + sway * 0.5,
-              fy - 22,
-              fx + k * 16 * dir + sway,
-              fy - 40
-            );
-            ctx.stroke();
+    function openSkillQuest() {
+      const w = currentWorld();
+      const currentMastery = getWorldMastery(w.id);
+      activeQuestion = buildSkillQuestion(w, currentMastery);
+      skillModalLocked = false;
+
+      document.getElementById("skill-subject-tag").textContent = `${w.subject.toUpperCase()} • ${w.skill}`;
+      document.getElementById("skill-quest-title").textContent = `${w.name} — ${w.relic} Quest`;
+      document.getElementById("skill-mastery-bar").style.width = `${Math.min(100, (currentMastery / 3) * 100)}%`;
+      document.getElementById("skill-prompt").textContent = activeQuestion.prompt;
+      document.getElementById("skill-feedback").textContent = "";
+
+      const list = document.getElementById("skill-choices");
+      list.innerHTML = "";
+      activeQuestion.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-tactile w-full text-left bg-slate-800 hover:bg-slate-700 border border-white/15 px-4 py-2.5 rounded-2xl text-sm font-bold";
+        btn.textContent = choice;
+        btn.addEventListener("click", () => {
+          if (skillModalLocked) return;
+          if (idx === activeQuestion.ansIdx) {
+            skillModalLocked = true;
+            const nextCount = currentMastery + 1;
+            state.skillProgress[w.id] = nextCount;
+            state.amber += 10;
+
+            if (nextCount >= 3) {
+              if (!state.relicsUnlocked.includes(w.id)) {
+                state.relicsUnlocked.push(w.id);
+                state.fossils += 2;
+                state.dino.level += 1;
+                state.dino.maxHp += 10;
+                state.dino.hp = state.dino.maxHp;
+                state.dino.atk += 3;
+                document.getElementById("skill-feedback").textContent =
+                  `🏆 Skill Mastered! Unsealed ${w.relic} (+2 Fossils & Dino Level Up)!`;
+                showToast(`Unsealed ${w.relic} in ${w.name}!`, "emerald");
+              } else {
+                document.getElementById("skill-feedback").textContent =
+                  `✨ Skill mastered! +10 Amber earned. Moving to next practice step...`;
+              }
+            } else {
+              document.getElementById("skill-feedback").textContent =
+                `✨ Correct! Skill progress ${nextCount}/3 (+10 Amber) — next question loading...`;
+            }
+
+            updateHUD();
+            setTimeout(() => {
+              if (document.getElementById("skill-modal").classList.contains("flex")) {
+                openSkillQuest();
+              }
+            }, 750);
+          } else {
+            document.getElementById("skill-feedback").textContent =
+              `AdaptedMind Hint: ${activeQuestion.hint} — try again!`;
           }
-        };
-        drawFernCluster(w * 0.09, h * 0.81, 1);
-        drawFernCluster(w * 0.91, h * 0.8, -1);
-
-        fireflies.forEach((f) => {
-          const fx = ((f.x + Math.sin(t * f.speed + f.phase) * 0.04) % 1) * w;
-          const fy = ((f.y - ((t * f.speed * 0.22 + f.phase) % 0.45) + 0.45) % 1) * h;
-          const alpha = 0.45 + 0.45 * Math.sin(t * 3.2 + f.phase);
-          ctx.fillStyle = `rgba(255, 224, 102, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
-          ctx.fill();
         });
+        list.appendChild(btn);
+      });
 
-        requestAnimationFrame(draw);
+      const modal = document.getElementById("skill-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.getElementById("btn-quest-skill").addEventListener("click", openSkillQuest);
+    document.getElementById("btn-close-skill").addEventListener("click", () => {
+      const modal = document.getElementById("skill-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    // 20 Worlds Selector Modal
+    function renderWorldsModal() {
+      const grid = document.getElementById("worlds-grid");
+      grid.innerHTML = WORLDS.map((w, idx) => {
+        const m = getWorldMastery(w.id);
+        const hasRelic = state.relicsUnlocked.includes(w.id);
+        const active = idx === state.worldIndex;
+        return `
+          <button data-widx="${idx}" class="world-pick-btn text-left p-3 rounded-2xl border ${active ? "border-amber-400 bg-amber-500/15" : "border-white/10 bg-slate-900/70"} hover:border-sky-400 transition">
+            <div class="flex items-center justify-between text-xs font-extrabold">
+              <span class="text-sky-300">World ${w.id}/20</span>
+              <span class="text-amber-300">${hasRelic ? "🏅 Relic" : `${m}/3`}</span>
+            </div>
+            <div class="font-display font-bold text-sm text-white mt-1">${w.name}</div>
+            <div class="text-[11px] text-emerald-300 font-bold mt-0.5">${w.subject.toUpperCase()} • ${w.skill}</div>
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".world-pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.worldIndex = Number(btn.dataset.widx);
+          applyWorldTheme();
+          updateHUD();
+          document.getElementById("worlds-modal").classList.add("hidden");
+          document.getElementById("worlds-modal").classList.remove("flex");
+          showToast(`Traveled to ${currentWorld().name}!`, "sky");
+        });
+      });
+    }
+
+    document.getElementById("btn-worlds").addEventListener("click", () => {
+      renderWorldsModal();
+      const modal = document.getElementById("worlds-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+    document.getElementById("btn-close-worlds").addEventListener("click", () => {
+      const modal = document.getElementById("worlds-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    // Three.js Scene + Articulated GLB Loader
+    const canvas = document.getElementById("game-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7dd3fc);
+    scene.fog = new THREE.FogExp2(0x93c5fd, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 7, 11);
+
+    scene.add(new THREE.HemisphereLight(0xfef9c3, 0x166534, 0.9));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.5);
+    sun.position.set(22, 36, 18);
+    sun.castShadow = true;
+    scene.add(sun);
+
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 });
+    const groundMesh = new THREE.Mesh(new THREE.CylinderGeometry(38, 42, 0.6, 48), groundMat);
+    groundMesh.position.y = -0.2;
+    groundMesh.receiveShadow = true;
+    scene.add(groundMesh);
+
+    // Skill Shrine in the World
+    const shrineMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.95, 0),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45 })
+    );
+    shrineMesh.position.set(5, 1.1, -4);
+    scene.add(shrineMesh);
+
+    function applyWorldTheme() {
+      const w = currentWorld();
+      scene.background = new THREE.Color(w.sky);
+      scene.fog = new THREE.FogExp2(w.sky, 0.01);
+      groundMat.color.setHex(w.ground);
+      shrineMesh.material.color.setHex(w.accent);
+    }
+
+    function buildProceduralDino() {
+      const root = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x34d399, roughness: 0.45 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.7, 18, 18), mat);
+      body.position.y = 0.85;
+      body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 18), mat);
+      head.position.set(0, 1.55, 0.35);
+      head.castShadow = true;
+      root.add(body, head);
+      root.userData = { mixer: null, actions: {}, clips: [], activeAction: null };
+      return root;
+    }
+
+    const loader = new GLTFLoader();
+    function loadArticulatedGlb(url) {
+      return new Promise((resolve, reject) => {
+        loader.load(url, (gltf) => {
+          const wrapper = new THREE.Group();
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const s = 2.1 / (Math.max(size.x, size.y, size.z) || 1);
+          model.scale.setScalar(s);
+          model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+          model.traverse(c => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+          wrapper.add(model);
+
+          let mixer = null;
+          const actions = {};
+          let activeAction = null;
+          if (gltf.animations && gltf.animations.length) {
+            mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach((clip, idx) => {
+              const act = mixer.clipAction(clip);
+              actions[clip.name.toLowerCase()] = act;
+              if (idx === 0) { activeAction = act; act.play(); }
+            });
+          }
+          wrapper.userData = { mixer, actions, clips: gltf.animations || [], activeAction };
+          resolve(wrapper);
+        }, undefined, reject);
+      });
+    }
+
+    let playerRig = null;
+    const playerPos = new THREE.Vector3(0, 0.1, 2);
+    let playerRot = 0;
+
+    async function refreshPlayerRig() {
+      if (playerRig) scene.remove(playerRig);
+      if (state.customPlayerGlbUrl) {
+        try { playerRig = await loadArticulatedGlb(state.customPlayerGlbUrl); }
+        catch { playerRig = buildProceduralDino(); }
+      } else {
+        playerRig = buildProceduralDino();
       }
+      playerRig.position.copy(playerPos);
+      scene.add(playerRig);
+    }
 
-      requestAnimationFrame(draw);
-    })();
+    // GLB Upload Modal
+    const glbModal = document.getElementById("sanctuary-modal");
+    document.getElementById("btn-sanctuary").addEventListener("click", () => {
+      glbModal.classList.remove("hidden"); glbModal.classList.add("flex");
+    });
+    document.getElementById("btn-close-sanctuary").addEventListener("click", () => {
+      glbModal.classList.add("hidden"); glbModal.classList.remove("flex");
+    });
+    const pZone = document.getElementById("dropzone-player");
+    const pInput = document.getElementById("input-glb-player");
+    pZone.addEventListener("click", () => pInput.click());
+    pInput.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      state.customPlayerGlbUrl = URL.createObjectURL(f);
+      await refreshPlayerRig();
+      document.getElementById("player-glb-status").textContent = `✓ Loaded: ${f.name}`;
+      const list = document.getElementById("glb-clips-list");
+      const clips = playerRig.userData.clips || [];
+      document.getElementById("glb-clips-box").classList.remove("hidden");
+      list.innerHTML = clips.length
+        ? clips.map(c => `<button data-c="${c.name.toLowerCase()}" class="clip-btn text-xs bg-indigo-500/30 px-2.5 py-1 rounded-lg font-bold">▶ ${c.name}</button>`).join("")
+        : `<span class="text-xs text-slate-400">Mesh loaded (no named clips)</span>`;
+      list.querySelectorAll(".clip-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          const act = playerRig.userData.actions[b.dataset.c];
+          if (act && playerRig.userData.mixer) {
+            if (playerRig.userData.activeAction) playerRig.userData.activeAction.fadeOut(0.15);
+            act.reset().fadeIn(0.15).play();
+            playerRig.userData.activeAction = act;
+          }
+        });
+      });
+      showToast(`Loaded ${f.name}!`, "emerald");
+    });
 
-    const STORAGE_KEY = "dinonest_labs_3d_interactive_v1";
-    const DINO_MODEL_FILE = "dino_01.glb";
-    const GRADES = ["K", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
-    const LIMB_ROLES = ["head", "jaw", "leftArm", "rightArm", "leftLeg", "rightLeg", "tail"];
-    const MODULE_SIZE = 50;
+    // Movement & Battle Controls
+    const keys = {};
+    window.addEventListener("keydown", e => { keys[e.code] = true; });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
 
-    const DEFAULT_LIMB_MAP = {
-      head: "Bone_020",
-      jaw: "Bone_033",
-      leftArm: "Bone_026",
-      rightArm: "Bone_031",
-      leftLeg: "Bone_008",
-      rightLeg: "Bone_013",
-      tail: "Bone_019",
-    };
+    document.getElementById("btn-hunt").addEventListener("click", () => {
+      state.mode = "battle";
+      document.getElementById("overworld-hud").classList.add("hidden");
+      const bh = document.getElementById("battle-hud");
+      bh.classList.remove("hidden"); bh.classList.add("flex");
+      document.getElementById("battle-log").textContent = `A wild Guardian appeared in ${currentWorld().name}!`;
+    });
 
-    const DINO_VOICE_LINES = {
-      pip: [
-        "Pip chirps happily and wags his tail!",
-        "Pip tilts his head—ready for the next clue!",
-        "Pip bounces on his toes with a big grin!",
-      ],
-      fernie: [
-        "Fernie hums a steady, soothing rhythm!",
-        "Fernie checks the breeze and smiles warmly!",
-        "Fernie taps a happy beat on the mossy pad!",
-      ],
-      nova: [
-        "Nova spots a shimmering pattern in the sky!",
-        "Nova nods proudly at your discovery!",
-        "Nova chimes softly like a starlit crest!",
-      ],
-      bree: [
-        "Bree does a quick joyful spin!",
-        "Bree hops eagerly—let's explore!",
-        "Bree flashes a bright, playful smile!",
-      ],
-      taro: [
-        "Taro stands tall and steady beside you!",
-        "Taro gives a calm, encouraging nod!",
-        "Taro swishes his tail in gentle rhythm!",
-      ],
-      astra: [
-        "Astra sparkles with birthday starlight!",
-        "Astra sends a shimmering wish your way!",
-        "Astra leaps among glowing constellation sparks!",
-      ],
-    };
+    document.getElementById("cmd-fight").addEventListener("click", () => {
+      state.amber += 6;
+      document.getElementById("battle-log").textContent = `${state.dino.name} struck for ${state.dino.atk} DMG (+6 Amber)!`;
+      updateHUD();
+    });
+    document.getElementById("cmd-capture").addEventListener("click", () => {
+      if (state.orbs <= 0) return showToast("No Orbs left!", "rose");
+      state.orbs -= 1;
+      document.getElementById("battle-log").textContent = `Threw an Amber Orb! (+1 Fossil)`;
+      state.fossils += 1;
+      updateHUD();
+    });
+    document.getElementById("cmd-flee").addEventListener("click", () => {
+      state.mode = "overworld";
+      const bh = document.getElementById("battle-hud");
+      bh.classList.add("hidden"); bh.classList.remove("flex");
+      document.getElementById("overworld-hud").classList.remove("hidden");
+    });
 
-    const SUBJECT_META = {
-      math: {
-        key: "math",
-        name: "Math",
-        icon: "🔢",
-        zoneName: "Amber Calculite Trail",
-        rewardIcon: "🟠",
-        rewardName: "Amber Calculite Gem",
-        badgeName: "Calculite Badge",
-        color: "#f5b041",
-        freq: 587.33,
-      },
-      reading: {
-        key: "reading",
-        name: "Reading",
-        icon: "📖",
-        zoneName: "Whispering Scroll Grove",
-        rewardIcon: "📜",
-        rewardName: "Story Scroll Relic",
-        badgeName: "Lexicon Badge",
-        color: "#48c9b0",
-        freq: 659.25,
-      },
-      science: {
-        key: "science",
-        name: "Science",
-        icon: "🌋",
-        zoneName: "Fossil Crater Peak",
-        rewardIcon: "💎",
-        rewardName: "Fossil Core Crystal",
-        badgeName: "Terra Badge",
-        color: "#5dade2",
-        freq: 783.99,
-      },
-      social: {
-        key: "social",
-        name: "Social Studies",
-        icon: "🧭",
-        zoneName: "Triassic Compass Ruins",
-        rewardIcon: "🧭",
-        rewardName: "Triassic Compass Seal",
-        badgeName: "Voyager Badge",
-        color: "#c77dff",
-        freq: 880.0,
-      },
-    };
+    function updateHUD() {
+      const w = currentWorld();
+      const m = getWorldMastery(w.id);
+      document.getElementById("hud-dino-name").textContent = state.dino.name;
+      document.getElementById("hud-dino-lvl").textContent = `Lv.${state.dino.level}`;
+      document.getElementById("hud-dino-hp-text").textContent = `HP ${state.dino.hp}/${state.dino.maxHp}`;
+      document.getElementById("hud-dino-hp-bar").style.width = `${(state.dino.hp / state.dino.maxHp) * 100}%`;
+      document.getElementById("hud-world-badge").textContent = `World ${w.id}/20`;
+      document.getElementById("hud-amber-count").textContent = state.amber;
+      document.getElementById("hud-fossil-count").textContent = state.fossils;
+      document.getElementById("hud-relic-count").textContent = `${state.relicsUnlocked.length}/20`;
+      document.getElementById("hud-world-title").textContent = `${w.id}. ${w.name} • ${w.subject.toUpperCase()}`;
+      document.getElementById("hud-skill-progress").textContent = `Skill: ${m}/3`;
+      document.getElementById("orb-count-label").textContent = state.orbs;
+      document.getElementById("quest-text").innerHTML =
+        `Master <strong>${w.skill}</strong> (${w.subject.toUpperCase()}) to unseal <strong>${w.relic}</strong> in ${w.name}.`;
+    }
 
-    const RPG_QUESTS = {
-      math: [
-        {
-          id: "math_q1",
-          title: "Nest Tally Shrine",
-          intro: "A stone counter hums beside a clutch of warm eggs. How will your dino approach the shrine?",
-          steps: [
-            {
-              prompt: "Step 1: 4 nests each hold 3 amber stones. How many stones are in total?",
-              choices: ["12 stones", "7 stones", "10 stones"],
-              ansIdx: 0,
-              hint: "Add 3 four times (3 + 3 + 3 + 3) or multiply 4 × 3.",
-              outcome: "The counter chimes! 12 golden glints unlock the inner tally chamber.",
-            },
-            {
-              prompt: "Step 2: 5 stones roll into the stream and 2 float back to shore. How many are in the stream now?",
-              choices: ["3 stones", "7 stones", "2 stones"],
-              ansIdx: 0,
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      shrineMesh.rotation.y += dt * 1.4;
+
+      if (state.mode === "overworld") {
+        let dx = 0, dz = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) dz -= 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) dz += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) dx -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) dx += 1;
+        if (dx || dz) {
+          const len = Math.hypot(dx, dz);
+          playerPos.x += (dx / len) * 7 * dt;
+          playerPos.z += (dz / len) * 7 * dt;
+          playerRot = Math.atan2(dx / len, dz / len);
+        }
+        if (playerRig) {
+          playerRig.position.copy(playerPos);
+          playerRig.rotation.y = playerRot;
+          if (playerRig.userData.mixer) playerRig.userData.mixer.update(dt);
+        }
+        camera.position.lerp(new THREE.Vector3(playerPos.x, playerPos.y + 6.5, playerPos.z + 10), Math.min(1, dt * 8));
+        camera.lookAt(playerPos.x, playerPos.y + 1, playerPos.z);
+
+        if (Math.hypot(playerPos.x - shrineMesh.position.x, playerPos.z - shrineMesh.position.z) < 1.8) {
+          playerPos.set(0, 0.1, 2);
+          openSkillQuest();
+        }
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.addEventListener("load", async () => {
+      applyWorldTheme();
+      await refreshPlayerRig();
+      updateHUD();
+      loop();
+    });
+  </script>
+</body>
+</html>
