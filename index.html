@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
   <title>DinoNest Labs — 20-World Chibi Jurassic Explorer (K–8)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -43,7 +44,7 @@
   <!-- Placement Banner when World Builder Click-to-Place is active -->
   <div id="builder-placement-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden glass-panel rounded-2xl px-4 py-2.5 items-center gap-3 shadow-xl">
     <span id="builder-placement-label" class="text-xs sm:text-sm font-extrabold text-amber-300">🛠️ World Builder Active: Click anywhere on the ground to place element!</span>
-    <button id="btn-exit-placement" class="btn-tactile bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded-xl text-xs">Done Placing</button>
+    <button id="btn-exit-placement" type="button" class="btn-tactile bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded-xl text-xs">Done Placing</button>
   </div>
 
   <!-- Overworld HUD -->
@@ -68,19 +69,19 @@
       </div>
 
       <div class="flex flex-wrap gap-2 pointer-events-auto">
-        <button id="btn-open-worlds" class="btn-tactile bg-sky-500 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🗺️ 20 Worlds</button>
-        <button id="btn-open-quest" class="btn-tactile bg-emerald-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📘 Quest (5-Q)</button>
-        <button id="btn-open-calm" class="btn-tactile bg-amber-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🌿 12 Calm Games</button>
-        <button id="btn-open-crew" class="btn-tactile bg-teal-600 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🦖 Dinos Library</button>
-        <button id="btn-open-parent" class="btn-tactile bg-slate-700 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📊 Parents</button>
-        <button id="btn-open-admin" class="btn-tactile bg-slate-800 border border-white/15 text-slate-200 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🔐 Admin</button>
+        <button id="btn-open-worlds" type="button" class="btn-tactile bg-sky-500 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🗺️ 20 Worlds</button>
+        <button id="btn-open-quest" type="button" class="btn-tactile bg-emerald-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📘 Quest (5-Q)</button>
+        <button id="btn-open-calm" type="button" class="btn-tactile bg-amber-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🌿 12 Calm Games</button>
+        <button id="btn-open-crew" type="button" class="btn-tactile bg-teal-600 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🦖 Dinos Library</button>
+        <button id="btn-open-parent" type="button" class="btn-tactile bg-slate-700 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📊 Parents</button>
+        <button id="btn-open-admin" type="button" class="btn-tactile bg-slate-800 border border-white/15 text-slate-200 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🔐 Admin</button>
       </div>
     </div>
 
     <div class="flex flex-wrap items-end justify-between gap-3">
       <div class="glass-panel rounded-2xl px-4 py-3 pointer-events-auto max-w-md">
         <div class="flex items-center justify-between gap-2">
-          <strong id="hud-world-title" class="text-xs font-extrabold text-amber-300 uppercase">World 1: Amber Sun Temple</strong>
+          <strong id="hud-quest-title" class="text-xs font-extrabold text-amber-300 uppercase">World 1: Amber Sun Temple</strong>
           <span id="hud-q-counter" class="text-xs font-extrabold text-emerald-300">Encounter: 0/5</span>
         </div>
         <p id="hud-quest-desc" class="text-xs sm:text-sm text-slate-200 mt-1">
@@ -90,13 +91,13 @@
 
       <div class="glass-panel rounded-2xl p-2 pointer-events-auto grid grid-cols-3 gap-1.5">
         <div></div>
-        <button id="pad-up" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▲</button>
+        <button id="pad-up" type="button" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▲</button>
         <div></div>
-        <button id="pad-left" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">◀</button>
-        <button id="pad-hop" class="btn-tactile bg-amber-400/30 text-amber-200 w-10 h-9 rounded-lg text-[10px] font-extrabold">HOP</button>
-        <button id="pad-right" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▶</button>
+        <button id="pad-left" type="button" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">◀</button>
+        <button id="pad-hop" type="button" class="btn-tactile bg-amber-400/30 text-amber-200 w-10 h-9 rounded-lg text-[10px] font-extrabold">HOP</button>
+        <button id="pad-right" type="button" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▶</button>
         <div></div>
-        <button id="pad-down" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▼</button>
+        <button id="pad-down" type="button" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▼</button>
         <div></div>
       </div>
     </div>
@@ -110,7 +111,7 @@
           <span id="q-subject-pill" class="text-xs font-extrabold uppercase text-emerald-300">MATH • 5 UNIQUE QUESTIONS</span>
           <h2 id="q-encounter-title" class="font-display font-bold text-xl text-amber-300">Temple Shrine Encounter</h2>
         </div>
-        <button data-close="modal-quest" class="btn-tactile bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-quest" type="button" class="btn-tactile bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
       <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
         <div id="q-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width:0%"></div>
@@ -126,7 +127,7 @@
     <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
         <h2 class="font-display font-bold text-xl text-sky-300">20 Prehistoric Worlds (Temples, Caves, Artifacts &amp; Gear)</h2>
-        <button data-close="modal-worlds" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-worlds" type="button" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
       <div id="worlds-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
     </div>
@@ -137,7 +138,7 @@
     <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
         <h2 class="font-display font-bold text-xl text-emerald-300">🌿 Calming Nest • 12 Sensory &amp; Coping Mini-Games</h2>
-        <button data-close="modal-calm" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-calm" type="button" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-4">
         <div id="calm-game-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -155,7 +156,7 @@
     <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
         <h2 class="font-display font-bold text-xl text-amber-300">🦖 Dinos Library (Saved GLB Dinos &amp; 12 Chibi Dinos)</h2>
-        <button data-close="modal-crew" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-crew" type="button" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
       <div class="p-4 overflow-y-auto space-y-5">
         <div>
@@ -178,11 +179,11 @@
     <div class="glass-panel rounded-3xl w-full max-w-2xl p-5 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="font-display font-bold text-xl text-sky-300">📊 Parents Dashboard • Full Progress Report</h2>
-        <button data-close="modal-parent" class="btn-tactile bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-parent" type="button" class="btn-tactile bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="text-xs font-bold text-slate-300">Grade Level (K–8)</label>
+          <label for="parent-grade-select" class="text-xs font-bold text-slate-300">Grade Level (K–8)</label>
           <select id="parent-grade-select" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2 text-sm mt-1">
             <option value="0">Kindergarten (K)</option>
             <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option>
@@ -191,7 +192,7 @@
           </select>
         </div>
         <div>
-          <label class="text-xs font-bold text-slate-300">Learner's Birth Month (Astra Birthday Dino)</label>
+          <label for="parent-bmonth-select" class="text-xs font-bold text-slate-300">Learner's Birth Month (Astra Birthday Dino)</label>
           <select id="parent-bmonth-select" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2 text-sm mt-1">
             <option value="1">January</option><option value="2">February</option><option value="3">March</option>
             <option value="4">April</option><option value="5">May</option><option value="6">June</option>
@@ -202,7 +203,7 @@
       </div>
       <textarea id="parent-report-box" rows="7" readonly class="w-full bg-slate-950 border border-white/15 rounded-xl p-3 text-xs text-emerald-300 font-mono"></textarea>
       <div class="flex gap-2">
-        <button id="btn-copy-parent-report" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Copy Progress Summary</button>
+        <button id="btn-copy-parent-report" type="button" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Copy Progress Summary</button>
       </div>
     </div>
   </div>
@@ -212,15 +213,16 @@
     <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
         <h2 class="font-display font-bold text-xl text-amber-300">🛠️ Administrator Studio (World Builder &amp; GLB Dino Library)</h2>
-        <button data-close="modal-admin" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+        <button data-close="modal-admin" type="button" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
-        <div id="admin-lock-panel" class="space-y-3 max-w-md">
+        <form id="admin-lock-panel" class="space-y-3 max-w-md">
           <p class="text-xs text-slate-300">Enter administrator passcode (<code class="text-amber-300">dino-admin</code>) to open the 3D World Builder, GLB Dino Library uploader, and Bone Mapper.</p>
-          <input id="admin-pass-input" type="password" placeholder="Passcode" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2.5 text-sm" />
-          <button id="btn-admin-unlock" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Unlock Admin Studio</button>
-        </div>
+          <input id="admin-pass-input" type="password" autocomplete="current-password" placeholder="Passcode" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2.5 text-sm" />
+          <button id="btn-admin-unlock" type="submit" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Unlock Admin Studio</button>
+          <p id="admin-pass-error" class="text-xs font-bold text-rose-400 min-h-[16px]"></p>
+        </form>
 
         <div id="admin-mapper-panel" class="hidden space-y-5">
           <!-- 1. 3D WORLD BUILDER -->
@@ -236,16 +238,16 @@
             <div id="builder-palette" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2"></div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button id="btn-builder-click-mode" class="btn-tactile bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+              <button id="btn-builder-click-mode" type="button" class="btn-tactile bg-amber-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
                 🎯 Place Selected on 3D Map
               </button>
-              <button id="btn-builder-scatter" class="btn-tactile bg-emerald-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
+              <button id="btn-builder-scatter" type="button" class="btn-tactile bg-emerald-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs">
                 ✨ Auto-Populate Lush Biome
               </button>
-              <button id="btn-builder-undo" class="btn-tactile bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs">
+              <button id="btn-builder-undo" type="button" class="btn-tactile bg-slate-700 text-white font-bold px-3 py-2 rounded-xl text-xs">
                 ↩ Undo Last
               </button>
-              <button id="btn-builder-clear" class="btn-tactile bg-rose-500/80 text-white font-bold px-3 py-2 rounded-xl text-xs">
+              <button id="btn-builder-clear" type="button" class="btn-tactile bg-rose-500/80 text-white font-bold px-3 py-2 rounded-xl text-xs">
                 🗑️ Clear World Props
               </button>
               <span id="builder-prop-count" class="text-xs font-bold text-sky-300 ml-auto">0 Custom Elements Placed</span>
@@ -262,7 +264,7 @@
               <input id="glb-library-file" type="file" accept=".glb,.gltf" class="bg-slate-950 border border-white/15 rounded-xl px-2 py-1.5 text-xs" />
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-save-glb-to-library" class="btn-tactile bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
+              <button id="btn-save-glb-to-library" type="button" class="btn-tactile bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs">
                 ➕ Save GLB Dino to Library
               </button>
               <span id="glb-upload-status" class="text-xs font-bold text-emerald-300"></span>
