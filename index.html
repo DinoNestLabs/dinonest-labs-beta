@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
+  <title>DinoNest Labs — AdaptedMind &amp; ABCmouse Jurassic Studio</title>
+  <style>
+    :root {
+      --bg-dark: #091511;
+      --bg-panel: #10241c;
+      --bg-card: #173328;
+      --bg-tile: #204536;
+      --amber: #f5b041;
+      --fern: #48c9b0;
+      --sky: #5dade2;
+      --berry: #c77dff;
+      --rose: #ff758f;
+      --text: #f4f9f6;
+      --muted: #b3c9c0;
+      --line: rgba(245, 176, 65, 0.24);
+      --line-soft: rgba(255, 255, 255, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(72, 201, 176, 0.15), transparent 42%),
+        radial-gradient(circle at 88% 4%, rgba(245, 176, 65, 0.14), transparent 45%),
+        linear-gradient(180deg, #132920 0%, var(--bg-dark) 80%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(9, 21, 17, 0.96);
+      border-bottom: 1px solid var(--line);
+      padding: 11px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand h1 { font-size: 1.24rem; color: var(--amber); }
+    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
+
+    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 7px; font-size: 0.82rem; }
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 18px;
+      background: rgba(16, 36, 28, 0.95);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--amber);
+      color: #141814;
+      border-color: var(--amber);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(410px, 1.45fr);
+      gap: 16px;
+      padding: 16px 18px 28px;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 325px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: radial-gradient(circle at top, #1e3f35, #0b1915);
+    }
+
+    #babylonCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .stage-hud {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(9, 21, 17, 0.88);
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 13px;
+      padding: 14px;
+    }
+
+    .card h3 { color: var(--amber); font-size: 1.03rem; margin-bottom: 6px; }
+    .card p, .card label { color: var(--muted); font-size: 0.89rem; line-height: 1.45; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button.btn {
+      background: var(--fern);
+      color: #081511;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    button.btn.amber { background: var(--amber); color: #161812; }
+    button.btn.sky { background: var(--sky); color: #08141c; }
+    button.btn.berry { background: var(--berry); color: #150b21; }
+    button.btn.secondary {
+      background: var(--bg-tile);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+    }
+
+    .view-pane { display: none; flex-direction: column; gap: 12px; }
+    .view-pane.active { display: flex; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-tile);
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .choice-btn:hover, .choice-btn.active {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px var(--amber);
+    }
+
+    .choice-btn.ok {
+      background: rgba(72, 201, 176, 0.25);
+      border-color: var(--fern);
+    }
+
+    select, input, textarea {
+      width: 100%;
+      background: #0b1915;
+      color: var(--text);
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #0b1915;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--fern), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .bone-box {
+      background: #081410;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      padding: 9px;
+      max-height: 130px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.77rem;
+      color: var(--fern);
+      white-space: pre-line;
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 8, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--amber);
+      color: #141712;
+      font-weight: 800;
+      padding: 10px 15px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🦕 DinoNest Labs</h1>
+      <small>AdaptedMind Skills + ABCmouse Discovery • K–8 Jurassic Studio</small>
+    </div>
+    <div class="header-right">
+      <div class="stats-bar">
+        <span class="pill" id="hudGrade">Grade: K</span>
+        <span class="pill" id="hudSkillLvl">Skill Tier: 1</span>
+        <span class="pill" id="hudXp">XP: 0</span>
+        <span class="pill" id="hudAmber">Amber: 50</span>
+      </div>
+      <button class="btn secondary" id="btnAdminGate" type="button">🔐 Admin</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button class="tab-btn active" data-tab="learn" type="button">📚 Skill Studio</button>
+    <button class="tab-btn" data-tab="games" type="button">🎮 12 Interactive Games</button>
+    <button class="tab-btn" data-tab="nest" type="button">🥚 Dino Nest &amp; Crew</button>
+    <button class="tab-btn" data-tab="accessories" type="button">🎒 Accessories</button>
+    <button class="tab-btn" data-tab="calm" type="button">🌿 Calm &amp; Music</button>
+    <button class="tab-btn" data-tab="parent" type="button">📊 Parents</button>
+    <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;" type="button">🛠️ Rig &amp; Music Admin</button>
+  </nav>
+
+  <main class="main-grid">
+    <!-- Left Column: Interactive 3D Companion Stage & Live Interaction Card -->
+    <section class="panel">
+      <div class="stage-wrap">
+        <canvas id="babylonCanvas"></canvas>
+        <div class="stage-hud">
+          <span id="stageStatus">Tap your dino to interact!</span>
+          <span id="stageDinoName" style="color:var(--amber); font-weight:700;">Pip</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <h3 id="companionHeading">Pip • Jurassic Companion</h3>
+          <span id="companionMoodPill" class="pill" style="font-size:0.75rem;">Ready to Explore</span>
+        </div>
+        <p id="companionReply" style="margin-top:6px; color:var(--text);">"Tap me, share a treat, or try a skill challenge—I'm right here with you!"</p>
+        <p id="equippedSummary" style="margin-top:6px; font-size:0.8rem; color:var(--fern);">Equipped: Explorer Scarf &amp; Trail Pack</p>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn" id="btnPetDino" type="button">💚 Cheer &amp; Pat</button>
+          <button class="btn amber" id="btnTreatDino" type="button">🌿 Fern Treat (+2 Hearts)</button>
+          <button class="btn sky" id="btnHintDino" type="button">💡 Ask for Hint</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Learning, 12 Interactive Games, Nest, Accessories, Calm/Music, Parents & Admin -->
+    <section class="panel">
+      <!-- 1. AdaptedMind-Style Skill Studio -->
+      <div class="view-pane active" id="view-learn">
+        <div class="card">
+          <h3>AdaptedMind Skill Path (4 Subjects • Grades K–8)</h3>
+          <p>Build mastery step-by-step. Right answers auto-advance to the next question; missed answers offer a clear hint and adapt practice.</p>
+          <div class="grid-2" style="margin-top:10px;">
+            <div>
+              <label for="subjectSelect">Study Area</label>
+              <select id="subjectSelect">
+                <option value="math">Math • Numbers &amp; Patterns</option>
+                <option value="reading">Reading • Phonics, Words &amp; Meaning</option>
+                <option value="science">Science • Fossils, Earth &amp; Nature</option>
+                <option value="social">Social Studies • Maps, Trade &amp; Civics</option>
+              </select>
+            </div>
+            <div>
+              <label for="gradeSelect">Grade Level</label>
+              <select id="gradeSelect">
+                <option value="0">Kindergarten (K)</option>
+                <option value="1">Grade 1</option>
+                <option value="2">Grade 2</option>
+                <option value="3">Grade 3</option>
+                <option value="4">Grade 4</option>
+                <option value="5">Grade 5</option>
+                <option value="6">Grade 6</option>
+                <option value="7">Grade 7</option>
+                <option value="8">Grade 8</option>
+              </select>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="skillBar"></div>
+          </div>
+          <p id="skillProgressLabel" style="margin-top:6px; font-size:0.82rem; color:var(--amber); font-weight:700;"></p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <strong id="qHeader" style="color:var(--fern);">MATH • Grade K</strong>
+            <span id="qStreakTag" style="font-size:0.82rem; color:var(--muted);">Streak: 0</span>
+          </div>
+          <p id="qText" style="font-size:1.05rem; color:var(--text); margin-bottom:10px;"></p>
+          <div id="qOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div id="qMsg" style="margin-top:10px; font-size:0.88rem; color:var(--amber); font-weight:700;"></div>
+        </div>
+      </div>
+
+      <!-- 2. 12 Interactive Mini-Games -->
+      <div class="view-pane" id="view-games">
+        <div class="card">
+          <h3>12 Hands-On Mini-Games</h3>
+          <p>Every game is interactive—ring Pop-It chimes, draw on an Etch-a-Sketch board, rake Zen sand, collect from the Star Jar, or build a phonetic Jurassic story.</p>
+          <div class="grid-3" id="miniGameButtons" style="margin-top:10px;"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h3 id="activeGameTitle">1. Star Jar</h3>
+            <button class="btn amber" id="btnRewardGame" type="button">Collect +10 Amber</button>
+          </div>
+          <p id="activeGameHelp" style="margin-top:4px;"></p>
+          <div id="activeGameMount" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- 3. Dino Nest & Crew -->
+      <div class="view-pane" id="view-nest">
+        <div class="card">
+          <h3>Dino Nest &amp; Companion Crew</h3>
+          <p id="nestHeartsLabel" style="color:var(--fern); font-weight:700;">Nest Bond: 0 Hearts</p>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn amber" id="btnIncubateEgg" type="button">Incubate Egg (25 Amber)</button>
+            <button class="btn" id="btnHatchEgg" type="button" disabled>Hatch Dino Friend</button>
+            <label class="btn sky" style="cursor:pointer;">
+              Upload .GLB Dino
+              <input type="file" id="uploadGlbInput" accept=".glb,.gltf" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div class="grid-2" id="crewCards"></div>
+      </div>
+
+      <!-- 4. Accessories -->
+      <div class="view-pane" id="view-accessories">
+        <div class="card">
+          <h3>Jurassic Accessories</h3>
+          <p>Equip gear your dino wears across the nest, learning studio, and mini-games.</p>
+          <button class="btn amber" id="btnUnlockAcc" style="margin-top:10px;" type="button">Unlock New Gear (15 Amber)</button>
+        </div>
+        <div class="grid-3" id="accessoriesCards"></div>
+      </div>
+
+      <!-- 5. Calm Coping & Admin Music Library -->
+      <div class="view-pane" id="view-calm">
+        <div class="card">
+          <h3>Coping Skills &amp; Calming Music Library</h3>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn secondary" data-coping="breathe" type="button">🌬️ 4-4-4 Calm Breath</button>
+            <button class="btn secondary" data-coping="ground" type="button">✋ 5-4-3-2-1 Grounding</button>
+            <button class="btn secondary" data-coping="chime" type="button">🔔 Soft Bell Pulse</button>
+          </div>
+          <p id="copingOutput" style="margin-top:10px; color:var(--fern); font-weight:700;"></p>
+        </div>
+        <div class="card">
+          <h3>Sensory Music Tracks (Managed in Admin)</h3>
+          <div id="musicTracksList" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
+          <audio id="sensoryAudioPlayer" controls style="width:100%; margin-top:10px; display:none;"></audio>
+        </div>
+      </div>
+
+      <!-- 6. Parents Dashboard -->
+      <div class="view-pane" id="view-parent">
+        <div class="card">
+          <h3>Parents Progress Dashboard</h3>
+          <textarea id="parentReportBox" rows="8" readonly style="margin-top:8px;"></textarea>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn amber" id="btnAdvanceGrade" type="button">Advance Grade (+1)</button>
+            <button class="btn secondary" id="btnRefreshParent" type="button">Refresh Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Password-Protected Rig & Music Admin -->
+      <div class="view-pane" id="view-admin">
+        <div class="card">
+          <h3>GLB Skeleton &amp; Bone Assignment</h3>
+          <div class="btn-row" style="margin-top:8px;">
+            <select id="boneSelect" style="flex:1; min-width:180px;"></select>
+            <button class="btn sky" id="btnNudgeX" type="button">Nudge X</button>
+            <button class="btn sky" id="btnNudgeY" type="button">Nudge Y</button>
+            <button class="btn secondary" id="btnResetBones" type="button">Reset Pose</button>
+          </div>
+          <div class="bone-box" id="boneDump">Load a .glb dino to inspect skeleton bones &amp; nodes.</div>
+          <div class="grid-2" id="limbRoleAssignGrid" style="margin-top:10px;"></div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn amber" id="btnSaveBoneRoles" type="button">Save Bone Assignments</button>
+            <button class="btn" id="btnTestBoneAnim" type="button">Test Dino Leap</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Add Calming Sensory Music Track</h3>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="text" id="newTrackTitle" placeholder="Track Name (e.g. Rainforest Chimes)" />
+            <input type="url" id="newTrackUrl" placeholder="Audio URL (.mp3 / .ogg / .wav)" />
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn" id="btnAddMusicTrack" type="button">Add Track to Library</button>
+            <button class="btn secondary" id="btnLockAdmin" type="button">Lock Admin</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Passcode Modal -->
+  <div class="modal-backdrop" id="adminPassModal">
+    <form class="card" id="adminPassForm" style="max-width:360px; width:100%;">
+      <input type="text" name="username" autocomplete="username" value="admin" style="display:none;" aria-hidden="true" />
+      <h3>Administrator Login</h3>
+      <p style="margin-bottom:10px;">Enter admin passcode (<code style="color:var(--amber);">dino-admin</code>) to access bone mapping and the music library.</p>
+      <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Passcode" style="margin-bottom:10px;" />
+      <div class="btn-row">
+        <button class="btn amber" type="submit">Unlock</button>
+        <button class="btn secondary" id="btnClosePassModal" type="button">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
