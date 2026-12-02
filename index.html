@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DinoNest Labs — 20-World Chibi Jurassic Explorer (K–8)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; font-family: 'Nunito', sans-serif; background: #0d1f18;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+    .glass-panel {
+      background: rgba(12, 26, 20, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(245, 176, 65, 0.25);
+    }
+    .btn-tactile {
+      transition: transform 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-tactile:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-tactile:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
+    .btn-tactile:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body class="text-slate-100">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top & Bottom Overworld HUD -->
+  <div id="overworld-hud" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+    <div class="flex flex-wrap items-start justify-between gap-2.5">
+      <div class="glass-panel rounded-2xl p-3 pointer-events-auto flex items-center gap-3 min-w-[235px]">
+        <div id="hud-dino-badge" class="w-11 h-11 rounded-xl bg-emerald-500/25 border border-emerald-400/50 flex items-center justify-center text-2xl">🦖</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="hud-dino-name" class="font-display font-bold text-base text-amber-300">Pip</span>
+            <span id="hud-world-tag" class="text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2 py-0.5 rounded-full">World 1/20</span>
+          </div>
+          <div id="hud-dino-role" class="text-[11px] font-bold text-emerald-300 mt-0.5">Chibi T-Rex • Starter Explorer</div>
+          <div id="hud-gear-line" class="text-[11px] text-amber-200/90 font-semibold mt-0.5">Gear: Sunstone Compass</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+        <span class="glass-panel rounded-2xl px-3 py-2 text-xs font-extrabold text-amber-300">🔶 Amber: <span id="hud-amber">50</span></span>
+        <span class="glass-panel rounded-2xl px-3 py-2 text-xs font-extrabold text-emerald-300">🏅 Relics: <span id="hud-relics">0/20</span></span>
+        <span class="glass-panel rounded-2xl px-3 py-2 text-xs font-extrabold text-purple-300">🦕 Dinos: <span id="hud-dinos">1/12</span></span>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pointer-events-auto">
+        <button id="btn-open-worlds" class="btn-tactile bg-sky-500 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🗺️ 20 Worlds</button>
+        <button id="btn-open-quest" class="btn-tactile bg-emerald-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📘 Quest (5-Q)</button>
+        <button id="btn-open-calm" class="btn-tactile bg-amber-400 text-slate-950 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🌿 12 Calm Games</button>
+        <button id="btn-open-crew" class="btn-tactile bg-teal-600 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🦖 12 Dinos</button>
+        <button id="btn-open-parent" class="btn-tactile bg-slate-700 text-white font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">📊 Parents</button>
+        <button id="btn-open-admin" class="btn-tactile bg-slate-800 border border-white/15 text-slate-200 font-display font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">🔐 Admin</button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="glass-panel rounded-2xl px-4 py-3 pointer-events-auto max-w-md">
+        <div class="flex items-center justify-between gap-2">
+          <strong id="hud-quest-title" class="text-xs font-extrabold text-amber-300 uppercase">World 1: Amber Sun Temple</strong>
+          <span id="hud-q-counter" class="text-xs font-extrabold text-emerald-300">Encounter: 0/5</span>
+        </div>
+        <p id="hud-quest-desc" class="text-xs sm:text-sm text-slate-200 mt-1">
+          Walk to the glowing Temple Shrine or Cave Artifact (bound safely within the valley) and answer <strong>5 unique questions</strong> to complete the encounter!
+        </p>
+      </div>
+
+      <div class="glass-panel rounded-2xl p-2 pointer-events-auto grid grid-cols-3 gap-1.5">
+        <div></div>
+        <button id="pad-up" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▲</button>
+        <div></div>
+        <button id="pad-left" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">◀</button>
+        <button id="pad-hop" class="btn-tactile bg-amber-400/30 text-amber-200 w-10 h-9 rounded-lg text-[10px] font-extrabold">HOP</button>
+        <button id="pad-right" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▶</button>
+        <div></div>
+        <button id="pad-down" class="btn-tactile bg-white/10 w-10 h-9 rounded-lg font-bold">▼</button>
+        <div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Unique-Question Encounter Modal -->
+  <div id="modal-quest" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="q-subject-pill" class="text-xs font-extrabold uppercase text-emerald-300">MATH • 5 UNIQUE QUESTIONS</span>
+          <h2 id="q-encounter-title" class="font-display font-bold text-xl text-amber-300">Temple Shrine Encounter</h2>
+        </div>
+        <button data-close="modal-quest" class="btn-tactile bg-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+        <div id="q-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width:0%"></div>
+      </div>
+      <p id="q-prompt" class="text-base font-bold text-white"></p>
+      <div id="q-choices" class="space-y-2"></div>
+      <p id="q-status" class="text-sm font-extrabold text-amber-300 min-h-[20px]"></p>
+    </div>
+  </div>
+
+  <!-- 20 Worlds Modal -->
+  <div id="modal-worlds" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-sky-300">20 Prehistoric Worlds (Temples, Caves, Artifacts &amp; Gear)</h2>
+        <button data-close="modal-worlds" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div id="worlds-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 12 Calm & Coping Mini-Games Modal -->
+  <div id="modal-calm" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-emerald-300">🌿 Calming Nest • 12 Sensory &amp; Coping Mini-Games</h2>
+        <button data-close="modal-calm" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div id="calm-game-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10">
+          <h3 id="calm-game-title" class="font-display font-bold text-lg text-amber-300">1. Firefly Lantern Jar</h3>
+          <p id="calm-game-desc" class="text-xs text-slate-300 mt-1"></p>
+          <div id="calm-game-stage" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12 Chibi Dinos & GLB Modal -->
+  <div id="modal-crew" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
+      <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-amber-300">🦖 12 Chibi Dinos &amp; GLB Model Slot</h2>
+        <button data-close="modal-crew" class="btn-tactile bg-rose-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-300">Optional: Load a custom <code class="text-amber-300">.glb</code> model (defaults to Pip's 12 detailed chibi dinos).</span>
+          <input type="file" id="glb-file-input" accept=".glb,.gltf" class="text-xs max-w-xs" />
+        </div>
+        <div id="dinos-12-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parents Dashboard Modal -->
+  <div id="modal-parent" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-sky-300">📊 Parents Dashboard • Full Progress Report</h2>
+        <button data-close="modal-parent" class="btn-tactile bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold text-slate-300">Grade Level (K–8)</label>
+          <select id="parent-grade-select" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2 text-sm mt-1">
+            <option value="0">Kindergarten (K)</option>
+            <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option>
+            <option value="4">Grade 4</option><option value="5">Grade 5</option><option value="6">Grade 6</option>
+            <option value="7">Grade 7</option><option value="8">Grade 8</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-300">Learner's Birth Month (Astra Birthday Dino)</label>
+          <select id="parent-bmonth-select" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2 text-sm mt-1">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="parent-report-box" rows="7" readonly class="w-full bg-slate-950 border border-white/15 rounded-xl p-3 text-xs text-emerald-300 font-mono"></textarea>
+      <div class="flex gap-2">
+        <button id="btn-copy-parent-report" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Copy Progress Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password-Protected Rig Admin Modal (dino-admin) -->
+  <div id="modal-admin" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-xl text-amber-300">🛠️ Rig Admin (dino-admin)</h2>
+        <button data-close="modal-admin" class="btn-tactile bg-rose-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+      <div id="admin-lock-panel" class="space-y-3">
+        <p class="text-xs text-slate-300">Enter admin passcode to inspect &amp; map bones for Pip and future dinos.</p>
+        <input id="admin-pass-input" type="password" placeholder="Passcode" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2.5 text-sm" />
+        <button id="btn-admin-unlock" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Unlock Rig Admin</button>
+      </div>
+      <div id="admin-mapper-panel" class="hidden space-y-3">
+        <div id="admin-bone-readout" class="bg-slate-950 border border-white/10 rounded-xl p-3 text-xs font-mono text-emerald-300 max-h-36 overflow-y-auto"></div>
+        <div id="admin-roles-form" class="grid grid-cols-2 gap-2 text-xs"></div>
+        <button id="btn-save-bone-map" class="btn-tactile bg-emerald-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Save Bone Mapping</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
