@@ -41,13 +41,11 @@
 <body class="text-slate-100">
   <canvas id="game-canvas"></canvas>
 
-  <!-- Placement Banner when World Builder Click-to-Place is active -->
   <div id="builder-placement-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden glass-panel rounded-2xl px-4 py-2.5 items-center gap-3 shadow-xl">
     <span id="builder-placement-label" class="text-xs sm:text-sm font-extrabold text-amber-300">🛠️ World Builder Active: Click anywhere on the ground to place element!</span>
     <button id="btn-exit-placement" type="button" class="btn-tactile bg-emerald-400 text-slate-950 font-bold px-3 py-1 rounded-xl text-xs">Done Placing</button>
   </div>
 
-  <!-- Overworld HUD -->
   <div id="overworld-hud" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2.5">
       <div class="glass-panel rounded-2xl p-3 pointer-events-auto flex items-center gap-3 min-w-[235px]">
@@ -151,7 +149,7 @@
     </div>
   </div>
 
-  <!-- Dinos Library (Saved GLB Dinos + 12 Chibi Dinos) -->
+  <!-- Dinos Library Modal -->
   <div id="modal-crew" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
@@ -208,7 +206,7 @@
     </div>
   </div>
 
-  <!-- Password-Protected Admin Modal: World Builder + GLB Library Uploader + Bone Mapper -->
+  <!-- Password-Protected Admin Modal -->
   <div id="modal-admin" class="fixed inset-0 z-30 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center p-4">
     <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 bg-slate-900/90 border-b border-white/10 flex items-center justify-between">
@@ -218,6 +216,7 @@
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
         <form id="admin-lock-panel" class="space-y-3 max-w-md">
+          <input type="text" name="username" autocomplete="username" value="admin" class="hidden" aria-hidden="true" tabindex="-1" />
           <p class="text-xs text-slate-300">Enter administrator passcode (<code class="text-amber-300">dino-admin</code>) to open the 3D World Builder, GLB Dino Library uploader, and Bone Mapper.</p>
           <input id="admin-pass-input" type="password" autocomplete="current-password" placeholder="Passcode" class="w-full bg-slate-900 border border-white/15 rounded-xl p-2.5 text-sm" />
           <button id="btn-admin-unlock" type="submit" class="btn-tactile bg-amber-400 text-slate-950 px-4 py-2 rounded-xl text-xs font-bold">Unlock Admin Studio</button>
@@ -225,7 +224,6 @@
         </form>
 
         <div id="admin-mapper-panel" class="hidden space-y-5">
-          <!-- 1. 3D WORLD BUILDER -->
           <div class="bg-slate-900/80 rounded-2xl p-4 border border-sky-400/30 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -254,7 +252,6 @@
             </div>
           </div>
 
-          <!-- 2. ADD GLB DINOS ONE-BY-ONE TO LIBRARY -->
           <div class="bg-slate-900/80 rounded-2xl p-4 border border-amber-400/30 space-y-3">
             <h3 class="font-display font-bold text-lg text-amber-300">🦖 Add GLB Dino to Library (Auto-Scaled &amp; Saved)</h3>
             <p class="text-xs text-slate-300">Each uploaded <code class="text-amber-300">.glb</code> is normalized to fit the world scale and saved in your browser's Dino Library so you can switch between them anytime.</p>
@@ -272,7 +269,6 @@
             <div id="admin-glb-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
           </div>
 
-          <!-- 3. BONE MAPPING -->
           <div class="bg-slate-900/80 rounded-2xl p-4 border border-white/10 space-y-2">
             <h3 class="font-display font-bold text-base text-emerald-300">🦴 Pip Bone Mapping Reference</h3>
             <div id="admin-roles-form" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
