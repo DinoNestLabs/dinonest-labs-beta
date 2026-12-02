@@ -409,10 +409,6 @@
           <div class="btn-row" style="margin-top:10px;">
             <button class="btn amber" id="btnIncubateEgg" type="button">Incubate Egg (25 Amber)</button>
             <button class="btn" id="btnHatchEgg" type="button" disabled>Hatch Dino Friend</button>
-            <label class="btn sky" style="cursor:pointer;">
-              Upload .GLB Dino
-              <input type="file" id="uploadGlbInput" accept=".glb,.gltf" style="display:none;" />
-            </label>
           </div>
         </div>
         <div class="grid-2" id="crewCards"></div>
@@ -458,20 +454,33 @@
         </div>
       </div>
 
-      <!-- 7. Password-Protected Rig & Music Admin -->
+      <!-- 7. Password-Protected Per-Dino GLB Upload, Selection, Bone Assignment & Music Admin -->
       <div class="view-pane" id="view-admin">
         <div class="card">
-          <h3>GLB Skeleton &amp; Bone Assignment</h3>
-          <div class="btn-row" style="margin-top:8px;">
+          <h3>GLB Dino Upload, Selection &amp; Bone Assignment</h3>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label for="adminTargetDinoSelect">Dino You Are Working On</label>
+              <select id="adminTargetDinoSelect"></select>
+            </div>
+            <div>
+              <label for="adminUploadGlbInput">Upload .GLB Model for Selected Dino</label>
+              <input type="file" id="adminUploadGlbInput" accept=".glb,.gltf" />
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:10px;">
             <select id="boneSelect" style="flex:1; min-width:180px;"></select>
             <button class="btn sky" id="btnNudgeX" type="button">Nudge X</button>
             <button class="btn sky" id="btnNudgeY" type="button">Nudge Y</button>
             <button class="btn secondary" id="btnResetBones" type="button">Reset Pose</button>
           </div>
-          <div class="bone-box" id="boneDump">Load a .glb dino to inspect skeleton bones &amp; nodes.</div>
+
+          <div class="bone-box" id="boneDump">Select a dino and upload a .glb file to inspect its skeleton bones &amp; nodes.</div>
           <div class="grid-2" id="limbRoleAssignGrid" style="margin-top:10px;"></div>
+
           <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnSaveBoneRoles" type="button">Save Bone Assignments</button>
+            <button class="btn amber" id="btnSaveBoneRoles" type="button">Save Bone Assignments for Dino</button>
             <button class="btn" id="btnTestBoneAnim" type="button">Test Dino Leap</button>
           </div>
         </div>
@@ -496,7 +505,7 @@
     <form class="card" id="adminPassForm" style="max-width:360px; width:100%;">
       <input type="text" name="username" autocomplete="username" value="admin" style="display:none;" aria-hidden="true" />
       <h3>Administrator Login</h3>
-      <p style="margin-bottom:10px;">Enter admin passcode (<code style="color:var(--amber);">dino-admin</code>) to access bone mapping and the music library.</p>
+      <p style="margin-bottom:10px;">Enter admin passcode (<code style="color:var(--amber);">dino-admin</code>) to access per-dino GLB bone mapping and the music library.</p>
       <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Passcode" style="margin-bottom:10px;" />
       <div class="btn-row">
         <button class="btn amber" type="submit">Unlock</button>
