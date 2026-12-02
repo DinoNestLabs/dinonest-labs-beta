@@ -1,0 +1,467 @@
+import { GRADES, generateAdaptedQuestion } from './curriculum.js';
+import { playChime, playBubblePop, DEFAULT_MUSIC_TRACKS } from './audioAndMusic.js';
+import { DinoRigController, LIMB_ROLE_KEYS, DEFAULT_BONE_ASSIGNMENTS } from './glbRig.js';
+import { MINI_GAME_LIST, mountInteractiveMiniGame } from './miniGames.js';
+
+const STORAGE_KEY = "dinonest_studio_v1";
+
+const CREW_ROSTER = [
+  { id: "pip", name: "Pip", role: "Jurassic Rex • Starter", bio: "Curious, expressive, and ready to explore.", unlocked: true },
+  { id: "fernie", name: "Fernie", role: "Triceratops • Calm Scout", bio: "Steady, observant, and friendly.", unlocked: false },
+  { id: "nova", name: "Nova", role: "Parasaur • Pattern Friend", bio: "Spots patterns across words and numbers.", unlocked: false },
+  { id: "bree", name: "Bree", role: "Raptor • Rhythm Pal", bio: "Lively motion and joyful energy.", unlocked: false }
+];
+
+const GEAR_ITEMS = [
+  { id: "scarf", icon: "🧣", name: "Explorer Scarf" },
+  { id: "pack", icon: "🎒", name: "Trail Pack" },
+  { id: "muffs", icon: "🎧", name: "Calm Ear Covers" },
+  { id: "crown", icon: "👑", name: "Star Crown" }
+];
+
+const state = {
+  gradeIndex: 0,
+  xp: 0,
+  amber: 50,
+  streak: 0,
+  eggProgress: 0,
+  eggGoal: 50,
+  bondHearts: 0,
+  activeDinoId: "pip",
+  crew: CREW_ROSTER.map(c => ({ ...c })),
+  ownedGear: ["scarf", "pack"],
+  equippedGear: ["scarf", "pack"],
+  skillSteps: {}, // `${subject}_${gradeIndex}` -> count
+  musicTracks: [...DEFAULT_MUSIC_TRACKS],
+  boneAssignments: { ...DEFAULT_BONE_ASSIGNMENTS },
+  adminPasscode: "dino-admin"
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    Object.assign(state, p, {
+      skillSteps: p.skillSteps || {},
+      musicTracks: Array.isArray(p.musicTracks) && p.musicTracks.length ? p.musicTracks : [...DEFAULT_MUSIC_TRACKS],
+      boneAssignments: { ...DEFAULT_BONE_ASSIGNMENTS, ...(p.boneAssignments || {}) }
+    });
+  } catch {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function getActiveDino() {
+  return state.crew.find(c => c.id === state.activeDinoId) || state.crew[0];
+}
+
+// Babylon.js 3D Companion Stage
+let rigCtrl = null;
+function init3DStage() {
+  try {
+    if (!window.BABYLON) return;
+    const cvs = document.getElementById("babylonCanvas");
+    const engine = new BABYLON.Engine(cvs, true, { alpha: true });
+    const scene = new BABYLON.Scene(engine);
+    scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
+
+    const cam = new BABYLON.ArcRotateCamera("cam", Math.PI / 2.6, Math.PI / 2.35, 3.6, new BABYLON.Vector3(0, 0.85, 0), scene);
+    cam.attachControl(cvs, true);
+
+    const hemi = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+    hemi.intensity = 1.25;
+
+    const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 1.4, tessellation: 36 }, scene);
+    pad.rotation.x = Math.PI / 2;
+    const padMat = new BABYLON.StandardMaterial("padMat", scene);
+    padMat.diffuseColor = new BABYLON.Color3(0.18, 0.45, 0.34);
+    padMat.alpha = 0.35;
+    pad.material = padMat;
+
+    rigCtrl = new DinoRigController(scene);
+
+    scene.onPointerDown = (_ev, pick) => {
+      if (pick && pick.hit && rigCtrl && rigCtrl.mesh) {
+        state.bondHearts += 1;
+        playChime(659.25);
+        rigCtrl.setMode("celebrate");
+        document.getElementById("companionReply").textContent = `"${getActiveDino().name} loved that tap! (+1 Heart)"`;
+        updateHUD();
+        saveState();
+      }
+    };
+
+    scene.registerBeforeRender(() => {
+      const dt = Math.min(0.05, engine.getDeltaTime() * 0.001);
+      if (rigCtrl) rigCtrl.stepAnimation(dt, state.boneAssignments);
+    });
+
+    engine.runRenderLoop(() => { if (scene.activeCamera) scene.render(); });
+    window.addEventListener("resize", () => engine.resize());
+  } catch {}
+}
+
+function populateBoneMapperUI(entries) {
+  const sel = document.getElementById("boneSelect");
+  const dump = document.getElementById("boneDump");
+  const roleGrid = document.getElementById("limbRoleAssignGrid");
+  const names = Array.from(new Set(entries.map(e => e.name)));
+
+  if (sel) {
+    sel.innerHTML = entries.length
+      ? entries.map((e, i) => `<option value="${i}">[${e.kind}] ${e.name}</option>`).join("")
+      : `<option value="">No bones detected</option>`;
+  }
+  if (dump) {
+    dump.textContent = entries.length
+      ? entries.map((e, i) => `${i}: [${e.kind}] ${e.name}`).join("\n")
+      : "No bones or transform nodes found on current model.";
+  }
+  if (roleGrid) {
+    roleGrid.innerHTML = LIMB_ROLE_KEYS.map(role => {
+      const cur = state.boneAssignments[role] || "";
+      const opts = [`<option value="">(None)</option>`]
+        .concat(names.map(n => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
+        .join("");
+      return `<div><label>${role}</label><select data-role="${role}">${opts}</select></div>`;
+    }).join("");
+  }
+}
+
+// AdaptedMind Question Engine
+let curQuestion = null;
+let qLock = false;
+
+function nextSkillQuestion() {
+  qLock = false;
+  const subj = document.getElementById("subjectSelect").value;
+  const gIdx = parseInt(document.getElementById("gradeSelect").value, 10);
+  state.gradeIndex = gIdx;
+  const key = `${subj}_${gIdx}`;
+  const done = Number(state.skillSteps[key] || 0);
+
+  curQuestion = generateAdaptedQuestion(subj, gIdx, done, state.streak === 0 && done > 0);
+  document.getElementById("qHeader").textContent = `${subj.toUpperCase()} • Grade ${GRADES[gIdx]} • ${curQuestion.skillName}`;
+  document.getElementById("qStreakTag").textContent = `Streak: ${state.streak}`;
+  document.getElementById("skillProgressLabel").textContent = `Adapted Skill Steps Completed: ${done} • Grade ${GRADES[gIdx]}`;
+  document.getElementById("skillBar").style.width = `${Math.min(100, (done % 10) * 10)}%`;
+  document.getElementById("qText").textContent = curQuestion.prompt;
+  document.getElementById("qMsg").textContent = "";
+
+  const box = document.getElementById("qOptions");
+  box.innerHTML = "";
+  curQuestion.choices.forEach((ch, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.textContent = ch;
+    btn.onclick = () => {
+      if (qLock) return;
+      if (idx === curQuestion.ansIdx) {
+        qLock = true;
+        btn.classList.add("ok");
+        state.skillSteps[key] = done + 1;
+        state.streak += 1;
+        state.xp += 15;
+        state.amber += 10;
+        state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
+        playChime(783.99);
+        if (rigCtrl) rigCtrl.setMode("celebrate");
+        document.getElementById("qMsg").textContent = "✨ Nice work! Moving to the next question...";
+        document.getElementById("companionReply").textContent = `"${getActiveDino().name} cheers your answer! +10 Amber!"`;
+        updateHUD();
+        saveState();
+        setTimeout(nextSkillQuestion, 600);
+      } else {
+        state.streak = 0;
+        playChime(392.0, 0.35);
+        if (rigCtrl) rigCtrl.setMode("hint");
+        document.getElementById("qMsg").textContent = `Hint: ${curQuestion.hint}`;
+        saveState();
+      }
+    };
+    box.appendChild(btn);
+  });
+}
+
+// 12 Interactive Mini-Games Controller
+let activeMiniId = "starjar";
+let unmountMiniGame = null;
+
+function renderMiniGamesTab() {
+  const grid = document.getElementById("miniGameButtons");
+  grid.innerHTML = MINI_GAME_LIST.map(g =>
+    `<button type="button" class="choice-btn ${g.id === activeMiniId ? "active" : ""}" data-mg="${g.id}"><strong>${g.label}</strong></button>`
+  ).join("");
+  grid.querySelectorAll("[data-mg]").forEach(btn => {
+    btn.onclick = () => {
+      activeMiniId = btn.dataset.mg;
+      openMiniGame(activeMiniId);
+      renderMiniGamesTab();
+    };
+  });
+}
+
+function openMiniGame(id) {
+  if (typeof unmountMiniGame === "function") unmountMiniGame();
+  const meta = MINI_GAME_LIST.find(g => g.id === id) || MINI_GAME_LIST[0];
+  document.getElementById("activeGameTitle").textContent = meta.label;
+  document.getElementById("activeGameHelp").textContent = meta.help;
+  unmountMiniGame = mountInteractiveMiniGame(id, document.getElementById("activeGameMount"), (mode, line) => {
+    if (rigCtrl) rigCtrl.setMode(mode);
+    document.getElementById("companionReply").textContent = `"${line}"`;
+  });
+}
+
+// Music Library Renderer
+function renderMusicLibrary() {
+  const list = document.getElementById("musicTracksList");
+  const player = document.getElementById("sensoryAudioPlayer");
+  list.innerHTML = state.musicTracks.map((tr, i) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#0b1915; padding:9px 12px; border-radius:9px;">
+      <strong style="font-size:0.88rem;">🎵 ${tr.title}</strong>
+      <button type="button" class="btn sky" data-play-track="${i}">Play</button>
+    </div>
+  `).join("");
+  list.querySelectorAll("[data-play-track]").forEach(btn => {
+    btn.onclick = () => {
+      const tr = state.musicTracks[Number(btn.dataset.playTrack)];
+      if (!tr) return;
+      if (tr.type === "url" && tr.url && player) {
+        player.style.display = "block";
+        player.src = tr.url;
+        player.play().catch(() => {});
+      } else {
+        (tr.notes || [523.25, 659.25]).forEach((hz, idx) => setTimeout(() => playChime(hz, 0.7), idx * 320));
+        if (rigCtrl) rigCtrl.setMode("calm");
+      }
+    };
+  });
+}
+
+function updateHUD() {
+  const dino = getActiveDino();
+  document.getElementById("hudGrade").textContent = `Grade: ${GRADES[state.gradeIndex] || "K"}`;
+  document.getElementById("hudSkillLvl").textContent = `Skill Tier: ${Math.floor(state.xp / 60) + 1}`;
+  document.getElementById("hudXp").textContent = `XP: ${state.xp}`;
+  document.getElementById("hudAmber").textContent = `Amber: ${state.amber}`;
+  document.getElementById("stageDinoName").textContent = dino.name;
+  document.getElementById("companionHeading").textContent = `${dino.name} • ${dino.role}`;
+  document.getElementById("nestHeartsLabel").textContent = `Nest Bond: ${state.bondHearts} Hearts`;
+
+  const eqNames = GEAR_ITEMS.filter(g => state.equippedGear.includes(g.id)).map(g => `${g.icon} ${g.name}`);
+  document.getElementById("equippedSummary").textContent = `Equipped: ${eqNames.join(" • ") || "None"}`;
+
+  document.getElementById("btnHatchEgg").disabled = state.eggProgress < state.eggGoal;
+
+  document.getElementById("crewCards").innerHTML = state.crew.map(c => `
+    <div class="card">
+      <h3>${c.unlocked ? c.name : "🥚 Locked Dino"}</h3>
+      <p><strong>${c.role}</strong></p>
+      <p style="margin-top:4px;">${c.bio}</p>
+      ${c.unlocked ? `<button type="button" class="btn ${c.id === state.activeDinoId ? "secondary" : ""}" style="margin-top:8px;" data-pick-crew="${c.id}">${c.id === state.activeDinoId ? "Active" : "Select"}</button>` : ""}
+    </div>
+  `).join("");
+  document.querySelectorAll("[data-pick-crew]").forEach(b => {
+    b.onclick = () => { state.activeDinoId = b.dataset.pickCrew; updateHUD(); saveState(); };
+  });
+
+  document.getElementById("accessoriesCards").innerHTML = GEAR_ITEMS.map(g => {
+    const owned = state.ownedGear.includes(g.id);
+    const eq = state.equippedGear.includes(g.id);
+    return `
+      <div class="card" style="text-align:center;">
+        <div style="font-size:1.5rem;">${owned ? g.icon : "🔒"}</div>
+        <div style="font-weight:700; margin-top:4px;">${g.name}</div>
+        ${owned ? `<button type="button" class="btn ${eq ? "amber" : "secondary"}" style="margin-top:8px;" data-eq-gear="${g.id}">${eq ? "Equipped" : "Equip"}</button>` : ""}
+      </div>
+    `;
+  }).join("");
+  document.querySelectorAll("[data-eq-gear]").forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.eqGear;
+      if (state.equippedGear.includes(id)) state.equippedGear = state.equippedGear.filter(x => x !== id);
+      else state.equippedGear.push(id);
+      playBubblePop(420);
+      updateHUD();
+      saveState();
+    };
+  });
+}
+
+function switchView(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `view-${tab}`));
+  if (tab === "parent") {
+    document.getElementById("parentReportBox").value =
+      `DinoNest Labs Report\nGrade: ${GRADES[state.gradeIndex]} • XP: ${state.xp} • Amber: ${state.amber} • Bond Hearts: ${state.bondHearts}`;
+  }
+}
+
+function bindApp() {
+  document.querySelectorAll(".tab-btn").forEach(b => {
+    b.onclick = () => switchView(b.dataset.tab);
+  });
+
+  document.getElementById("subjectSelect").onchange = nextSkillQuestion;
+  document.getElementById("gradeSelect").onchange = nextSkillQuestion;
+
+  document.getElementById("btnPetDino").onclick = () => {
+    state.bondHearts += 1; playChime(659.25); if (rigCtrl) rigCtrl.setMode("celebrate");
+    document.getElementById("companionReply").textContent = `"${getActiveDino().name} wags happily! (+1 Heart)"`;
+    updateHUD(); saveState();
+  };
+  document.getElementById("btnTreatDino").onclick = () => {
+    state.bondHearts += 2; playBubblePop(450); if (rigCtrl) rigCtrl.setMode("celebrate");
+    document.getElementById("companionReply").textContent = `"Crunch! ${getActiveDino().name} loves the fern treat! (+2 Hearts)"`;
+    updateHUD(); saveState();
+  };
+  document.getElementById("btnHintDino").onclick = () => {
+    playChime(587.33); if (rigCtrl) rigCtrl.setMode("hint");
+    if (curQuestion) document.getElementById("qMsg").textContent = `Hint: ${curQuestion.hint}`;
+  };
+
+  document.getElementById("btnRewardGame").onclick = () => {
+    state.amber += 10; state.xp += 10; playChime(783.99);
+    if (rigCtrl) rigCtrl.setMode("celebrate");
+    updateHUD(); saveState(); showToast("+10 Amber & +10 XP!");
+  };
+
+  document.getElementById("btnIncubateEgg").onclick = () => {
+    if (state.amber < 25) return showToast("Need 25 Amber!");
+    state.amber -= 25; state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 25);
+    updateHUD(); saveState();
+  };
+  document.getElementById("btnHatchEgg").onclick = () => {
+    if (state.eggProgress < state.eggGoal) return;
+    state.eggProgress = 0;
+    const next = state.crew.find(c => !c.unlocked);
+    if (next) { next.unlocked = true; state.activeDinoId = next.id; showToast(`Hatched ${next.name}!`); }
+    if (rigCtrl) rigCtrl.setMode("celebrate");
+    updateHUD(); saveState();
+  };
+
+  document.getElementById("btnUnlockAcc").onclick = () => {
+    if (state.amber < 15) return showToast("Need 15 Amber!");
+    const locked = GEAR_ITEMS.filter(g => !state.ownedGear.includes(g.id));
+    if (!locked.length) return showToast("All accessories unlocked!");
+    state.amber -= 15;
+    const pick = locked[0];
+    state.ownedGear.push(pick.id); state.equippedGear.push(pick.id);
+    playChime(880.0); updateHUD(); saveState(); showToast(`Equipped ${pick.name}!`);
+  };
+
+  document.querySelectorAll("[data-coping]").forEach(btn => {
+    btn.onclick = () => {
+      const m = btn.dataset.coping;
+      if (rigCtrl) rigCtrl.setMode("calm");
+      if (m === "breathe") {
+        playChime(523.25, 0.9);
+        document.getElementById("copingOutput").textContent = "Breathe in for 4s... hold for 4s... breathe out slowly for 4s.";
+      } else if (m === "ground") {
+        playChime(587.33, 0.7);
+        document.getElementById("copingOutput").textContent = "Name 5 things you see, 4 things you feel, 3 sounds, 2 scents, and 1 calm breath.";
+      } else {
+        playChime(783.99, 1.1);
+        document.getElementById("copingOutput").textContent = "Listen to the soft bell fade out all the way.";
+      }
+    };
+  });
+
+  document.getElementById("uploadGlbInput").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f || !rigCtrl) return;
+    const url = URL.createObjectURL(f);
+    const entries = await rigCtrl.loadGlbFromUrl(url);
+    populateBoneMapperUI(entries);
+    showToast(`Loaded ${f.name}!`);
+  };
+
+  // Admin Passcode Gate
+  document.getElementById("btnAdminGate").onclick = () => {
+    document.getElementById("adminPassInput").value = "";
+    document.getElementById("adminPassModal").classList.add("open");
+  };
+  document.getElementById("btnClosePassModal").onclick = () => {
+    document.getElementById("adminPassModal").classList.remove("open");
+  };
+  document.getElementById("adminPassForm").onsubmit = (e) => {
+    e.preventDefault();
+    if (document.getElementById("adminPassInput").value === state.adminPasscode) {
+      document.getElementById("adminPassModal").classList.remove("open");
+      document.getElementById("adminTabBtn").style.display = "inline-block";
+      switchView("admin");
+      showToast("Admin unlocked!");
+    } else {
+      showToast("Incorrect passcode");
+    }
+  };
+  document.getElementById("btnLockAdmin").onclick = () => {
+    document.getElementById("adminTabBtn").style.display = "none";
+    switchView("learn");
+  };
+
+  document.getElementById("btnNudgeX").onclick = () => {
+    const idx = parseInt(document.getElementById("boneSelect").value, 10);
+    if (rigCtrl) rigCtrl.nudgeEntry(idx, "x", 0.4);
+  };
+  document.getElementById("btnNudgeY").onclick = () => {
+    const idx = parseInt(document.getElementById("boneSelect").value, 10);
+    if (rigCtrl) rigCtrl.nudgeEntry(idx, "y", 0.4);
+  };
+  document.getElementById("btnResetBones").onclick = () => { if (rigCtrl) rigCtrl.resetPose(); };
+  document.getElementById("btnSaveBoneRoles").onclick = () => {
+    document.querySelectorAll("#limbRoleAssignGrid select").forEach(sel => {
+      state.boneAssignments[sel.dataset.role] = sel.value;
+    });
+    saveState(); showToast("Saved bone assignments!");
+  };
+  document.getElementById("btnTestBoneAnim").onclick = () => {
+    playChime(783.99); if (rigCtrl) rigCtrl.setMode("celebrate");
+  };
+
+  document.getElementById("btnAddMusicTrack").onclick = () => {
+    const title = document.getElementById("newTrackTitle").value.trim();
+    const url = document.getElementById("newTrackUrl").value.trim();
+    if (!title) return showToast("Enter a track title");
+    state.musicTracks.push({
+      id: `trk_${Date.now()}`,
+      title,
+      type: url ? "url" : "synth",
+      url,
+      notes: [523.25, 659.25, 783.99]
+    });
+    document.getElementById("newTrackTitle").value = "";
+    document.getElementById("newTrackUrl").value = "";
+    renderMusicLibrary(); saveState(); showToast("Added music track!");
+  };
+
+  document.getElementById("btnAdvanceGrade").onclick = () => {
+    if (state.gradeIndex < GRADES.length - 1) {
+      state.gradeIndex += 1; updateHUD(); nextSkillQuestion(); saveState();
+    }
+  };
+  document.getElementById("btnRefreshParent").onclick = () => switchView("parent");
+}
+
+loadState();
+bindApp();
+init3DStage();
+populateBoneMapperUI([]);
+renderMiniGamesTab();
+openMiniGame(activeMiniId);
+renderMusicLibrary();
+nextSkillQuestion();
+updateHUD();
