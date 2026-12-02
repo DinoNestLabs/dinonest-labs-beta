@@ -3,7 +3,7 @@ import { playChime, playBubblePop, DEFAULT_MUSIC_TRACKS } from './audioAndMusic.
 import { DinoRigController, LIMB_ROLE_KEYS, DEFAULT_BONE_ASSIGNMENTS } from './glbRig.js';
 import { MINI_GAME_LIST, mountInteractiveMiniGame } from './miniGames.js';
 
-const STORAGE_KEY = "dinonest_studio_v1";
+const STORAGE_KEY = "dinonest_studio_v2";
 
 const CREW_ROSTER = [
   { id: "pip", name: "Pip", role: "Jurassic Rex • Starter", bio: "Curious, expressive, and ready to explore.", unlocked: true },
@@ -31,11 +31,14 @@ const state = {
   crew: CREW_ROSTER.map(c => ({ ...c })),
   ownedGear: ["scarf", "pack"],
   equippedGear: ["scarf", "pack"],
-  skillSteps: {}, // `${subject}_${gradeIndex}` -> count
+  skillSteps: {},
   musicTracks: [...DEFAULT_MUSIC_TRACKS],
-  boneAssignments: { ...DEFAULT_BONE_ASSIGNMENTS },
+  dinoGlbUrls: { pip: null, fernie: null, nova: null, bree: null },
+  dinoBoneAssignments: { pip: { ...DEFAULT_BONE_ASSIGNMENTS }, fernie: {}, nova: {}, bree: {} },
   adminPasscode: "dino-admin"
 };
+
+let adminEditingDinoId = "pip";
 
 function loadState() {
   try {
@@ -45,7 +48,14 @@ function loadState() {
     Object.assign(state, p, {
       skillSteps: p.skillSteps || {},
       musicTracks: Array.isArray(p.musicTracks) && p.musicTracks.length ? p.musicTracks : [...DEFAULT_MUSIC_TRACKS],
-      boneAssignments: { ...DEFAULT_BONE_ASSIGNMENTS, ...(p.boneAssignments || {}) }
+      dinoGlbUrls: { pip: null, fernie: null, nova: null, bree: null, ...(p.dinoGlbUrls || {}) },
+      dinoBoneAssignments: {
+        pip: { ...DEFAULT_BONE_ASSIGNMENTS },
+        fernie: {},
+        nova: {},
+        bree: {},
+        ...(p.dinoBoneAssignments || {})
+      }
     });
   } catch {}
 }
@@ -67,6 +77,13 @@ function getActiveDino() {
   return state.crew.find(c => c.id === state.activeDinoId) || state.crew[0];
 }
 
+function getBoneMapForDino(dinoId) {
+  return {
+    ...DEFAULT_BONE_ASSIGNMENTS,
+    ...(state.dinoBoneAssignments && state.dinoBoneAssignments[dinoId] ? state.dinoBoneAssignments[dinoId] : {})
+  };
+}
+
 // Babylon.js 3D Companion Stage
 let rigCtrl = null;
 function init3DStage() {
@@ -80,8 +97,8 @@ function init3DStage() {
     const cam = new BABYLON.ArcRotateCamera("cam", Math.PI / 2.6, Math.PI / 2.35, 3.6, new BABYLON.Vector3(0, 0.85, 0), scene);
     cam.attachControl(cvs, true);
 
-    const hemi = new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
-    hemi.intensity = 1.25;
+    const hemi = new THREE.HemisphericLight ? null : new BABYLON.HemisphericLight("hemi", new BABYLON.Vector3(0, 1, 0), scene);
+    if (hemi) hemi.intensity = 1.25;
 
     const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 1.4, tessellation: 36 }, scene);
     pad.rotation.x = Math.PI / 2;
@@ -105,7 +122,7 @@ function init3DStage() {
 
     scene.registerBeforeRender(() => {
       const dt = Math.min(0.05, engine.getDeltaTime() * 0.001);
-      if (rigCtrl) rigCtrl.stepAnimation(dt, state.boneAssignments);
+      if (rigCtrl) rigCtrl.stepAnimation(dt, getBoneMapForDino(state.activeDinoId));
     });
 
     engine.runRenderLoop(() => { if (scene.activeCamera) scene.render(); });
@@ -113,10 +130,11 @@ function init3DStage() {
   } catch {}
 }
 
-function populateBoneMapperUI(entries) {
+function populateBoneMapperUI(entries, dinoId = adminEditingDinoId) {
   const sel = document.getElementById("boneSelect");
   const dump = document.getElementById("boneDump");
   const roleGrid = document.getElementById("limbRoleAssignGrid");
+  const dinoMap = getBoneMapForDino(dinoId);
   const names = Array.from(new Set(entries.map(e => e.name)));
 
   if (sel) {
@@ -125,19 +143,44 @@ function populateBoneMapperUI(entries) {
       : `<option value="">No bones detected</option>`;
   }
   if (dump) {
+    const dinoObj = state.crew.find(c => c.id === dinoId);
+    const label = dinoObj ? dinoObj.name : dinoId;
     dump.textContent = entries.length
-      ? entries.map((e, i) => `${i}: [${e.kind}] ${e.name}`).join("\n")
-      : "No bones or transform nodes found on current model.";
+      ? `Editing ${label} (${entries.length} bones/nodes):\n` + entries.map((e, i) => `${i}: [${e.kind}] ${e.name}`).join("\n")
+      : `Editing ${label} — upload a .glb file above to inspect its skeleton bones & transform nodes.`;
   }
   if (roleGrid) {
     roleGrid.innerHTML = LIMB_ROLE_KEYS.map(role => {
-      const cur = state.boneAssignments[role] || "";
-      const opts = [`<option value="">(None)</option>`]
+      const cur = dinoMap[role] || "";
+      const hasCurrentInList = cur && names.includes(cur);
+      const savedOpt = (!hasCurrentInList && cur) ? `<option value="${cur}" selected>${cur} (saved)</option>` : "";
+      const opts = [`<option value="">(None)</option>`, savedOpt]
         .concat(names.map(n => `<option value="${n}" ${n === cur ? "selected" : ""}>${n}</option>`))
         .join("");
       return `<div><label>${role}</label><select data-role="${role}">${opts}</select></div>`;
     }).join("");
   }
+}
+
+async function selectDinoForAdmin(dinoId) {
+  adminEditingDinoId = dinoId || state.activeDinoId || "pip";
+  state.activeDinoId = adminEditingDinoId;
+
+  const targetSel = document.getElementById("adminTargetDinoSelect");
+  if (targetSel) {
+    targetSel.innerHTML = state.crew
+      .map(c => `<option value="${c.id}" ${c.id === adminEditingDinoId ? "selected" : ""}>${c.name} (${c.role})</option>`)
+      .join("");
+  }
+
+  let entries = [];
+  const glbUrl = state.dinoGlbUrls && state.dinoGlbUrls[adminEditingDinoId];
+  if (rigCtrl && glbUrl) {
+    entries = await rigCtrl.loadGlbFromUrl(glbUrl);
+  }
+  populateBoneMapperUI(entries, adminEditingDinoId);
+  updateHUD();
+  saveState();
 }
 
 // AdaptedMind Question Engine
@@ -275,7 +318,13 @@ function updateHUD() {
     </div>
   `).join("");
   document.querySelectorAll("[data-pick-crew]").forEach(b => {
-    b.onclick = () => { state.activeDinoId = b.dataset.pickCrew; updateHUD(); saveState(); };
+    b.onclick = async () => {
+      state.activeDinoId = b.dataset.pickCrew;
+      const url = state.dinoGlbUrls && state.dinoGlbUrls[state.activeDinoId];
+      if (rigCtrl && url) await rigCtrl.loadGlbFromUrl(url);
+      updateHUD();
+      saveState();
+    };
   });
 
   document.getElementById("accessoriesCards").innerHTML = GEAR_ITEMS.map(g => {
@@ -307,6 +356,8 @@ function switchView(tab) {
   if (tab === "parent") {
     document.getElementById("parentReportBox").value =
       `DinoNest Labs Report\nGrade: ${GRADES[state.gradeIndex]} • XP: ${state.xp} • Amber: ${state.amber} • Bond Hearts: ${state.bondHearts}`;
+  } else if (tab === "admin") {
+    selectDinoForAdmin(adminEditingDinoId);
   }
 }
 
@@ -380,16 +431,7 @@ function bindApp() {
     };
   });
 
-  document.getElementById("uploadGlbInput").onchange = async (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (!f || !rigCtrl) return;
-    const url = URL.createObjectURL(f);
-    const entries = await rigCtrl.loadGlbFromUrl(url);
-    populateBoneMapperUI(entries);
-    showToast(`Loaded ${f.name}!`);
-  };
-
-  // Admin Passcode Gate
+  // Admin Passcode Gate & Per-Dino Bone Mapping
   document.getElementById("btnAdminGate").onclick = () => {
     document.getElementById("adminPassInput").value = "";
     document.getElementById("adminPassModal").classList.add("open");
@@ -397,12 +439,13 @@ function bindApp() {
   document.getElementById("btnClosePassModal").onclick = () => {
     document.getElementById("adminPassModal").classList.remove("open");
   };
-  document.getElementById("adminPassForm").onsubmit = (e) => {
+  document.getElementById("adminPassForm").onsubmit = async (e) => {
     e.preventDefault();
     if (document.getElementById("adminPassInput").value === state.adminPasscode) {
       document.getElementById("adminPassModal").classList.remove("open");
       document.getElementById("adminTabBtn").style.display = "inline-block";
       switchView("admin");
+      await selectDinoForAdmin(state.activeDinoId);
       showToast("Admin unlocked!");
     } else {
       showToast("Incorrect passcode");
@@ -412,6 +455,28 @@ function bindApp() {
     document.getElementById("adminTabBtn").style.display = "none";
     switchView("learn");
   };
+
+  const targetDinoSel = document.getElementById("adminTargetDinoSelect");
+  if (targetDinoSel) {
+    targetDinoSel.onchange = () => selectDinoForAdmin(targetDinoSel.value);
+  }
+
+  const adminGlbInput = document.getElementById("adminUploadGlbInput");
+  if (adminGlbInput) {
+    adminGlbInput.onchange = async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !rigCtrl) return;
+      const url = URL.createObjectURL(f);
+      state.dinoGlbUrls = state.dinoGlbUrls || {};
+      state.dinoGlbUrls[adminEditingDinoId] = url;
+      state.activeDinoId = adminEditingDinoId;
+      const entries = await rigCtrl.loadGlbFromUrl(url);
+      populateBoneMapperUI(entries, adminEditingDinoId);
+      updateHUD();
+      saveState();
+      showToast(`Loaded ${f.name} for ${getActiveDino().name}!`);
+    };
+  }
 
   document.getElementById("btnNudgeX").onclick = () => {
     const idx = parseInt(document.getElementById("boneSelect").value, 10);
@@ -423,10 +488,14 @@ function bindApp() {
   };
   document.getElementById("btnResetBones").onclick = () => { if (rigCtrl) rigCtrl.resetPose(); };
   document.getElementById("btnSaveBoneRoles").onclick = () => {
+    const nextMap = {};
     document.querySelectorAll("#limbRoleAssignGrid select").forEach(sel => {
-      state.boneAssignments[sel.dataset.role] = sel.value;
+      nextMap[sel.dataset.role] = sel.value;
     });
-    saveState(); showToast("Saved bone assignments!");
+    state.dinoBoneAssignments = state.dinoBoneAssignments || {};
+    state.dinoBoneAssignments[adminEditingDinoId] = nextMap;
+    saveState();
+    showToast(`Saved bone assignments for ${getActiveDino().name}!`);
   };
   document.getElementById("btnTestBoneAnim").onclick = () => {
     playChime(783.99); if (rigCtrl) rigCtrl.setMode("celebrate");
@@ -459,7 +528,7 @@ function bindApp() {
 loadState();
 bindApp();
 init3DStage();
-populateBoneMapperUI([]);
+populateBoneMapperUI([], adminEditingDinoId);
 renderMiniGamesTab();
 openMiniGame(activeMiniId);
 renderMusicLibrary();
