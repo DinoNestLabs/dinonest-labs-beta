@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 export const WORLDS = [
   { id: 1, name: "Amber Sun Temple", subject: "math", skill: "Addition & Counting", relic: "Sunstone Tally", gear: "Sunstone Compass", landmark: "temple", sky: 0x7dd3fc, ground: 0x4ade80, cave: 0x64748b, accent: 0xf59e0b },
   { id: 2, name: "Tally Stone Cave", subject: "math", skill: "Subtraction & Difference", relic: "Canyon Abacus", gear: "Tally Satchel", landmark: "cave", sky: 0x93c5fd, ground: 0x65a30d, cave: 0x475569, accent: 0xfbbf24 },
@@ -25,6 +27,148 @@ export const WORLDS = [
 ];
 
 export const WORLD_RADIUS = 26;
+
+export const BUILDER_ELEMENTS = [
+  { id: "river", icon: "🌊", label: "River Stream" },
+  { id: "temple", icon: "🏛️", label: "Ancient Temple" },
+  { id: "mountain", icon: "⛰️", label: "Mountain Peak" },
+  { id: "volcano", icon: "🌋", label: "Glowing Volcano" },
+  { id: "tree", icon: "🌴", label: "Jurassic Palm" },
+  { id: "grass", icon: "🌿", label: "Tall Fern Grass" },
+  { id: "flowers", icon: "🌺", label: "Flower Patch" },
+  { id: "rocks", icon: "🪨", label: "River Boulders" },
+  { id: "cave", icon: "🕳️", label: "Crystal Cave" },
+  { id: "sun", icon: "☀️", label: "Golden Sun Orb" },
+  { id: "moon", icon: "🌙", label: "Crescent Moon" },
+  { id: "amber", icon: "🔶", label: "Amber Cluster" }
+];
+
+export function createWorldElementMesh(type, x = 0, z = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  if (type === "river") {
+    const water = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.12, 12.0),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.1 })
+    );
+    water.position.y = 0.06;
+    water.receiveShadow = true;
+    g.add(water);
+  } else if (type === "temple") {
+    const stone = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.75 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.5, 3.6), stone);
+    base.position.y = 0.25;
+    g.add(base);
+    [[-1.5, -1.2], [1.5, -1.2], [-1.5, 1.2], [1.5, 1.2]].forEach(([px, pz]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 2.8, 12), stone);
+      col.position.set(px, 1.8, pz);
+      col.castShadow = true;
+      g.add(col);
+    });
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(3.2, 1.4, 4), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+    roof.rotation.y = Math.PI / 4;
+    roof.position.y = 3.9;
+    g.add(roof);
+  } else if (type === "mountain") {
+    const mtn = new THREE.Mesh(
+      new THREE.ConeGeometry(4.5, 7.5, 7),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+    );
+    mtn.position.y = 3.75;
+    mtn.castShadow = true;
+    const cap = new THREE.Mesh(
+      new THREE.ConeGeometry(1.4, 2.2, 7),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+    );
+    cap.position.y = 6.4;
+    g.add(mtn, cap);
+  } else if (type === "volcano") {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(4.8, 7.2, 16),
+      new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.9 })
+    );
+    cone.position.y = 3.6;
+    const lava = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.2, 1.4, 0.5, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf97316 })
+    );
+    lava.position.y = 7.1;
+    g.add(cone, lava);
+  } else if (type === "tree") {
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.25, 0.4, 3.4, 10),
+      new THREE.MeshStandardMaterial({ color: 0x92400e })
+    );
+    trunk.position.y = 1.7;
+    trunk.castShadow = true;
+    g.add(trunk);
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a });
+    for (let i = 0; i < 5; i++) {
+      const frond = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.3, 6), leafMat);
+      frond.position.y = 3.5;
+      frond.rotation.z = 1.05;
+      frond.rotation.y = (i * Math.PI * 2) / 5;
+      g.add(frond);
+    }
+  } else if (type === "grass") {
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x22c55e });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const b = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.1, 5), bladeMat);
+      b.position.set(Math.cos(a) * 0.7, 0.55, Math.sin(a) * 0.7);
+      g.add(b);
+    }
+  } else if (type === "flowers") {
+    const colors = [0xff758f, 0xfbbf24, 0xc77dff, 0x38bdf8];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.45), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      stem.position.set(Math.cos(a) * 0.65, 0.22, Math.sin(a) * 0.65);
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshStandardMaterial({ color: colors[i % colors.length] }));
+      bloom.position.set(Math.cos(a) * 0.65, 0.48, Math.sin(a) * 0.65);
+      g.add(stem, bloom);
+    }
+  } else if (type === "rocks") {
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+    [[0, 0.45, 0, 0.85], [0.85, 0.3, 0.4, 0.55], [-0.7, 0.32, 0.5, 0.6]].forEach(([rx, ry, rz, s]) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockMat);
+      rock.position.set(rx, ry, rz);
+      rock.castShadow = true;
+      g.add(rock);
+    });
+  } else if (type === "cave") {
+    const cave = new THREE.Mesh(
+      new THREE.SphereGeometry(2.6, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x334155, side: THREE.DoubleSide })
+    );
+    cave.scale.set(1.2, 1.0, 1.3);
+    g.add(cave);
+  } else if (type === "sun") {
+    const sun = new THREE.Mesh(
+      new THREE.SphereGeometry(1.3, 20, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    );
+    sun.position.y = 7.5;
+    g.add(sun);
+  } else if (type === "moon") {
+    const moon = new THREE.Mesh(
+      new THREE.TorusGeometry(1.1, 0.32, 12, 24, Math.PI * 1.3),
+      new THREE.MeshBasicMaterial({ color: 0xe0e7ff })
+    );
+    moon.position.y = 7.8;
+    g.add(moon);
+  } else {
+    const crystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.75, 0),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45 })
+    );
+    crystal.position.y = 0.85;
+    g.add(crystal);
+  }
+
+  return g;
+}
 
 export function generateQuestionForWorld(world, gradeIndex, stepNum) {
   const seed = world.id * 13 + stepNum * 7 + gradeIndex * 5;
