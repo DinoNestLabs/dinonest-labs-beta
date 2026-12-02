@@ -1,17 +1,56 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { WORLDS, WORLD_RADIUS, generateQuestionForWorld } from './worlds.js';
+import { WORLDS, WORLD_RADIUS, BUILDER_ELEMENTS, createWorldElementMesh, generateQuestionForWorld } from './worlds.js';
 import { CHIBI_DINOS_12, DEFAULT_PIP_BONES, createDetailedChibiMesh, stepDinoMovementAnimation } from './dinos.js';
 import { CALM_GAMES_12, playCalmTone, renderCalmGameStage } from './calmGames.js';
-import {
-  BUILDER_ELEMENTS,
-  createWorldElementMesh,
-  saveGlbDinoRecord,
-  getAllGlbDinoRecords,
-  deleteGlbDinoRecord
-} from './worldBuilder.js';
 
-const STORAGE_KEY = "dinonest_labs_modular_v5";
+const STORAGE_KEY = "dinonest_labs_modular_v6";
+const GLB_DB_NAME = "dinonest_glb_library_db";
+const GLB_STORE_NAME = "dinos";
+
+function openGlbDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(GLB_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(GLB_STORE_NAME)) {
+        db.createObjectStore(GLB_STORE_NAME, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveGlbDinoRecord(record) {
+  const db = await openGlbDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(GLB_STORE_NAME, "readwrite");
+    tx.objectStore(GLB_STORE_NAME).put(record);
+    tx.oncomplete = () => resolve(record);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getAllGlbDinoRecords() {
+  const db = await openGlbDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(GLB_STORE_NAME, "readonly");
+    const req = tx.objectStore(GLB_STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function deleteGlbDinoRecord(id) {
+  const db = await openGlbDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(GLB_STORE_NAME, "readwrite");
+    tx.objectStore(GLB_STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
 
 const appState = {
   gradeIndex: 0,
