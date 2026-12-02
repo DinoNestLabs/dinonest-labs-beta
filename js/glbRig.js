@@ -10,6 +10,21 @@ export const DEFAULT_BONE_ASSIGNMENTS = {
   tail: "Bone_019"
 };
 
+export const EMOTION_MODES = [
+  "idle",
+  "walkLeft",
+  "walkRight",
+  "correctAnswer",
+  "moduleComplete",
+  "hintCurious",
+  "encouragingTryAgain",
+  "calmBreath",
+  "excitedStreak",
+  "shyPeek",
+  "sleepyCozy",
+  "happyDance"
+];
+
 export class DinoRigController {
   constructor(scene) {
     this.scene = scene;
@@ -20,6 +35,10 @@ export class DinoRigController {
     this.baselineQuats = new Map();
     this.animMode = "idle";
     this.animClock = 0;
+    this.platformX = 0;
+    this.targetX = 0;
+    this.facingYaw = 0;
+    this.platformLimit = 0.85;
   }
 
   captureBase(node) {
@@ -37,14 +56,31 @@ export class DinoRigController {
     });
     if (this.mesh && this.mesh.position && this.mesh.rotation) {
       this.mesh.position.y = 0;
-      this.mesh.rotation.set(0, this.mesh.rotation.y || 0, 0);
+      this.mesh.rotation.x = 0;
+      this.mesh.rotation.z = 0;
     }
   }
 
   setMode(mode) {
-    this.animMode = mode;
+    this.animMode = EMOTION_MODES.includes(mode) ? mode : "idle";
     this.animClock = 0;
     this.resetPose();
+
+    if (this.animMode === "walkLeft") {
+      this.targetX = Math.max(-this.platformLimit, this.platformX - 0.55);
+      this.facingYaw = -Math.PI * 0.45;
+    } else if (this.animMode === "walkRight") {
+      this.targetX = Math.min(this.platformLimit, this.platformX + 0.55);
+      this.facingYaw = Math.PI * 0.45;
+    } else if (this.animMode === "idle") {
+      this.facingYaw = 0;
+    }
+  }
+
+  stepHorizontal(dir) {
+    const step = 0.45;
+    this.targetX = Math.max(-this.platformLimit, Math.min(this.platformLimit, this.platformX + dir * step));
+    this.setMode(dir < 0 ? "walkLeft" : "walkRight");
   }
 
   applyRoleOffset(boneOrNodeName, pitchX, yawY, rollZ) {
@@ -83,9 +119,15 @@ export class DinoRigController {
     this.skeleton = (Array.isArray(res.skeletons) && res.skeletons[0]) ? res.skeletons[0] : null;
     this.nodes = Array.isArray(res.transformNodes) ? res.transformNodes : (this.scene.transformNodes || []);
 
+    this.platformX = 0;
+    this.targetX = 0;
+    this.facingYaw = 0;
+    this.baselineQuats.clear();
+
     if (this.mesh) {
       this.mesh.rotationQuaternion = null;
       this.mesh.position = new BABYLON.Vector3(0, 0, 0);
+      this.mesh.rotation = new BABYLON.Vector3(0, 0, 0);
       this.mesh.scaling = new BABYLON.Vector3(1, 1, 1);
     }
 
@@ -117,42 +159,106 @@ export class DinoRigController {
   }
 
   stepAnimation(dt, roleMap) {
-    if (!this.mesh || !this.mesh.position) return;
+    if (!this.mesh || !this.mesh.position || !this.mesh.rotation) return;
     this.animClock += dt;
     const t = this.animClock;
 
-    if (this.animMode === "idle") {
-      const sway = Math.sin(t * 2.2);
-      const wag = Math.sin(t * 2.6);
-      this.mesh.position.y = sway * 0.02;
-      this.applyRoleOffset(roleMap.head, sway * 0.06, Math.sin(t * 1.1) * 0.14, 0);
-      this.applyRoleOffset(roleMap.jaw, -0.05 - Math.max(0, sway) * 0.05, 0, 0);
-      this.applyRoleOffset(roleMap.leftArm, sway * 0.08, 0, -0.06);
-      this.applyRoleOffset(roleMap.rightArm, -sway * 0.08, 0, 0.06);
-      this.applyRoleOffset(roleMap.tail, 0.08, wag * 0.36, wag * 0.22);
-      this.applyRoleOffset("Bone_017", 0.05, wag * 0.28, wag * 0.16);
-    } else if (this.animMode === "celebrate") {
-      const leap = Math.abs(Math.sin(t * 5.2));
-      const wag = Math.sin(t * 14);
-      this.mesh.position.y = leap * 0.45;
-      this.applyRoleOffset(roleMap.head, -0.22 - leap * 0.2, wag * 0.14, 0);
-      this.applyRoleOffset(roleMap.jaw, -0.32 - leap * 0.2, 0, 0);
-      this.applyRoleOffset(roleMap.leftArm, -0.82 - leap * 0.3, 0, -0.5);
-      this.applyRoleOffset(roleMap.rightArm, -0.82 - leap * 0.3, 0, 0.5);
-      this.applyRoleOffset(roleMap.leftLeg, wag * 0.4, 0, 0);
-      this.applyRoleOffset(roleMap.rightLeg, -wag * 0.4, 0, 0);
-      this.applyRoleOffset(roleMap.tail, 0.16, wag * 0.72, wag * 0.45);
+    const dx = this.targetX - this.platformX;
+    if (Math.abs(dx) > 0.005) {
+      this.platformX += dx * Math.min(1, dt * 5.5);
+    } else {
+      this.platformX = this.targetX;
+      if (this.animMode === "walkLeft" || this.animMode === "walkRight") {
+        this.setMode("idle");
+      }
+    }
+
+    this.mesh.position.x = this.platformX;
+    this.mesh.rotation.x = 0;
+    this.mesh.rotation.z = 0;
+    this.mesh.rotation.y = this.facingYaw;
+
+    const stride = Math.sin(t * 9.5);
+    const wag = Math.sin(t * 6.5);
+
+    if (this.animMode === "walkLeft" || this.animMode === "walkRight") {
+      this.mesh.position.y = Math.abs(Math.sin(t * 9.5)) * 0.04;
+      this.applyRoleOffset(roleMap.leftLeg, stride * 0.35, 0, 0);
+      this.applyRoleOffset(roleMap.rightLeg, -stride * 0.35, 0, 0);
+      this.applyRoleOffset(roleMap.head, -0.05, wag * 0.08, 0);
+      this.applyRoleOffset(roleMap.tail, 0.06, wag * 0.42, wag * 0.22);
+    } else if (this.animMode === "correctAnswer") {
+      const hop = Math.abs(Math.sin(t * 6.2));
+      this.mesh.position.y = hop * 0.16;
+      this.applyRoleOffset(roleMap.head, -0.14 - hop * 0.12, wag * 0.1, 0);
+      this.applyRoleOffset(roleMap.jaw, -0.22, 0, 0);
+      this.applyRoleOffset(roleMap.leftArm, -0.45, 0, -0.25);
+      this.applyRoleOffset(roleMap.rightArm, -0.45, 0, 0.25);
+      this.applyRoleOffset(roleMap.tail, 0.1, wag * 0.55, wag * 0.3);
+      if (t > 1.5) this.setMode("idle");
+    } else if (this.animMode === "moduleComplete") {
+      const leap = Math.abs(Math.sin(t * 5.4));
+      this.mesh.position.y = leap * 0.28;
+      this.applyRoleOffset(roleMap.head, -0.2, wag * 0.14, 0);
+      this.applyRoleOffset(roleMap.jaw, -0.3, 0, 0);
+      this.applyRoleOffset(roleMap.leftArm, -0.78, 0, -0.45);
+      this.applyRoleOffset(roleMap.rightArm, -0.78, 0, 0.45);
+      this.applyRoleOffset(roleMap.leftLeg, stride * 0.35, 0, 0);
+      this.applyRoleOffset(roleMap.rightLeg, -stride * 0.35, 0, 0);
+      this.applyRoleOffset(roleMap.tail, 0.14, wag * 0.68, wag * 0.4);
       if (t > 2.4) this.setMode("idle");
-    } else if (this.animMode === "hint") {
-      const tilt = Math.sin(t * 4.5);
-      this.applyRoleOffset(roleMap.head, -0.1, tilt * 0.16, tilt * 0.25);
-      this.applyRoleOffset(roleMap.rightArm, -0.6, 0, 0.32);
-      if (t > 1.7) this.setMode("idle");
-    } else if (this.animMode === "calm") {
+    } else if (this.animMode === "hintCurious") {
+      const tilt = Math.sin(t * 4.2);
+      this.mesh.position.y = 0;
+      this.applyRoleOffset(roleMap.head, -0.08, tilt * 0.14, tilt * 0.22);
+      this.applyRoleOffset(roleMap.rightArm, -0.55, 0, 0.28);
+      this.applyRoleOffset(roleMap.tail, 0.05, tilt * 0.28, 0);
+      if (t > 1.8) this.setMode("idle");
+    } else if (this.animMode === "encouragingTryAgain") {
+      const nod = Math.sin(t * 5.5);
+      this.mesh.position.y = 0;
+      this.applyRoleOffset(roleMap.head, nod * 0.18, 0, 0);
+      this.applyRoleOffset(roleMap.tail, 0.04, nod * 0.2, 0);
+      if (t > 1.5) this.setMode("idle");
+    } else if (this.animMode === "calmBreath") {
       const breath = Math.sin(t * (Math.PI / 3));
-      this.mesh.position.y = breath * 0.03;
-      this.applyRoleOffset(roleMap.head, -breath * 0.07, 0, 0);
-      this.applyRoleOffset(roleMap.tail, 0.04, breath * 0.16, 0);
+      this.mesh.position.y = Math.max(0, breath) * 0.025;
+      this.applyRoleOffset(roleMap.head, -breath * 0.06, 0, 0);
+      this.applyRoleOffset(roleMap.tail, 0.03, breath * 0.15, 0);
+    } else if (this.animMode === "excitedStreak") {
+      const bounce = Math.abs(Math.sin(t * 7.5));
+      this.mesh.position.y = bounce * 0.2;
+      this.applyRoleOffset(roleMap.head, -0.15, wag * 0.12, 0);
+      this.applyRoleOffset(roleMap.leftArm, -0.6, 0, -0.35);
+      this.applyRoleOffset(roleMap.rightArm, -0.6, 0, 0.35);
+      this.applyRoleOffset(roleMap.tail, 0.1, wag * 0.62, 0);
+      if (t > 1.8) this.setMode("idle");
+    } else if (this.animMode === "shyPeek") {
+      this.mesh.position.y = 0;
+      this.applyRoleOffset(roleMap.head, 0.12, Math.sin(t * 2.5) * 0.18, 0.08);
+      this.applyRoleOffset(roleMap.tail, -0.04, Math.sin(t * 2.5) * 0.2, 0);
+      if (t > 2.0) this.setMode("idle");
+    } else if (this.animMode === "sleepyCozy") {
+      const drift = Math.sin(t * 1.4);
+      this.mesh.position.y = 0;
+      this.applyRoleOffset(roleMap.head, 0.08 - drift * 0.05, 0, 0.06);
+      this.applyRoleOffset(roleMap.tail, 0.02, drift * 0.1, 0);
+    } else if (this.animMode === "happyDance") {
+      const groove = Math.sin(t * 6.0);
+      this.mesh.position.y = Math.abs(groove) * 0.12;
+      this.applyRoleOffset(roleMap.head, -0.1, groove * 0.16, 0);
+      this.applyRoleOffset(roleMap.leftArm, groove * 0.5, 0, -0.3);
+      this.applyRoleOffset(roleMap.rightArm, -groove * 0.5, 0, 0.3);
+      this.applyRoleOffset(roleMap.tail, 0.08, groove * 0.6, groove * 0.3);
+      if (t > 2.2) this.setMode("idle");
+    } else {
+      const idleWave = Math.sin(t * 2.1);
+      this.mesh.position.y = Math.max(0, idleWave) * 0.015;
+      this.applyRoleOffset(roleMap.head, idleWave * 0.05, Math.sin(t * 1.1) * 0.12, 0);
+      this.applyRoleOffset(roleMap.jaw, -0.04 - Math.max(0, idleWave) * 0.04, 0, 0);
+      this.applyRoleOffset(roleMap.leftArm, idleWave * 0.06, 0, -0.05);
+      this.applyRoleOffset(roleMap.rightArm, -idleWave * 0.06, 0, 0.05);
+      this.applyRoleOffset(roleMap.tail, 0.06, Math.sin(t * 2.4) * 0.32, Math.sin(t * 2.4) * 0.18);
     }
   }
 }
