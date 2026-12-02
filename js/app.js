@@ -1,9 +1,9 @@
 import { GRADES, generateAdaptedQuestion } from './curriculum.js';
 import { playChime, playBubblePop, DEFAULT_MUSIC_TRACKS } from './audioAndMusic.js';
-import { DinoRigController, LIMB_ROLE_KEYS, DEFAULT_BONE_ASSIGNMENTS } from './glbRig.js';
+import { DinoRigController, LIMB_ROLE_KEYS, DEFAULT_BONE_ASSIGNMENTS, EMOTION_MODES } from './glbRig.js';
 import { MINI_GAME_LIST, mountInteractiveMiniGame } from './miniGames.js';
 
-const STORAGE_KEY = "dinonest_studio_v3";
+const STORAGE_KEY = "dinonest_studio_v5";
 
 const CREW_ROSTER = [
   { id: "pip", name: "Pip", role: "Jurassic Rex • Starter", bio: "Curious, expressive, and ready to explore.", unlocked: true, isCustomGlb: false },
@@ -18,6 +18,21 @@ const GEAR_ITEMS = [
   { id: "muffs", icon: "🎧", name: "Calm Ear Covers" },
   { id: "crown", icon: "👑", name: "Star Crown" }
 ];
+
+const EMOTION_LABELS = {
+  idle: "Calm & Level",
+  walkLeft: "Stepping Left",
+  walkRight: "Stepping Right",
+  correctAnswer: "Joyful Hop!",
+  moduleComplete: "Milestone Triumph!",
+  hintCurious: "Curious Hint",
+  encouragingTryAgain: "Gentle Nod",
+  calmBreath: "Calm 4-4-4 Breath",
+  excitedStreak: "Streak Bounce!",
+  shyPeek: "Gentle Peek",
+  sleepyCozy: "Cozy Rest",
+  happyDance: "Happy Dance!"
+};
 
 const state = {
   gradeIndex: 0,
@@ -40,6 +55,7 @@ const state = {
 
 let adminEditingDinoId = "pip";
 let rigCtrl = null;
+let emotionCycleIdx = 0;
 
 function loadState() {
   try {
@@ -87,6 +103,16 @@ function showToast(msg) {
 
 function getActiveDino() {
   return state.crew.find(c => c.id === state.activeDinoId) || state.crew[0];
+}
+
+function setDinoEmotion(mode, replyText = null) {
+  if (rigCtrl) rigCtrl.setMode(mode);
+  const pill = document.getElementById("companionMoodPill");
+  if (pill) pill.textContent = EMOTION_LABELS[mode] || "Calm & Level";
+  if (replyText) {
+    const rep = document.getElementById("companionReply");
+    if (rep) rep.textContent = `"${replyText}"`;
+  }
 }
 
 function getBoneMapForDino(dinoId) {
@@ -165,14 +191,12 @@ async function loadDinoIntoStageAndInspector(dinoId, explicitUrl = null) {
   if (rigCtrl && glbUrl) {
     try {
       entries = await rigCtrl.loadGlbFromUrl(glbUrl);
-      if (statusEl) {
-        statusEl.textContent = `${dinoObj.name} loaded (${entries.length} bones/nodes) — select & nudge bones to inspect.`;
-      }
+      if (statusEl) statusEl.textContent = `${dinoObj.name} level on platform (${entries.length} bones/nodes)`;
     } catch {
       if (statusEl) statusEl.textContent = `Could not load GLB for ${dinoObj.name}. Try another .glb file.`;
     }
   } else if (statusEl) {
-    statusEl.textContent = `${dinoObj.name} active — upload a .glb in Admin to inspect its bones.`;
+    statusEl.textContent = `${dinoObj.name} active — upload a .glb in Admin to inspect bones.`;
   }
 
   populateBoneMapperUI(entries, adminEditingDinoId);
@@ -198,11 +222,11 @@ function init3DStage() {
     dir.position = new BABYLON.Vector3(2, 5, 2);
     dir.intensity = 1.0;
 
-    const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 1.4, tessellation: 36 }, scene);
+    const pad = BABYLON.MeshBuilder.CreateDisc("pad", { radius: 1.45, tessellation: 40 }, scene);
     pad.rotation.x = Math.PI / 2;
     const padMat = new BABYLON.StandardMaterial("padMat", scene);
-    padMat.diffuseColor = new BABYLON.Color3(0.18, 0.45, 0.34);
-    padMat.alpha = 0.35;
+    padMat.diffuseColor = new BABYLON.Color3(0.18, 0.48, 0.36);
+    padMat.alpha = 0.42;
     pad.material = padMat;
 
     rigCtrl = new DinoRigController(scene);
@@ -211,8 +235,9 @@ function init3DStage() {
       if (pick && pick.hit && rigCtrl && rigCtrl.mesh) {
         state.bondHearts += 1;
         playChime(659.25);
-        rigCtrl.setMode("celebrate");
-        document.getElementById("companionReply").textContent = `"${getActiveDino().name} loved that tap! (+1 Heart)"`;
+        emotionCycleIdx = (emotionCycleIdx + 1) % EMOTION_MODES.length;
+        const nextMode = EMOTION_MODES[emotionCycleIdx];
+        setDinoEmotion(nextMode, `${getActiveDino().name} shows "${EMOTION_LABELS[nextMode]}"! (+1 Heart)`);
         updateHUD();
         saveState();
       }
@@ -228,7 +253,6 @@ function init3DStage() {
   } catch {}
 }
 
-// AdaptedMind Question Engine
 let curQuestion = null;
 let qLock = false;
 
@@ -243,7 +267,7 @@ function nextSkillQuestion() {
   curQuestion = generateAdaptedQuestion(subj, gIdx, done, state.streak === 0 && done > 0);
   document.getElementById("qHeader").textContent = `${subj.toUpperCase()} • Grade ${GRADES[gIdx]} • ${curQuestion.skillName}`;
   document.getElementById("qStreakTag").textContent = `Streak: ${state.streak}`;
-  document.getElementById("skillProgressLabel").textContent = `Adapted Skill Steps Completed: ${done} • Grade ${GRADES[gIdx]}`;
+  document.getElementById("skillProgressLabel").textContent = `Skill Steps Completed: ${done} • Grade ${GRADES[gIdx]}`;
   document.getElementById("skillBar").style.width = `${Math.min(100, (done % 10) * 10)}%`;
   document.getElementById("qText").textContent = curQuestion.prompt;
   document.getElementById("qMsg").textContent = "";
@@ -266,16 +290,26 @@ function nextSkillQuestion() {
         state.amber += 10;
         state.eggProgress = Math.min(state.eggGoal, state.eggProgress + 10);
         playChime(783.99);
-        if (rigCtrl) rigCtrl.setMode("celebrate");
-        document.getElementById("qMsg").textContent = "✨ Nice work! Moving to the next question...";
-        document.getElementById("companionReply").textContent = `"${getActiveDino().name} cheers your answer! +10 Amber!"`;
+
+        const completedStep = state.skillSteps[key] % 5 === 0;
+        if (completedStep) {
+          setDinoEmotion("moduleComplete", `5 steps mastered! ${getActiveDino().name} celebrates!`);
+          document.getElementById("qMsg").textContent = "🏆 5-step milestone complete! Advancing...";
+        } else if (state.streak >= 3) {
+          setDinoEmotion("excitedStreak", `${state.streak} in a row! ${getActiveDino().name} bounces with joy!`);
+          document.getElementById("qMsg").textContent = `🌟 ${state.streak}-streak bounce! Advancing...`;
+        } else {
+          setDinoEmotion("correctAnswer", `Great job! ${getActiveDino().name} hops happily!`);
+          document.getElementById("qMsg").textContent = "✨ Nice work! Moving to the next question...";
+        }
+
         updateHUD();
         saveState();
-        setTimeout(nextSkillQuestion, 600);
+        setTimeout(nextSkillQuestion, 650);
       } else {
         state.streak = 0;
         playChime(392.0, 0.35);
-        if (rigCtrl) rigCtrl.setMode("hint");
+        setDinoEmotion("encouragingTryAgain", `No worries—let's try this clue together!`);
         document.getElementById("qMsg").textContent = `Hint: ${curQuestion.hint}`;
         saveState();
       }
@@ -284,7 +318,6 @@ function nextSkillQuestion() {
   });
 }
 
-// 12 Interactive Mini-Games Controller
 let activeMiniId = "starjar";
 let unmountMiniGame = null;
 
@@ -308,12 +341,10 @@ function openMiniGame(id) {
   document.getElementById("activeGameTitle").textContent = meta.label;
   document.getElementById("activeGameHelp").textContent = meta.help;
   unmountMiniGame = mountInteractiveMiniGame(id, document.getElementById("activeGameMount"), (mode, line) => {
-    if (rigCtrl) rigCtrl.setMode(mode);
-    document.getElementById("companionReply").textContent = `"${line}"`;
+    setDinoEmotion(mode === "celebrate" ? "happyDance" : mode === "hint" ? "hintCurious" : "calmBreath", line);
   });
 }
 
-// Music Library Renderer
 function renderMusicLibrary() {
   const list = document.getElementById("musicTracksList");
   const player = document.getElementById("sensoryAudioPlayer");
@@ -333,7 +364,7 @@ function renderMusicLibrary() {
         player.play().catch(() => {});
       } else {
         (tr.notes || [523.25, 659.25]).forEach((hz, idx) => setTimeout(() => playChime(hz, 0.7), idx * 320));
-        if (rigCtrl) rigCtrl.setMode("calm");
+        setDinoEmotion("calmBreath", `Listening to "${tr.title}" peacefully...`);
       }
     };
   });
@@ -366,6 +397,7 @@ function updateHUD() {
   document.querySelectorAll("[data-pick-crew]").forEach(b => {
     b.onclick = async () => {
       await loadDinoIntoStageAndInspector(b.dataset.pickCrew);
+      setDinoEmotion("shyPeek", `${getActiveDino().name} steps onto the platform!`);
     };
   });
 
@@ -387,6 +419,7 @@ function updateHUD() {
       if (state.equippedGear.includes(id)) state.equippedGear = state.equippedGear.filter(x => x !== id);
       else state.equippedGear.push(id);
       playBubblePop(420);
+      setDinoEmotion("happyDance", `Checking out the new gear!`);
       updateHUD();
       saveState();
     };
@@ -412,24 +445,35 @@ function bindApp() {
   document.getElementById("subjectSelect").onchange = nextSkillQuestion;
   document.getElementById("gradeSelect").onchange = nextSkillQuestion;
 
+  document.getElementById("btnStepLeft").onclick = () => {
+    if (!rigCtrl) return;
+    playBubblePop(320);
+    rigCtrl.stepHorizontal(-1);
+    setDinoEmotion("walkLeft", `${getActiveDino().name} steps left across the platform.`);
+  };
+  document.getElementById("btnStepRight").onclick = () => {
+    if (!rigCtrl) return;
+    playBubblePop(380);
+    rigCtrl.stepHorizontal(1);
+    setDinoEmotion("walkRight", `${getActiveDino().name} steps right across the platform.`);
+  };
+
   document.getElementById("btnPetDino").onclick = () => {
-    state.bondHearts += 1; playChime(659.25); if (rigCtrl) rigCtrl.setMode("celebrate");
-    document.getElementById("companionReply").textContent = `"${getActiveDino().name} wags happily! (+1 Heart)"`;
+    state.bondHearts += 1;
+    playChime(659.25);
+    setDinoEmotion("correctAnswer", `${getActiveDino().name} wags happily! (+1 Heart)`);
     updateHUD(); saveState();
   };
-  document.getElementById("btnTreatDino").onclick = () => {
-    state.bondHearts += 2; playBubblePop(450); if (rigCtrl) rigCtrl.setMode("celebrate");
-    document.getElementById("companionReply").textContent = `"Crunch! ${getActiveDino().name} loves the fern treat! (+2 Hearts)"`;
-    updateHUD(); saveState();
-  };
+
   document.getElementById("btnHintDino").onclick = () => {
-    playChime(587.33); if (rigCtrl) rigCtrl.setMode("hint");
+    playChime(587.33);
+    setDinoEmotion("hintCurious", `Hmm... let's look closely at the clue!`);
     if (curQuestion) document.getElementById("qMsg").textContent = `Hint: ${curQuestion.hint}`;
   };
 
   document.getElementById("btnRewardGame").onclick = () => {
     state.amber += 10; state.xp += 10; playChime(783.99);
-    if (rigCtrl) rigCtrl.setMode("celebrate");
+    setDinoEmotion("moduleComplete", `Awesome play! +10 Amber & +10 XP!`);
     updateHUD(); saveState(); showToast("+10 Amber & +10 XP!");
   };
 
@@ -443,7 +487,7 @@ function bindApp() {
     state.eggProgress = 0;
     const next = state.crew.find(c => !c.unlocked);
     if (next) { next.unlocked = true; state.activeDinoId = next.id; showToast(`Hatched ${next.name}!`); }
-    if (rigCtrl) rigCtrl.setMode("celebrate");
+    setDinoEmotion("moduleComplete", `A new dino friend arrived!`);
     updateHUD(); saveState();
   };
 
@@ -460,21 +504,22 @@ function bindApp() {
   document.querySelectorAll("[data-coping]").forEach(btn => {
     btn.onclick = () => {
       const m = btn.dataset.coping;
-      if (rigCtrl) rigCtrl.setMode("calm");
       if (m === "breathe") {
         playChime(523.25, 0.9);
+        setDinoEmotion("calmBreath", "Breathe in for 4s... hold for 4s... breathe out slowly for 4s.");
         document.getElementById("copingOutput").textContent = "Breathe in for 4s... hold for 4s... breathe out slowly for 4s.";
       } else if (m === "ground") {
         playChime(587.33, 0.7);
+        setDinoEmotion("sleepyCozy", "Notice 5 things you see, 4 things you feel, 3 sounds, 2 scents, and 1 calm breath.");
         document.getElementById("copingOutput").textContent = "Name 5 things you see, 4 things you feel, 3 sounds, 2 scents, and 1 calm breath.";
       } else {
         playChime(783.99, 1.1);
+        setDinoEmotion("calmBreath", "Listen to the soft bell fade out all the way.");
         document.getElementById("copingOutput").textContent = "Listen to the soft bell fade out all the way.";
       }
     };
   });
 
-  // Admin Passcode Gate & Per-Dino GLB Selector + Bone Analysis
   document.getElementById("btnAdminGate").onclick = () => {
     document.getElementById("adminPassInput").value = "";
     document.getElementById("adminPassModal").classList.add("open");
@@ -512,7 +557,6 @@ function bindApp() {
       const url = URL.createObjectURL(f);
       const baseName = f.name.replace(/\.(glb|gltf)$/i, "").trim() || "Custom Dino";
 
-      // If editing a placeholder/custom dino or creating a new entry so it always appears in the selector list
       let targetEntry = state.crew.find(c => c.id === adminEditingDinoId);
       if (targetEntry && targetEntry.id !== "pip") {
         targetEntry.name = baseName;
@@ -568,7 +612,8 @@ function bindApp() {
     showToast(`Saved bone assignments for ${getActiveDino().name}!`);
   };
   document.getElementById("btnTestBoneAnim").onclick = () => {
-    playChime(783.99); if (rigCtrl) rigCtrl.setMode("celebrate");
+    playChime(783.99);
+    setDinoEmotion("moduleComplete", `Testing leap animation on ${getActiveDino().name}!`);
   };
 
   document.getElementById("btnAddMusicTrack").onclick = () => {
