@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DinoNest Labs</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
   <style>
     :root {
       --gold: #f7c948;
@@ -740,7 +741,7 @@
 
     <!-- Top-Right Hamburger Button & Dropdown -->
     <div class="top-right-menu">
-      <button class="amber-square-btn" aria-label="Menu" onclick="togglePopover()">☰</button>
+      <button class="amber-square-btn" aria-label="Menu" onclick="toggleDinoMenu()">☰</button>
       <div class="menu-popover" id="menuPopover">
         <button onclick="goStep(1)">🏠 Welcome</button>
         <button onclick="goStep(2)">🧭 Who Is Exploring?</button>
@@ -850,12 +851,13 @@
       { top: "8", sub: "8th Grade" }
     ];
 
+    // Only set when a file is uploaded via Admin or confirmed on host
     const STEP_CLIPS = {
-      1: "clips/01_welcome.mp4",
-      2: "clips/02_who_is_here.mp4",
-      3: "clips/06_ask_grade.mp4",
-      4: "clips/08_question_ask.mp4",
-      5: "clips/10_right_answer_celebrate.mp4"
+      1: null,
+      2: null,
+      3: null,
+      4: null,
+      5: null
     };
 
     let currentStep = 1;
@@ -874,16 +876,16 @@
       goStep(1);
     }
 
-    function togglePopover() {
+    function toggleDinoMenu() {
       document.getElementById("menuPopover").classList.toggle("open");
     }
 
-    function closePopover() {
+    function closeDinoMenu() {
       document.getElementById("menuPopover").classList.remove("open");
     }
 
     function goStep(step) {
-      closePopover();
+      closeDinoMenu();
       currentStep = step;
 
       document.getElementById("step1Layer").classList.toggle("hidden", step !== 1);
@@ -908,7 +910,9 @@
         5: "3 + 5 = 8 • Correct! Great Job!"
       };
       document.getElementById("stageStatus").textContent = `Active: ${labels[step] || ""}`;
-      tryPlayClip(STEP_CLIPS[step]);
+      if (STEP_CLIPS[step]) {
+        tryPlayClip(STEP_CLIPS[step]);
+      }
     }
 
     function handleBottomRight() {
@@ -946,7 +950,9 @@
         rightBtn.textContent = "✓";
         rightBtn.classList.add("done-check");
         document.getElementById("stageStatus").textContent = "Active: 3 + 5 = 8 • Correct! Great Job!";
-        tryPlayClip(STEP_CLIPS[5]);
+        if (STEP_CLIPS[5]) {
+          tryPlayClip(STEP_CLIPS[5]);
+        }
       } else {
         enteredAnswer = "";
         document.getElementById("keypadDisplay").textContent = "?";
@@ -992,7 +998,7 @@
     }
 
     function openAdminPrompt() {
-      closePopover();
+      closeDinoMenu();
       const pass = prompt("Enter Admin Passphrase:");
       if (pass === "dinonest2026") {
         document.getElementById("clipFileInput").click();
