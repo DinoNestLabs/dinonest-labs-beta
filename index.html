@@ -3,648 +3,1255 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
-  <title>DinoNest Labs — K–8 Jurassic Learning &amp; Dino Studio</title>
+  <title>DinoNest Labs — K–8 Jurassic Learning Adventure</title>
   <style>
     :root {
-      --bg-dark: #091511;
-      --bg-panel: #10241c;
-      --bg-card: #173328;
-      --bg-tile: #204536;
-      --amber: #f5b041;
-      --fern: #48c9b0;
-      --sky: #5dade2;
-      --berry: #c77dff;
-      --rose: #ff758f;
-      --text: #f4f9f6;
-      --muted: #b3c9c0;
-      --line: rgba(245, 176, 65, 0.24);
-      --line-soft: rgba(255, 255, 255, 0.12);
+      --bg-night: #0c1713;
+      --panel-bg: rgba(17, 32, 25, 0.88);
+      --panel-border: rgba(245, 194, 73, 0.55);
+      --gold: #f5c249;
+      --gold-deep: #b87914;
+      --leaf: #42b883;
+      --leaf-dark: #217a53;
+      --sky: #56cfe1;
+      --text: #f9f7f0;
+      --muted: #c9d6ce;
+      --danger: #ff6b6b;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(72, 201, 176, 0.15), transparent 42%),
-        radial-gradient(circle at 88% 4%, rgba(245, 176, 65, 0.14), transparent 45%),
-        linear-gradient(180deg, #132920 0%, var(--bg-dark) 80%);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #183227 0%, var(--bg-night) 70%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 12px;
     }
 
-    header {
-      background: rgba(9, 21, 17, 0.96);
-      border-bottom: 1px solid var(--line);
-      padding: 11px 18px;
+    /* Top Navigation Bar */
+    .topbar {
+      width: 100%;
+      max-width: 1200px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      background: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 40;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--gold);
+      cursor: pointer;
     }
 
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-      border-radius: 10px;
-      background: rgba(245, 176, 65, 0.12);
-      border: 1px solid var(--line);
-      padding: 3px;
-    }
-
-    .brand h1 { font-size: 1.24rem; color: var(--amber); }
-    .brand small { color: var(--muted); font-size: 0.78rem; display: block; }
-
-    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .stats-bar { display: flex; flex-wrap: wrap; gap: 7px; font-size: 0.82rem; }
-    .pill {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    nav.tabs {
+    .top-controls {
       display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 7px;
-      padding: 10px 18px;
-      background: rgba(16, 36, 28, 0.95);
-      border-bottom: 1px solid var(--line);
     }
 
-    .tab-btn {
-      background: var(--bg-card);
+    .pill-btn {
+      background: linear-gradient(180deg, #2b4e3e 0%, #193126 100%);
       color: var(--text);
-      border: 1px solid var(--line-soft);
-      padding: 8px 12px;
-      border-radius: 10px;
+      border: 1.5px solid rgba(245, 194, 73, 0.45);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.9rem;
       font-weight: 700;
-      font-size: 0.83rem;
       cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .tab-btn.active {
-      background: var(--amber);
-      color: #141814;
-      border-color: var(--amber);
+    .pill-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
     }
 
-    .main-grid {
+    .pill-btn.gold {
+      background: linear-gradient(180deg, #ffd466 0%, var(--gold) 55%, var(--gold-deep) 100%);
+      color: #231703;
+      border-color: #fff0b8;
+    }
+
+    .pill-btn.green {
+      background: linear-gradient(180deg, #5ce1a3 0%, var(--leaf) 55%, var(--leaf-dark) 100%);
+      color: #072115;
+      border-color: #b7f7d8;
+    }
+
+    /* Hamburger Dropdown Menu */
+    .menu-wrapper {
+      position: relative;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #2d5241 0%, #172d23 100%);
+      color: var(--gold);
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
       display: grid;
-      grid-template-columns: minmax(320px, 1fr) minmax(410px, 1.45fr);
-      gap: 16px;
-      padding: 16px 18px 28px;
-      max-width: 1520px;
-      width: 100%;
-      margin: 0 auto;
-      flex: 1;
+      place-items: center;
     }
 
-    @media (max-width: 980px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: 330px;
-      border-radius: 13px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: #142c25;
-    }
-
-    #valleyBackdropCanvas {
+    .dropdown-menu {
+      display: none;
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
+      right: 0;
+      top: 50px;
+      width: 270px;
+      max-height: 78vh;
+      overflow-y: auto;
+      background: rgba(14, 27, 21, 0.97);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      z-index: 60;
     }
 
-    #babylonCanvas {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
+    .dropdown-menu.open {
       display: block;
-      outline: none;
-      cursor: pointer;
-      background: transparent;
     }
 
-    .stage-hud {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      right: 8px;
-      z-index: 2;
-      background: rgba(9, 21, 17, 0.88);
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      color: var(--muted);
+    .menu-section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      padding: 8px 10px 4px;
+      font-weight: 800;
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
 
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: 13px;
-      padding: 14px;
+    .menu-item:hover {
+      background: rgba(245, 194, 73, 0.16);
+      color: var(--gold);
     }
 
-    .card h3 { color: var(--amber); font-size: 1.03rem; margin-bottom: 6px; }
-    .card p, .card label { color: var(--muted); font-size: 0.89rem; line-height: 1.45; }
-
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    button.btn {
-      background: var(--fern);
-      color: #081511;
-      border: none;
-      padding: 8px 13px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
+    .menu-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 6px 0;
     }
 
-    button.btn.amber { background: var(--amber); color: #161812; }
-    button.btn.sky { background: var(--sky); color: #08141c; }
-    button.btn.berry { background: var(--berry); color: #150b21; }
-    button.btn.secondary {
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-    }
-
-    .view-pane { display: none; flex-direction: column; gap: 12px; }
-    .view-pane.active { display: flex; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-
-    .choice-btn {
+    /* 16:9 Stage */
+    .stage-shell {
       width: 100%;
-      text-align: left;
-      background: var(--bg-tile);
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    .choice-btn:hover, .choice-btn.active {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 1px var(--amber);
-    }
-
-    .choice-btn.ok {
-      background: rgba(72, 201, 176, 0.25);
-      border-color: var(--fern);
-    }
-
-    select, input, textarea {
-      width: 100%;
-      background: #0b1915;
-      color: var(--text);
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: #0b1915;
-      border-radius: 999px;
+      max-width: 1200px;
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 24px;
       overflow: hidden;
-      border: 1px solid var(--line-soft);
-      margin-top: 8px;
+      border: 3px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      background: #10241b;
     }
 
-    .progress-fill {
+    /* Fallback Storybook Forest Backdrop (visible when no video is playing) */
+    .forest-backdrop {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 70% 18%, rgba(255, 224, 130, 0.35), transparent 35%),
+        linear-gradient(180deg, #2d6a78 0%, #3d8b6b 48%, #225438 50%, #143622 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .sun-orb {
+      position: absolute;
+      top: 8%;
+      right: 14%;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7c2 20%, #ffd166 70%, transparent 100%);
+      box-shadow: 0 0 40px rgba(255, 210, 100, 0.7);
+      pointer-events: none;
+    }
+
+    .stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--fern), var(--amber));
-      transition: width 0.25s ease;
+      object-fit: cover;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
     }
 
-    .bone-box {
-      background: #081410;
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      padding: 9px;
-      max-height: 130px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.77rem;
-      color: var(--fern);
-      white-space: pre-line;
+    .stage-video.active {
+      opacity: 1;
+    }
+
+    /* Character / Buddy Display on Stage (Non-blocking lower-center) */
+    .stage-buddy-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 3%;
+    }
+
+    .buddy-card {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+
+    .buddy-card.bounce {
+      animation: buddyHop 0.6s ease;
+    }
+
+    @keyframes buddyHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-18px) scale(1.05); }
+      70% { transform: translateY(-6px) scale(0.98); }
+    }
+
+    .buddy-avatar {
+      width: clamp(92px, 14vw, 155px);
+      height: clamp(92px, 14vw, 155px);
+      border-radius: 28px;
+      border: 3px solid var(--gold);
+      background: rgba(16, 33, 25, 0.78);
+      display: grid;
+      place-items: center;
+      font-size: clamp(2.6rem, 5vw, 4.4rem);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      position: relative;
+    }
+
+    .buddy-accessory-tag {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: var(--gold);
+      color: #231703;
+      font-size: 1.15rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 2px solid #fff5cc;
+    }
+
+    .buddy-nameplate {
+      background: rgba(12, 24, 18, 0.88);
+      border: 1.5px solid rgba(245, 194, 73, 0.6);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* Non-Blocking Floating Overlays */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 16px;
+    }
+
+    .floating-card {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+
+    .top-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 680px);
+      text-align: center;
+    }
+
+    .top-banner h1 {
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .top-banner p {
+      font-size: clamp(0.85rem, 1.4vw, 1rem);
+      color: var(--text);
+    }
+
+    .center-stack {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 520px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
       margin-top: 8px;
     }
 
+    .corner-left {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      max-width: 270px;
+    }
+
+    .corner-right {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      max-width: 270px;
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(54px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .grade-tile {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(180deg, #2d5542 0%, #183024 100%);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .grade-tile.active,
+    .grade-tile:hover {
+      background: var(--gold);
+      color: #211502;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 8px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .option-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid rgba(245, 194, 73, 0.65);
+      background: rgba(27, 52, 40, 0.95);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .option-btn:hover {
+      border-color: var(--gold);
+      background: rgba(245, 194, 73, 0.2);
+    }
+
+    .feedback-pill {
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Quick Subject & Mode Strip Below Stage */
+    .quick-dock {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel-bg);
+      border: 1.5px solid rgba(245, 194, 73, 0.4);
+      border-radius: 18px;
+      padding: 10px 14px;
+    }
+
+    .dock-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-chip {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Admin Modal */
     .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(4, 10, 8, 0.78);
-      display: none;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
 
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--amber);
-      color: #141712;
-      font-weight: 800;
-      padding: 10px 15px;
-      border-radius: 10px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 60;
+    .modal-backdrop.open {
+      display: flex;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-box {
+      width: min(100%, 680px);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #12241c;
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.88rem;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    input[type="email"],
+    select {
+      background: #0b1712;
+      color: var(--text);
+      border: 1.5px solid rgba(245, 194, 73, 0.5);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
-  <script src="https://cdn.babylonjs.com/babylon.js"></script>
-  <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img src="./logo.png" alt="DinoNest Labs Logo" class="brand-logo" onerror="this.style.display='none'" />
-      <div>
-        <h1>DinoNest Labs</h1>
-        <small>K–8 Jurassic Learning &amp; Dino Companion Studio</small>
-      </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand" onclick="goHome()">
+      <span>🦕</span>
+      <span>DinoNest Labs</span>
     </div>
-    <div class="header-right">
-      <div class="stats-bar">
-        <span class="pill" id="hudGrade">Grade: K</span>
-        <span class="pill" id="hudSkillLvl">Skill Tier: 1</span>
-        <span class="pill" id="hudXp">XP: 0</span>
-        <span class="pill" id="hudAmber">Amber: 50</span>
+
+    <div class="top-controls">
+      <span class="status-chip" id="hudGradeBadge">Grade: K</span>
+      <span class="status-chip" id="hudSubjectBadge">Subject: Math</span>
+      <span class="status-chip" id="hudStarsBadge">⭐ 0</span>
+
+      <button class="pill-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound ON</button>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.85" title="Volume" onchange="setVolume(this.value)" style="width:72px;" />
+
+      <button class="pill-btn" onclick="openAdminModal()">🔐 Admin</button>
+
+      <!-- HAMBURGER DROPDOWN MENU -->
+      <div class="menu-wrapper">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open Menu" onclick="toggleMenu()">☰</button>
+        <nav class="dropdown-menu" id="dropdownMenu">
+          <div class="menu-section-label">Stage</div>
+          <button class="menu-item" onclick="navigateTo('home')">🏠 Welcome Stage</button>
+          <button class="menu-item" onclick="navigateTo('grade')">🎓 Grade Selector (K–8)</button>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">Learning Subjects</div>
+          <button class="menu-item" onclick="selectSubject('Math')">🔢 Math</button>
+          <button class="menu-item" onclick="selectSubject('Reading & Comprehension')">📖 Reading & Comprehension</button>
+          <button class="menu-item" onclick="selectSubject('Science')">🔬 Science</button>
+          <button class="menu-item" onclick="selectSubject('Social Studies')">🌍 Social Studies</button>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">Dino Zones</div>
+          <button class="menu-item" onclick="navigateTo('games')">🕹️ Games</button>
+          <button class="menu-item" onclick="navigateTo('storyboard')">🎬 Story Board</button>
+          <button class="menu-item" onclick="navigateTo('calming')">🌿 Calming Nest</button>
+          <button class="menu-item" onclick="navigateTo('builder')">🛠️ Dino Builder</button>
+          <button class="menu-item" onclick="navigateTo('accessories')">🎒 Accessories</button>
+          <button class="menu-item" onclick="navigateTo('birthday')">🎂 Birthday Party</button>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">Grown-Ups</div>
+          <button class="menu-item" onclick="navigateTo('parent')">👨‍👩‍👧 Grown-Ups & Pass</button>
+        </nav>
       </div>
-      <button class="btn secondary" id="btnAdminGate" type="button">🔐 Admin</button>
     </div>
   </header>
 
-  <nav class="tabs" id="mainTabs">
-    <button class="tab-btn active" data-tab="learn" type="button">📚 Skill Studio</button>
-    <button class="tab-btn" data-tab="games" type="button">🎮 12 Interactive Games</button>
-    <button class="tab-btn" data-tab="nest" type="button">🥚 Dino Nest &amp; Crew</button>
-    <button class="tab-btn" data-tab="accessories" type="button">🎒 Accessories</button>
-    <button class="tab-btn" data-tab="calm" type="button">🌿 Calm &amp; Music</button>
-    <button class="tab-btn" data-tab="parent" type="button">📊 Parents</button>
-    <button class="tab-btn" data-tab="admin" id="adminTabBtn" style="display:none;" type="button">🛠️ Rig &amp; Music Admin</button>
-  </nav>
+  <!-- MAIN 16:9 INTERACTIVE STAGE -->
+  <main class="stage-shell" id="stageShell" onclick="spawnStageSparkle(event)">
+    <div class="forest-backdrop">
+      <div class="sun-orb"></div>
+    </div>
 
-  <main class="main-grid">
-    <section class="panel">
-      <div class="stage-wrap">
-        <canvas id="valleyBackdropCanvas"></canvas>
-        <canvas id="babylonCanvas"></canvas>
-        <div class="stage-hud">
-          <span id="stageStatus">Level on platform • Tap or step left/right!</span>
-          <span id="stageDinoName" style="color:var(--amber); font-weight:700;">Pip</span>
+    <!-- Dual Video Layers for Smooth Action Transitions -->
+    <video id="videoA" class="stage-video active" playsinline></video>
+    <video id="videoB" class="stage-video" playsinline></video>
+
+    <!-- Interactive Character Buddy on Stage -->
+    <div class="stage-buddy-layer">
+      <div class="buddy-card" id="buddyCard" onclick="event.stopPropagation(); petBuddy()">
+        <div class="buddy-avatar" id="buddyAvatar">
+          <span id="buddyEmoji">🦕</span>
+          <span class="buddy-accessory-tag" id="buddyAccessory">🧣</span>
         </div>
+        <div class="buddy-nameplate" id="buddyNameplate">Trixie • Tap to Cheer!</div>
       </div>
+    </div>
 
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h3 id="companionHeading">Pip • Jurassic Companion</h3>
-          <span id="companionMoodPill" class="pill" style="font-size:0.75rem;">Calm &amp; Level</span>
-        </div>
-        <p id="companionReply" style="margin-top:6px; color:var(--text);">"I stay right on the platform with you—step left or right, ask for a hint, or solve a challenge!"</p>
-        <p id="equippedSummary" style="margin-top:6px; font-size:0.8rem; color:var(--fern);">Equipped: Explorer Scarf &amp; Trail Pack</p>
-        <div class="btn-row" style="margin-top:10px;">
-          <button class="btn secondary" id="btnStepLeft" type="button">◀ Step Left</button>
-          <button class="btn secondary" id="btnStepRight" type="button">Step Right ▶</button>
-          <button class="btn" id="btnPetDino" type="button">💚 Cheer</button>
-          <button class="btn sky" id="btnHintDino" type="button">💡 Hint</button>
-        </div>
-      </div>
-    </section>
+    <!-- Non-Blocking Floating UI Overlay Layer -->
+    <div class="overlay-layer" id="overlayLayer" onclick="event.stopPropagation()">
 
-    <section class="panel">
-      <div class="view-pane active" id="view-learn">
-        <div class="card">
-          <h3>Jurassic Skill Path (4 Subjects • Grades K–8)</h3>
-          <p>Build mastery step-by-step. Right answers auto-advance to the next question; missed answers offer a clear hint and adapt practice.</p>
-          <div class="grid-2" style="margin-top:10px;">
-            <div>
-              <label for="subjectSelect">Study Area</label>
-              <select id="subjectSelect">
-                <option value="math">Math • Numbers &amp; Patterns</option>
-                <option value="reading">Reading • Phonics, Words &amp; Meaning</option>
-                <option value="science">Science • Fossils, Earth &amp; Nature</option>
-                <option value="social">Social Studies • Maps, Trade &amp; Civics</option>
-              </select>
-            </div>
-            <div>
-              <label for="gradeSelect">Grade Level</label>
-              <select id="gradeSelect">
-                <option value="0">Kindergarten (K)</option>
-                <option value="1">Grade 1</option>
-                <option value="2">Grade 2</option>
-                <option value="3">Grade 3</option>
-                <option value="4">Grade 4</option>
-                <option value="5">Grade 5</option>
-                <option value="6">Grade 6</option>
-                <option value="7">Grade 7</option>
-                <option value="8">Grade 8</option>
-              </select>
-            </div>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="skillBar"></div>
-          </div>
-          <p id="skillProgressLabel" style="margin-top:6px; font-size:0.82rem; color:var(--amber); font-weight:700;"></p>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:6px;">
-            <strong id="qHeader" style="color:var(--fern);">MATH • Grade K</strong>
-            <span id="qStreakTag" style="font-size:0.82rem; color:var(--muted);">Streak: 0</span>
-          </div>
-          <p id="qText" style="font-size:1.05rem; color:var(--text); margin-bottom:10px;"></p>
-          <div id="qOptions" style="display:flex; flex-direction:column; gap:8px;"></div>
-          <div id="qMsg" style="margin-top:10px; font-size:0.88rem; color:var(--amber); font-weight:700;"></div>
-        </div>
-      </div>
-
-      <div class="view-pane" id="view-games">
-        <div class="card">
-          <h3>12 Hands-On Mini-Games</h3>
-          <p>Every game is interactive—ring Pop-It chimes, draw on an Etch-a-Sketch board, rake Zen sand, collect from the Star Jar, or build a phonetic Jurassic story.</p>
-          <div class="grid-3" id="miniGameButtons" style="margin-top:10px;"></div>
-        </div>
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <h3 id="activeGameTitle">1. Star Jar</h3>
-            <button class="btn amber" id="btnRewardGame" type="button">Collect +10 Amber</button>
-          </div>
-          <p id="activeGameHelp" style="margin-top:4px;"></p>
-          <div id="activeGameMount" style="margin-top:12px;"></div>
-        </div>
-      </div>
-
-      <div class="view-pane" id="view-nest">
-        <div class="card">
-          <h3>Dino Nest &amp; Companion Crew</h3>
-          <p id="nestHeartsLabel" style="color:var(--fern); font-weight:700;">Nest Bond: 0 Hearts</p>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnIncubateEgg" type="button">Incubate Egg (25 Amber)</button>
-            <button class="btn" id="btnHatchEgg" type="button" disabled>Hatch Dino Friend</button>
-          </div>
-        </div>
-        <div class="grid-2" id="crewCards"></div>
-      </div>
-
-      <div class="view-pane" id="view-accessories">
-        <div class="card">
-          <h3>Jurassic Accessories</h3>
-          <p>Equip gear your dino wears across the nest, learning studio, and mini-games.</p>
-          <button class="btn amber" id="btnUnlockAcc" style="margin-top:10px;" type="button">Unlock New Gear (15 Amber)</button>
-        </div>
-        <div class="grid-3" id="accessoriesCards"></div>
-      </div>
-
-      <div class="view-pane" id="view-calm">
-        <div class="card">
-          <h3>Coping Skills &amp; Calming Music Library</h3>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn secondary" data-coping="breathe" type="button">🌬️ 4-4-4 Calm Breath</button>
-            <button class="btn secondary" data-coping="ground" type="button">✋ 5-4-3-2-1 Grounding</button>
-            <button class="btn secondary" data-coping="chime" type="button">🔔 Soft Bell Pulse</button>
-          </div>
-          <p id="copingOutput" style="margin-top:10px; color:var(--fern); font-weight:700;"></p>
-        </div>
-        <div class="card">
-          <h3>Sensory Music Tracks (Managed in Admin)</h3>
-          <div id="musicTracksList" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;"></div>
-          <audio id="sensoryAudioPlayer" controls style="width:100%; margin-top:10px; display:none;"></audio>
-        </div>
-      </div>
-
-      <div class="view-pane" id="view-parent">
-        <div class="card">
-          <h3>Parents Progress Dashboard</h3>
-          <textarea id="parentReportBox" rows="8" readonly style="margin-top:8px;"></textarea>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnAdvanceGrade" type="button">Advance Grade (+1)</button>
-            <button class="btn secondary" id="btnRefreshParent" type="button">Refresh Report</button>
+      <!-- 1. WELCOME VIEW -->
+      <div id="view-home">
+        <div class="floating-card top-banner">
+          <h1>Welcome to DinoNest Labs!</h1>
+          <p>Explore K–8 adventures with Trixie, Pip, and our Jurassic friends.</p>
+          <div class="choice-row">
+            <button class="pill-btn gold" onclick="startAdventure()">Let's Go! 🦕</button>
+            <button class="pill-btn green" onclick="selectSubject('Math')">Start Learning</button>
           </div>
         </div>
       </div>
 
-      <div class="view-pane" id="view-admin">
-        <div class="card">
-          <h3>GLB Dino Upload, Selection &amp; Bone Assignment</h3>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              <label for="adminTargetDinoSelect">Dino You Are Working On</label>
-              <select id="adminTargetDinoSelect"></select>
-            </div>
-            <div>
-              <label for="adminUploadGlbInput">Upload .GLB Model for Selected Dino</label>
-              <input type="file" id="adminUploadGlbInput" accept=".glb,.gltf" />
-            </div>
-          </div>
-
-          <div class="btn-row" style="margin-top:10px;">
-            <select id="boneSelect" style="flex:1; min-width:180px;"></select>
-            <button class="btn sky" id="btnNudgeX" type="button">Nudge X</button>
-            <button class="btn sky" id="btnNudgeY" type="button">Nudge Y</button>
-            <button class="btn secondary" id="btnResetBones" type="button">Reset Pose</button>
-          </div>
-
-          <div class="bone-box" id="boneDump">Select a dino and upload a .glb file to inspect its skeleton bones &amp; nodes.</div>
-          <div class="grid-2" id="limbRoleAssignGrid" style="margin-top:10px;"></div>
-
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn amber" id="btnSaveBoneRoles" type="button">Save Bone Assignments for Dino</button>
-            <button class="btn" id="btnTestBoneAnim" type="button">Test Dino Leap</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Add Calming Sensory Music Track</h3>
-          <div class="grid-2" style="margin-top:8px;">
-            <input type="text" id="newTrackTitle" placeholder="Track Name (e.g. Rainforest Chimes)" />
-            <input type="url" id="newTrackUrl" placeholder="Audio URL (.mp3 / .ogg / .wav)" />
-          </div>
-          <div class="btn-row" style="margin-top:10px;">
-            <button class="btn" id="btnAddMusicTrack" type="button">Add Track to Library</button>
-            <button class="btn secondary" id="btnLockAdmin" type="button">Lock Admin</button>
+      <!-- 2. WHO IS EXPLORING VIEW -->
+      <div id="view-who" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>Who is exploring today?</h2>
+          <div class="choice-row">
+            <button class="pill-btn gold" onclick="chooseExplorer('Kid')">🧒 Kid Explorer</button>
+            <button class="pill-btn" onclick="chooseExplorer('Parent')">👨‍👩‍👧 Parent</button>
+            <button class="pill-btn green" onclick="chooseExplorer('Both')">🌟 Both Together</button>
           </div>
         </div>
       </div>
-    </section>
+
+      <!-- 3. PARENT INVITE VIEW -->
+      <div id="view-parent-invite" class="hidden">
+        <div class="floating-card top-banner">
+          <h2>Want a grown-up nearby?</h2>
+          <p>Invite a parent or jump right into your adventure!</p>
+        </div>
+        <div class="floating-card corner-left">
+          <button class="pill-btn green" onclick="navigateTo('grade')">Let's Continue →</button>
+        </div>
+        <div class="floating-card corner-right">
+          <button class="pill-btn gold" onclick="startParentWait()">Wait Here, I'll Get My Parent</button>
+        </div>
+      </div>
+
+      <!-- 4. GRADE SELECTOR (K–8) -->
+      <div id="view-grade" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>Pick Your Grade Level (K–8)</h2>
+          <div class="grade-grid" id="gradeGrid"></div>
+          <div class="choice-row">
+            <button class="pill-btn green" onclick="selectSubject(currentSubject)">Continue to Questions →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SUBJECT CHALLENGE VIEW -->
+      <div id="view-question" class="hidden">
+        <div class="floating-card center-stack">
+          <div style="font-size:0.82rem; color:var(--gold); font-weight:800;" id="qMeta">MATH • GRADE K</div>
+          <h2 id="qPrompt">Loading question...</h2>
+          <div class="options-grid" id="qOptions"></div>
+          <div class="choice-row">
+            <button class="pill-btn" onclick="showHint()">💡 Hint</button>
+            <button class="pill-btn green" onclick="nextQuestion()">Next Question →</button>
+          </div>
+          <div class="feedback-pill hidden" id="qFeedback"></div>
+        </div>
+      </div>
+
+      <!-- 6. GAMES VIEW -->
+      <div id="view-games" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>🕹️ Amber Gem Hunt</h2>
+          <p>Tap Trixie or click glowing gems to collect amber points!</p>
+          <div class="choice-row">
+            <button class="pill-btn gold" onclick="collectGem()">💎 Collect Amber Gem (+10 ⭐)</button>
+            <button class="pill-btn green" onclick="selectSubject(currentSubject)">Back to Subjects</button>
+          </div>
+          <div class="feedback-pill" id="gameStatus">Gems collected this session: 0</div>
+        </div>
+      </div>
+
+      <!-- 7. STORY BOARD VIEW -->
+      <div id="view-storyboard" class="hidden">
+        <div class="floating-card center-stack">
+          <h2 id="storyTitle">🎬 Chapter 1: Sunlit Clearing</h2>
+          <p id="storyText">Trixie discovers a glowing amber stone near the fern grove and wonders what secrets wait inside DinoNest Labs.</p>
+          <div class="choice-row">
+            <button class="pill-btn" onclick="cycleStory(-1)">← Prev Scene</button>
+            <button class="pill-btn gold" onclick="cycleStory(1)">Next Scene →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. CALMING NEST VIEW -->
+      <div id="view-calming" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>🌿 Calming Nest</h2>
+          <p id="breathInstruction">Breathe in slowly... 4 seconds</p>
+          <div class="choice-row">
+            <button class="pill-btn green" onclick="toggleBreathing()">🌬️ Start / Pause Calm Breathing</button>
+            <button class="pill-btn" onclick="goHome()">Back to Stage</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. DINO BUILDER VIEW -->
+      <div id="view-builder" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>🛠️ Dino Builder</h2>
+          <p>Pick your favorite dinosaur buddy for the stage:</p>
+          <div class="choice-row" id="dinoPickerRow"></div>
+        </div>
+      </div>
+
+      <!-- 10. ACCESSORIES VIEW -->
+      <div id="view-accessories" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>🎒 Dino Accessories</h2>
+          <p>Choose an item for your dinosaur buddy:</p>
+          <div class="choice-row" id="accessoryPickerRow"></div>
+        </div>
+      </div>
+
+      <!-- 11. BIRTHDAY PARTY VIEW -->
+      <div id="view-birthday" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>🎂 Dino Birthday Party</h2>
+          <p id="birthdayMessage">Checking birthday celebration status...</p>
+          <div class="choice-row">
+            <button class="pill-btn gold" onclick="celebrateBirthday(true)">🎉 Celebrate Now!</button>
+            <button class="pill-btn" onclick="goHome()">Home</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. GROWN-UPS / PASS VIEW -->
+      <div id="view-parent" class="hidden">
+        <div class="floating-card center-stack">
+          <h2>👨‍👩‍👧 Grown-Ups & Explorer Pass</h2>
+          <p>Healthy habit tip: short 15–20 minute learning sessions with breaks.</p>
+          <div class="choice-row">
+            <input type="text" id="explorerNameInput" placeholder="Explorer Name" />
+            <input type="email" id="parentEmailInput" placeholder="Parent Email (optional)" />
+            <select id="birthdayMonthInput">
+              <option value="">Birthday Month</option>
+              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+            </select>
+            <button class="pill-btn green" onclick="saveExplorerPass()">Save Pass</button>
+          </div>
+          <div class="feedback-pill hidden" id="passSavedMsg"></div>
+        </div>
+      </div>
+
+    </div>
   </main>
 
-  <div class="modal-backdrop" id="adminPassModal">
-    <form class="card" id="adminPassForm" style="max-width:360px; width:100%;">
-      <input type="text" name="username" autocomplete="username" value="admin" style="display:none;" aria-hidden="true" />
-      <h3>Administrator Login</h3>
-      <p style="margin-bottom:10px;">Enter admin passcode (<code style="color:var(--amber);">dino-admin</code>) to access per-dino GLB bone mapping and the music library.</p>
-      <input type="password" id="adminPassInput" autocomplete="current-password" placeholder="Passcode" style="margin-bottom:10px;" />
-      <div class="btn-row">
-        <button class="btn amber" type="submit">Unlock</button>
-        <button class="btn secondary" id="btnClosePassModal" type="button">Cancel</button>
+  <!-- QUICK DOCK BELOW STAGE -->
+  <section class="quick-dock">
+    <div class="dock-group">
+      <button class="pill-btn" onclick="selectSubject('Math')">🔢 Math</button>
+      <button class="pill-btn" onclick="selectSubject('Reading & Comprehension')">📖 Reading</button>
+      <button class="pill-btn" onclick="selectSubject('Science')">🔬 Science</button>
+      <button class="pill-btn" onclick="selectSubject('Social Studies')">🌍 Social Studies</button>
+    </div>
+    <div class="dock-group">
+      <button class="pill-btn" onclick="navigateTo('games')">🕹️ Games</button>
+      <button class="pill-btn" onclick="navigateTo('storyboard')">🎬 Story</button>
+      <button class="pill-btn" onclick="navigateTo('calming')">🌿 Calm</button>
+      <button class="pill-btn" onclick="navigateTo('builder')">🛠️ Builder</button>
+      <button class="pill-btn" onclick="navigateTo('accessories')">🎒 Gear</button>
+      <button class="pill-btn gold" onclick="navigateTo('birthday')">🎂 Birthday</button>
+    </div>
+  </section>
+
+  <!-- PASSWORD-PROTECTED ADMIN MODAL -->
+  <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this)closeAdminModal()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔐 DinoNest Administrator Vault</h3>
+        <button class="pill-btn" onclick="closeAdminModal()">✕ Close</button>
       </div>
-    </form>
+
+      <div id="adminLoginBox">
+        <p style="margin-bottom:10px; color:var(--muted);">Enter administrator passphrase to attach local .MP4 clips for testing:</p>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="adminPassInput" placeholder="Passphrase (dinonest2026)" />
+          <button class="pill-btn gold" onclick="unlockAdmin()">Unlock</button>
+        </div>
+        <p id="adminError" style="color:var(--danger); font-size:0.85rem; margin-top:8px;"></p>
+      </div>
+
+      <div id="adminPanelBox" class="hidden">
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+          Tip: You can also place exported 16:9 files directly inside a <code>clips/</code> folder next to <code>index.html</code>.
+        </p>
+        <div id="clipSlotList"></div>
+      </div>
+    </div>
   </div>
 
-  <div class="toast" id="toast"></div>
-
   <script>
-    (function runValleyBackdrop() {
-      const cvs = document.getElementById("valleyBackdropCanvas");
-      if (!cvs) return;
-      const ctx = cvs.getContext("2d");
-      if (!ctx) return;
+    const ADMIN_PASS = "dinonest2026";
+    const GRADES = ["K", "1", "2", "3", "4", "5", "6", "7", "8"];
 
-      const sparks = Array.from({ length: 18 }, (_, i) => ({
-        x: ((i * 67) % 100) / 100,
-        y: 0.25 + (((i * 37) % 55) / 100),
-        r: 1.8 + (i % 3) * 0.8,
-        speed: 0.16 + (i % 4) * 0.04,
-        phase: i * 0.9
-      }));
+    const DINOS = [
+      { name: "Trixie", emoji: "🦕", clip: "clips/01_welcome.mp4" },
+      { name: "Pip", emoji: "🦖", clip: "clips/11_new_dino_unlocked.mp4" },
+      { name: "Bram", emoji: "🦒", clip: "clips/05_show_around.mp4" },
+      { name: "Sunny", emoji: "🌟", clip: "clips/10_right_answer_celebrate.mp4" },
+      { name: "Astra", emoji: "🎉", clip: "clips/19_birthday_celebration.mp4" }
+    ];
 
-      function resize() {
-        const rect = cvs.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cvs.width = Math.max(1, Math.floor(rect.width * dpr));
-        cvs.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const ACCESSORIES = [
+      { label: "Scarf 🧣", icon: "🧣" },
+      { label: "Crown 👑", icon: "👑" },
+      { label: "Party Hat 🥳", icon: "🥳" },
+      { label: "Compass 🧭", icon: "🧭" },
+      { label: "None", icon: "" }
+    ];
+
+    const CLIPS = {
+      welcome: "clips/01_welcome.mp4",
+      who: "clips/02_who_is_here.mp4",
+      parentInvite: "clips/03_parent_invite.mp4",
+      waitingParent: "clips/04_waiting_parent_loop.mp4",
+      tour: "clips/05_show_around.mp4",
+      grade: "clips/06_ask_grade.mp4",
+      idle: "clips/07_idle_tail_wag_loop.mp4",
+      question: "clips/08_question_ask.mp4",
+      hint: "clips/09_hint_ask.mp4",
+      right: "clips/10_right_answer_celebrate.mp4",
+      unlock: "clips/11_new_dino_unlocked.mp4",
+      wrong: "clips/13_wrong_answer_try_again.mp4",
+      coach: "clips/14_coach_explanation.mp4",
+      builder: "clips/15_dino_maker.mp4",
+      habits: "clips/16_healthy_habits.mp4",
+      pass: "clips/17_registration_parent_email.mp4",
+      birthday: "clips/19_birthday_celebration.mp4",
+      math: "clips/20_subject_math.mp4",
+      reading: "clips/21_subject_reading.mp4",
+      science: "clips/22_subject_science.mp4",
+      social: "clips/23_subject_social_studies.mp4",
+      games: "clips/24_mode_games.mp4",
+      storyboard: "clips/25_mode_storyboard.mp4",
+      calming: "clips/26_mode_calming_nest.mp4",
+      accessories: "clips/27_mode_accessories.mp4"
+    };
+
+    const QUESTION_BANK = {
+      "Math": [
+        { q: "Trixie finds 3 amber gems and Pip finds 2 more. How many gems in all?", options: ["4", "5", "6", "7"], answer: "5", hint: "Count 3, then count 2 more: 4, 5!" },
+        { q: "What is 12 + 8?", options: ["18", "20", "22", "24"], answer: "20", hint: "Add the tens (10) and ones (2 + 8 = 10)." },
+        { q: "If a triangle has 3 sides, how many sides do 4 triangles have?", options: ["9", "10", "12", "15"], answer: "12", hint: "Multiply 4 × 3." }
+      ],
+      "Reading & Comprehension": [
+        { q: "Trixie peered behind the giant fern and spotted a shiny clue. What does 'peered' mean?", options: ["Looked closely", "Jumped high", "Fall asleep", "Roared loudly"], answer: "Looked closely", hint: "Think about looking carefully to find a hidden clue." },
+        { q: "Which sentence uses a question mark correctly?", options: ["Where is Pip going.", "What is inside the nest?", "Look at the sky!", "We found a fossil."], answer: "What is inside the nest?", hint: "Questions ask something and end with '?'." }
+      ],
+      "Science": [
+        { q: "What do plants need along with sunlight and water to make food?", options: ["Carbon dioxide", "Sand", "Plastic", "Snow"], answer: "Carbon dioxide", hint: "Plants take in a gas from the air through tiny leaf pores." },
+        { q: "Which state of matter takes the shape of its container while keeping its volume?", options: ["Solid", "Liquid", "Gas", "Ice"], answer: "Liquid", hint: "Think of water poured into a cup." }
+      ],
+      "Social Studies": [
+        { q: "What does a map key (legend) help you do?", options: ["Read map symbols", "Bake a cake", "Measure time", "Tune a guitar"], answer: "Read map symbols", hint: "It explains what icons like trails, rivers, or stars stand for." },
+        { q: "Working together to share tasks in a community is called:", options: ["Cooperation", "Hibernation", "Evaporation", "Friction"], answer: "Cooperation", hint: "Teamwork helps everyone succeed together." }
+      ]
+    };
+
+    const STORY_CHAPTERS = [
+      { title: "Chapter 1: Sunlit Clearing", text: "Trixie wakes up in the Jurassic clearing as golden morning rays light up the ferns." },
+      { title: "Chapter 2: The Amber Trail", text: "Pip spots glowing amber footprints leading toward four learning arches: Math, Reading, Science, and Social Studies." },
+      { title: "Chapter 3: Friends Together", text: "Every puzzle solved brings new ideas, calm moments in the nest, and celebrations with dino friends." }
+    ];
+
+    let currentGrade = "K";
+    let currentSubject = "Math";
+    let currentQIndex = 0;
+    let currentStoryIndex = 0;
+    let stars = 0;
+    let gems = 0;
+    let soundEnabled = true;
+    let activeVideoIdx = 0;
+    let breathTimer = null;
+    let breathStep = 0;
+    let explorerProfile = { name: "", email: "", birthdayMonth: "" };
+
+    const views = [
+      "home", "who", "parent-invite", "grade", "question",
+      "games", "storyboard", "calming", "builder", "accessories",
+      "birthday", "parent"
+    ];
+
+    function init() {
+      const grid = document.getElementById("gradeGrid");
+      GRADES.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.className = "grade-tile" + (g === currentGrade ? " active" : "");
+        btn.textContent = g === "K" ? "K" : `Gr ${g}`;
+        btn.onclick = () => setGrade(g);
+        grid.appendChild(btn);
+      });
+
+      const dinoRow = document.getElementById("dinoPickerRow");
+      DINOS.forEach((d) => {
+        const b = document.createElement("button");
+        b.className = "pill-btn";
+        b.textContent = `${d.emoji} ${d.name}`;
+        b.onclick = () => pickDino(d);
+        dinoRow.appendChild(b);
+      });
+
+      const accRow = document.getElementById("accessoryPickerRow");
+      ACCESSORIES.forEach((a) => {
+        const b = document.createElement("button");
+        b.className = "pill-btn";
+        b.textContent = a.label;
+        b.onclick = () => pickAccessory(a.icon);
+        accRow.appendChild(b);
+      });
+
+      buildAdminSlots();
+      updateHud();
+      showView("home");
+      playClip(CLIPS.welcome, false);
+    }
+
+    function updateHud() {
+      document.getElementById("hudGradeBadge").textContent = `Grade: ${currentGrade}`;
+      document.getElementById("hudSubjectBadge").textContent = `Subject: ${currentSubject}`;
+      document.getElementById("hudStarsBadge").textContent = `⭐ ${stars}`;
+    }
+
+    function showView(name) {
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function toggleMenu() {
+      document.getElementById("dropdownMenu").classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.querySelector(".menu-wrapper");
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById("dropdownMenu").classList.remove("open");
       }
+    });
 
-      resize();
-      window.addEventListener("resize", resize);
+    function playClip(src, loop = false) {
+      const vids = [document.getElementById("videoA"), document.getElementById("videoB")];
+      const nextIdx = activeVideoIdx === 0 ? 1 : 0;
+      const currentVid = vids[activeVideoIdx];
+      const nextVid = vids[nextIdx];
 
-      const t0 = performance.now();
-      function frame(now) {
-        const t = (now - t0) * 0.001;
-        const w = cvs.clientWidth || 500;
-        const h = cvs.clientHeight || 330;
+      nextVid.src = src;
+      nextVid.loop = loop;
+      nextVid.muted = !soundEnabled;
+      nextVid.volume = parseFloat(document.getElementById("volumeSlider").value);
 
-        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-        sky.addColorStop(0, "#1f3b54");
-        sky.addColorStop(0.55, "#5a6d7c");
-        sky.addColorStop(1, "#f2b263");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, h);
+      nextVid.oncanplay = () => {
+        nextVid.oncanplay = null;
+        nextVid.classList.add("active");
+        currentVid.classList.remove("active");
+        activeVideoIdx = nextIdx;
+        nextVid.play().catch(() => {});
+      };
 
-        const sunX = w * 0.74;
-        const sunY = h * 0.34;
-        const glow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 85);
-        glow.addColorStop(0, "rgba(255, 238, 186, 0.92)");
-        glow.addColorStop(0.5, "rgba(245, 176, 65, 0.38)");
-        glow.addColorStop(1, "rgba(245, 176, 65, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 85, 0, Math.PI * 2);
-        ctx.fill();
+      nextVid.onerror = () => {
+        nextVid.classList.remove("active");
+      };
+    }
 
-        ctx.fillStyle = "#394b5c";
-        ctx.beginPath();
-        ctx.moveTo(w * 0.56, h * 0.62);
-        ctx.lineTo(w * 0.72, h * 0.38);
-        ctx.lineTo(w * 0.80, h * 0.38);
-        ctx.lineTo(w * 0.96, h * 0.62);
-        ctx.closePath();
-        ctx.fill();
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+      [document.getElementById("videoA"), document.getElementById("videoB")].forEach((v) => {
+        v.muted = !soundEnabled;
+      });
+    }
 
-        ctx.fillStyle = "#296956";
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.65);
-        ctx.quadraticCurveTo(w * 0.32, h * 0.52, w * 0.65, h * 0.63);
-        ctx.quadraticCurveTo(w * 0.85, h * 0.69, w, h * 0.58);
-        ctx.lineTo(w, h);
-        ctx.lineTo(0, h);
-        ctx.closePath();
-        ctx.fill();
+    function setVolume(val) {
+      const num = parseFloat(val);
+      [document.getElementById("videoA"), document.getElementById("videoB")].forEach((v) => {
+        v.volume = num;
+      });
+    }
 
-        const turf = ctx.createLinearGradient(0, h * 0.65, 0, h);
-        turf.addColorStop(0, "#388a68");
-        turf.addColorStop(1, "#122b21");
-        ctx.fillStyle = turf;
-        ctx.fillRect(0, h * 0.66, w, h * 0.34);
+    function goHome() {
+      document.getElementById("dropdownMenu").classList.remove("open");
+      showView("home");
+      playClip(CLIPS.welcome, false);
+    }
 
-        const sway = Math.sin(t * 1.8) * 5;
-        ctx.strokeStyle = "#6ce5b1";
-        ctx.lineWidth = 3;
-        ctx.lineCap = "round";
-        [w * 0.08, w * 0.92].forEach((fx, idx) => {
-          const dir = idx === 0 ? 1 : -1;
-          for (let k = -1; k <= 1; k++) {
-            ctx.beginPath();
-            ctx.moveTo(fx, h * 0.82);
-            ctx.quadraticCurveTo(fx + k * 8 * dir + sway * 0.4, h * 0.66, fx + k * 14 * dir + sway, h * 0.56);
-            ctx.stroke();
-          }
-        });
+    function startAdventure() {
+      showView("who");
+      playClip(CLIPS.who, false);
+    }
 
-        sparks.forEach((s) => {
-          const sx = ((s.x + Math.sin(t * s.speed + s.phase) * 0.04) % 1) * w;
-          const sy = ((s.y - ((t * s.speed * 0.2 + s.phase) % 0.42) + 0.42) % 1) * h;
-          const alpha = 0.4 + 0.45 * Math.sin(t * 3.0 + s.phase);
-          ctx.fillStyle = `rgba(255, 226, 112, ${alpha})`;
-          ctx.beginPath();
-          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        requestAnimationFrame(frame);
+    function chooseExplorer(who) {
+      if (who === "Parent") {
+        navigateTo("parent");
+      } else {
+        showView("parent-invite");
+        playClip(CLIPS.parentInvite, false);
       }
-      requestAnimationFrame(frame);
-    })();
+    }
+
+    function startParentWait() {
+      showView("grade");
+      playClip(CLIPS.waitingParent, true);
+    }
+
+    function setGrade(g) {
+      currentGrade = g;
+      document.querySelectorAll(".grade-tile").forEach((tile, i) => {
+        tile.classList.toggle("active", GRADES[i] === g);
+      });
+      updateHud();
+    }
+
+    function selectSubject(subj) {
+      currentSubject = subj;
+      currentQIndex = 0;
+      document.getElementById("dropdownMenu").classList.remove("open");
+      updateHud();
+      showView("question");
+      const clipMap = {
+        "Math": CLIPS.math,
+        "Reading & Comprehension": CLIPS.reading,
+        "Science": CLIPS.science,
+        "Social Studies": CLIPS.social
+      };
+      playClip(clipMap[subj] || CLIPS.question, false);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const list = QUESTION_BANK[currentSubject] || QUESTION_BANK.Math;
+      const item = list[currentQIndex % list.length];
+      document.getElementById("qMeta").textContent = `${currentSubject.toUpperCase()} • GRADE ${currentGrade}`;
+      document.getElementById("qPrompt").textContent = item.q;
+      const fb = document.getElementById("qFeedback");
+      fb.classList.add("hidden");
+
+      const opts = document.getElementById("qOptions");
+      opts.innerHTML = "";
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt, item.answer);
+        opts.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(chosen, correct) {
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+      if (chosen === correct) {
+        stars += 5;
+        updateHud();
+        fb.textContent = "🌟 Awesome job! +5 Stars!";
+        hopBuddy();
+        playClip(CLIPS.right, false);
+      } else {
+        fb.textContent = "💛 Good try! Tap Hint or pick another answer.";
+        playClip(CLIPS.wrong, false);
+      }
+    }
+
+    function showHint() {
+      const list = QUESTION_BANK[currentSubject] || QUESTION_BANK.Math;
+      const item = list[currentQIndex % list.length];
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+      fb.textContent = `💡 Hint: ${item.hint}`;
+      playClip(CLIPS.hint, false);
+    }
+
+    function nextQuestion() {
+      currentQIndex += 1;
+      playClip(CLIPS.question, false);
+      renderQuestion();
+    }
+
+    function navigateTo(route) {
+      document.getElementById("dropdownMenu").classList.remove("open");
+      if (route === "home") return goHome();
+      showView(route);
+
+      if (route === "grade") playClip(CLIPS.grade, false);
+      if (route === "games") playClip(CLIPS.games, false);
+      if (route === "storyboard") {
+        playClip(CLIPS.storyboard, false);
+        renderStory();
+      }
+      if (route === "calming") playClip(CLIPS.calming, true);
+      if (route === "builder") playClip(CLIPS.builder, false);
+      if (route === "accessories") playClip(CLIPS.accessories, false);
+      if (route === "parent") playClip(CLIPS.pass, false);
+      if (route === "birthday") checkBirthdayMonth();
+    }
+
+    function collectGem() {
+      gems += 1;
+      stars += 10;
+      updateHud();
+      hopBuddy();
+      document.getElementById("gameStatus").textContent = `Gems collected this session: ${gems} (Total ⭐ ${stars})`;
+      playClip(CLIPS.right, false);
+    }
+
+    function renderStory() {
+      const ch = STORY_CHAPTERS[currentStoryIndex % STORY_CHAPTERS.length];
+      document.getElementById("storyTitle").textContent = `🎬 ${ch.title}`;
+      document.getElementById("storyText").textContent = ch.text;
+    }
+
+    function cycleStory(dir) {
+      currentStoryIndex = (currentStoryIndex + dir + STORY_CHAPTERS.length) % STORY_CHAPTERS.length;
+      renderStory();
+      playClip(CLIPS.storyboard, false);
+    }
+
+    function toggleBreathing() {
+      const label = document.getElementById("breathInstruction");
+      if (breathTimer) {
+        clearInterval(breathTimer);
+        breathTimer = null;
+        label.textContent = "Calm breathing paused. Tap to begin again.";
+        return;
+      }
+      const phases = [
+        "Breathe in slowly... (1, 2, 3, 4)",
+        "Hold gently... (1, 2, 3, 4)",
+        "Breathe out softly... (1, 2, 3, 4)"
+      ];
+      breathStep = 0;
+      label.textContent = phases[0];
+      breathTimer = setInterval(() => {
+        breathStep = (breathStep + 1) % phases.length;
+        label.textContent = phases[breathStep];
+      }, 4000);
+    }
+
+    function pickDino(dino) {
+      document.getElementById("buddyEmoji").textContent = dino.emoji;
+      document.getElementById("buddyNameplate").textContent = `${dino.name} • Tap to Cheer!`;
+      hopBuddy();
+      playClip(dino.clip || CLIPS.unlock, false);
+    }
+
+    function pickAccessory(icon) {
+      document.getElementById("buddyAccessory").textContent = icon;
+      hopBuddy();
+    }
+
+    function checkBirthdayMonth() {
+      const nowMonth = new Date().getMonth() + 1;
+      const savedMonth = parseInt(explorerProfile.birthdayMonth, 10);
+      const msg = document.getElementById("birthdayMessage");
+      if (savedMonth && savedMonth === nowMonth) {
+        celebrateBirthday(true);
+      } else {
+        msg.textContent = "Birthday celebrations unlock during your birthday month—or tap Celebrate Now to preview!";
+      }
+    }
+
+    function celebrateBirthday(force = false) {
+      if (!force) return;
+      const who = explorerProfile.name ? `${explorerProfile.name}` : "Explorer";
+      document.getElementById("birthdayMessage").textContent = `🎂 Happy Birthday, ${who}! Astra and the dinos are cheering for you!`;
+      hopBuddy();
+      playClip(CLIPS.birthday, false);
+    }
+
+    function saveExplorerPass() {
+      explorerProfile.name = document.getElementById("explorerNameInput").value.trim();
+      explorerProfile.email = document.getElementById("parentEmailInput").value.trim();
+      explorerProfile.birthdayMonth = document.getElementById("birthdayMonthInput").value;
+      const msg = document.getElementById("passSavedMsg");
+      msg.classList.remove("hidden");
+      msg.textContent = `Saved Explorer Pass${explorerProfile.name ? ` for ${explorerProfile.name}` : ""}!`;
+    }
+
+    function petBuddy() {
+      stars += 1;
+      updateHud();
+      hopBuddy();
+    }
+
+    function hopBuddy() {
+      const card = document.getElementById("buddyCard");
+      card.classList.remove("bounce");
+      void card.offsetWidth;
+      card.classList.add("bounce");
+    }
+
+    function spawnStageSparkle(e) {
+      const shell = document.getElementById("stageShell");
+      const rect = shell.getBoundingClientRect();
+      const spark = document.createElement("div");
+      spark.textContent = "✨";
+      spark.style.position = "absolute";
+      spark.style.left = `${e.clientX - rect.left}px`;
+      spark.style.top = `${e.clientY - rect.top}px`;
+      spark.style.zIndex = "20";
+      spark.style.pointerEvents = "none";
+      spark.style.transition = "transform 0.6s ease, opacity 0.6s ease";
+      shell.appendChild(spark);
+      requestAnimationFrame(() => {
+        spark.style.transform = "translateY(-28px) scale(1.3)";
+        spark.style.opacity = "0";
+      });
+      setTimeout(() => spark.remove(), 650);
+    }
+
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+    }
+
+    function unlockAdmin() {
+      const val = document.getElementById("adminPassInput").value;
+      if (val === ADMIN_PASS) {
+        document.getElementById("adminLoginBox").classList.add("hidden");
+        document.getElementById("adminPanelBox").classList.remove("hidden");
+        document.getElementById("adminError").textContent = "";
+      } else {
+        document.getElementById("adminError").textContent = "Incorrect passphrase.";
+      }
+    }
+
+    function buildAdminSlots() {
+      const container = document.getElementById("clipSlotList");
+      container.innerHTML = "";
+      Object.entries(CLIPS).forEach(([key, defaultPath]) => {
+        const row = document.createElement("div");
+        row.className = "admin-row";
+        row.innerHTML = `
+          <div>
+            <strong>${key}</strong><br />
+            <span style="color:var(--muted); font-size:0.78rem;">${defaultPath}</span>
+          </div>
+          <input type="file" accept="video/mp4,video/webm" onchange="attachLocalClip('${key}', this)" />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function attachLocalClip(key, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      CLIPS[key] = url;
+      playClip(url, key === "waitingParent" || key === "idle" || key === "calming");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
   </script>
-
-  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
