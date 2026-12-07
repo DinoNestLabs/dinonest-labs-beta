@@ -170,7 +170,7 @@
       margin-top: -6px;
     }
 
-    /* Large Sensory-Friendly Button System */
+    /* Large Sensory-Friendly Button & PNG Overlay System */
     .ui-btn {
       cursor: pointer;
       font-family: inherit;
@@ -178,6 +178,10 @@
       border: none;
       background: transparent;
       padding: 0;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.16s cubic-bezier(0.25, 1, 0.5, 1), filter 0.15s ease;
     }
 
@@ -190,23 +194,25 @@
       transform: scale(0.95);
     }
 
+    .ui-btn img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
+    }
+
+    /* 3X Top-Left Logo (ui/logo_dinonest.png) */
     .corner-logo {
       position: absolute;
       top: 12px;
       left: 14px;
       z-index: 25;
       width: clamp(195px, 24vw, 315px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .corner-logo img {
-      display: block;
-      width: 100%;
-      height: auto;
       border-radius: 22px;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
     }
 
     .fallback-logo-badge {
@@ -222,6 +228,7 @@
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
     }
 
+    /* 3X Top-Right Hamburger Menu (ui/btn_menu.png) */
     .corner-menu-wrap {
       position: absolute;
       top: 12px;
@@ -231,22 +238,40 @@
 
     .corner-menu-btn {
       width: clamp(112px, 13vw, 168px);
+    }
+
+    .fallback-menu-square {
+      width: clamp(112px, 13vw, 168px);
       height: clamp(112px, 13vw, 168px);
       border-radius: 30px;
       border: 5px solid #fff3c4;
       background: linear-gradient(180deg, #fad66b 0%, #de9726 70%, #9e620c 100%);
       color: #3b1c05;
       font-size: clamp(3rem, 5vw, 4.4rem);
+      font-weight: 900;
       display: grid;
       place-items: center;
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
     }
 
-    .corner-home-btn,
+    /* 3X Bottom-Left Home (ui/btn_home.png) & Bottom-Right Back/Check (ui/btn_back.png / ui/btn_check.png) */
+    .corner-home-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      z-index: 25;
+      width: clamp(116px, 14vw, 176px);
+    }
+
     .corner-right-btn {
       position: absolute;
       bottom: 14px;
+      right: 16px;
       z-index: 25;
+      width: clamp(116px, 14vw, 176px);
+    }
+
+    .fallback-circle-btn {
       width: clamp(116px, 14vw, 176px);
       height: clamp(116px, 14vw, 176px);
       border-radius: 50%;
@@ -254,15 +279,13 @@
       background: linear-gradient(180deg, #62b5f5 0%, var(--blue-soft) 65%, var(--blue-deep) 100%);
       color: var(--cream-text);
       font-size: clamp(3rem, 5.2vw, 4.5rem);
+      font-weight: 900;
       display: grid;
       place-items: center;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
     }
 
-    .corner-home-btn { left: 16px; }
-    .corner-right-btn { right: 16px; }
-
-    .corner-right-btn.green-check {
+    .fallback-circle-btn.green-check {
       background: linear-gradient(180deg, #74de7e 0%, var(--green-soft) 65%, var(--green-deep) 100%);
       border-color: #e0ffe3;
     }
@@ -328,53 +351,91 @@
       pointer-events: auto;
     }
 
-    /* Step 1 */
+    /* Step 1: Welcome Ribbon (ui/banner_welcome.png) + Let's Go! (ui/btn_lets_go.png) */
     .welcome-stack {
       position: absolute;
-      top: 5%;
+      top: 4%;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
       width: min(82%, 820px);
     }
 
-    .welcome-banner {
+    .welcome-banner-box {
       width: 100%;
+    }
+
+    .welcome-banner-box img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+    }
+
+    .fallback-ribbon {
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 5px solid #fff7d6;
       border-radius: 24px;
-      padding: 22px 38px;
+      padding: 20px 36px;
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
 
-    .welcome-banner h1 {
-      font-size: clamp(2.1rem, 4.5vw, 3.45rem);
+    .fallback-ribbon h1 {
+      font-size: clamp(2rem, 4.4vw, 3.4rem);
       font-weight: 900;
       color: #2e1704;
     }
 
     .lets-go-btn {
+      width: clamp(330px, 45vw, 550px);
+      margin-top: -14px;
+    }
+
+    .fallback-lets-go {
+      width: 100%;
       background: linear-gradient(180deg, #74de7e 0%, var(--green-soft) 60%, var(--green-deep) 100%);
       color: var(--cream-text);
       border: 5px solid #e3ffe6;
       border-radius: 999px;
-      padding: 22px 54px;
-      font-size: clamp(2.1rem, 4.1vw, 3.3rem);
+      padding: 20px 48px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.44);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
-    /* Step 2 */
+    /* Step 2: Who Is Exploring Today? (ui/sign_who_exploring.png) */
     .who-board-wrap {
       position: absolute;
-      top: 5%;
+      top: 3%;
       left: 50%;
       transform: translateX(-50%);
       width: min(76%, 760px);
+    }
+
+    .who-board-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.5));
+    }
+
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+    }
+
+    .hotspot:hover,
+    .hotspot:focus-visible {
+      background: rgba(255, 255, 255, 0.16);
+      outline: 3px solid rgba(255, 245, 190, 0.7);
+    }
+
+    .fallback-wood-sign {
       background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 60%, var(--wood-dark) 100%);
       border: 6px solid #633b14;
       border-radius: 32px;
@@ -383,7 +444,7 @@
       box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
     }
 
-    .who-board-wrap h2 {
+    .fallback-wood-sign h2 {
       font-size: clamp(1.9rem, 3.6vw, 2.85rem);
       font-weight: 900;
       color: var(--cream-text);
@@ -408,13 +469,46 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
-    /* Step 3 */
+    /* Step 3: Choose Your Grade Board (ui/board_grade_select.png) */
     .grade-board-wrap {
       position: absolute;
-      top: 4%;
+      top: 3%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(66%, 660px);
+      width: min(65%, 650px);
+    }
+
+    .grade-board-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.5));
+    }
+
+    .grade-hotspots {
+      position: absolute;
+      top: 26%;
+      left: 15%;
+      right: 15%;
+      bottom: 12%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6%;
+    }
+
+    .grade-hotspots button {
+      background: transparent;
+      border: none;
+      border-radius: 18px;
+      cursor: pointer;
+    }
+
+    .grade-hotspots button:hover,
+    .grade-hotspots button:focus-visible {
+      background: rgba(255, 255, 255, 0.2);
+      outline: 3px solid rgba(255, 245, 190, 0.75);
+    }
+
+    .fallback-amber-board {
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 6px solid #fff6d4;
       border-radius: 32px;
@@ -423,7 +517,7 @@
       box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
     }
 
-    .grade-board-wrap h2 {
+    .fallback-amber-board h2 {
       font-size: clamp(1.85rem, 3.4vw, 2.65rem);
       font-weight: 900;
       color: #3d1e04;
@@ -446,41 +540,36 @@
       box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
     }
 
-    /* Step 4 */
+    /* Step 4: Question Sign (ui/sign_question_fruits.png), Bubble (ui/bubble_fruits.png), Keypad (ui/keypad_blue.png), Banner (ui/banner_correct.png) */
     .question-sign-wrap {
       position: absolute;
-      top: 3%;
+      top: 2%;
       left: 50%;
       transform: translateX(-50%);
       width: min(60%, 620px);
-      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 65%, var(--wood-dark) 100%);
-      border: 6px solid #633b14;
-      border-radius: 28px;
-      padding: 18px 32px 22px;
-      text-align: center;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.48);
     }
 
-    .question-sign-wrap .q-title {
-      font-size: clamp(1.5rem, 2.8vw, 2.3rem);
-      font-weight: 900;
-      color: var(--cream-text);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    }
-
-    .question-sign-wrap .q-eq {
-      font-size: clamp(2rem, 3.8vw, 3rem);
-      font-weight: 900;
-      color: #fff6cf;
-      text-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
-      margin-top: 4px;
+    .question-sign-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
     }
 
     .fruit-bubble-wrap {
       position: absolute;
-      top: 26%;
+      top: 24%;
       left: 4%;
-      width: clamp(250px, 31vw, 410px);
+      width: clamp(255px, 31.5vw, 415px);
+      pointer-events: none;
+    }
+
+    .fruit-bubble-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.38));
+    }
+
+    .fallback-fruit-bubble {
       background: #fcfaf2;
       color: #1d2f23;
       border: 5px solid #9ad0ec;
@@ -490,14 +579,62 @@
       line-height: 1.3;
       text-align: center;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
-      pointer-events: none;
     }
 
     .keypad-wrap {
       position: absolute;
-      top: 23%;
+      top: 21%;
       right: 4%;
       width: clamp(245px, 28vw, 365px);
+    }
+
+    .keypad-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+    }
+
+    .keypad-screen {
+      position: absolute;
+      top: 13.5%;
+      left: 17%;
+      right: 17%;
+      height: 11%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 14px;
+      color: #fff5ad;
+      font-size: clamp(1.65rem, 3vw, 2.45rem);
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .keypad-hotspots {
+      position: absolute;
+      top: 30%;
+      left: 16%;
+      right: 16%;
+      bottom: 11%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6%;
+    }
+
+    .keypad-hotspots button {
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .keypad-hotspots button:hover,
+    .keypad-hotspots button:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      outline: 3px solid rgba(255, 245, 190, 0.75);
+    }
+
+    .fallback-keypad-box {
       background: rgba(155, 214, 247, 0.88);
       border: 4px solid #fff;
       border-radius: 28px;
@@ -505,7 +642,7 @@
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .keypad-screen {
+    .fallback-keypad-screen {
       background: #0c2236;
       color: #fff5ad;
       font-size: clamp(1.8rem, 3.2vw, 2.5rem);
@@ -544,11 +681,20 @@
 
     .correct-banner-wrap {
       position: absolute;
-      top: 28%;
+      top: 27%;
       left: 50%;
       transform: translateX(-50%);
       width: min(58%, 610px);
       z-index: 18;
+    }
+
+    .correct-banner-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.52));
+    }
+
+    .fallback-correct-box {
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 5px solid #fff7d6;
       border-radius: 24px;
@@ -557,7 +703,7 @@
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.52);
     }
 
-    .correct-banner-wrap h2 {
+    .fallback-correct-box h2 {
       font-size: clamp(1.8rem, 3.5vw, 2.8rem);
       font-weight: 900;
       color: #2e1704;
@@ -777,18 +923,17 @@
 
     <!-- Top-Left Logo Linked to ui/logo_dinonest.png -->
     <button type="button" class="ui-btn corner-logo" id="logoBtn" aria-label="DinoNest Labs Home">
-      <img
-        id="logoDinoImg"
-        src="ui/logo_dinonest.png"
-        alt="DinoNest Labs"
-        onerror="this.style.display='none'; document.getElementById('logoDinoFallback').classList.remove('hidden');"
-      />
-      <span class="fallback-logo-badge hidden" id="logoDinoFallback">DinoNest<br />Labs</span>
+      <img src="ui/logo_dinonest.png" alt="DinoNest Labs" data-fallback-id="logoFallback" />
+      <span class="fallback-logo-badge hidden" id="logoFallback">DinoNest<br />Labs</span>
     </button>
 
-    <!-- Top-Right Menu & Popover -->
+    <!-- Top-Right Menu Linked to ui/btn_menu.png -->
     <div class="corner-menu-wrap" id="menuWrapper">
-      <button type="button" class="ui-btn corner-menu-btn" id="menuToggleBtn" aria-label="Open Menu">☰</button>
+      <button type="button" class="ui-btn corner-menu-btn" id="menuToggleBtn" aria-label="Open Menu">
+        <img src="ui/btn_menu.png" alt="Menu" data-fallback-id="menuFallback" />
+        <span class="fallback-menu-square hidden" id="menuFallback">☰</span>
+      </button>
+
       <div class="menu-popover" id="menuPopover">
         <div class="menu-cat">Onboarding Flow</div>
         <button type="button" data-step="1">🏠 Welcome Stage</button>
@@ -818,67 +963,117 @@
       </div>
     </div>
 
-    <!-- Step 1 -->
+    <!-- Step 1: ui/banner_welcome.png + ui/btn_lets_go.png -->
     <div class="screen-layer" id="step1Layer">
       <div class="welcome-stack interactive-card">
-        <div class="welcome-banner">
-          <h1>Welcome to DinoNest LABS</h1>
+        <div class="welcome-banner-box">
+          <img src="ui/banner_welcome.png" alt="Welcome to DinoNest LABS" data-fallback-id="welcomeFallback" />
+          <div class="fallback-ribbon hidden" id="welcomeFallback">
+            <h1>Welcome to DinoNest LABS</h1>
+          </div>
         </div>
-        <button type="button" class="ui-btn lets-go-btn" id="letsGoBtn">Let's Go!</button>
+
+        <button type="button" class="ui-btn lets-go-btn" id="letsGoBtn" aria-label="Let's Go!">
+          <img src="ui/btn_lets_go.png" alt="Let's Go!" data-fallback-id="letsGoFallback" />
+          <span class="fallback-lets-go hidden" id="letsGoFallback">Let's Go!</span>
+        </button>
       </div>
     </div>
 
-    <!-- Step 2 -->
+    <!-- Step 2: ui/sign_who_exploring.png -->
     <div class="screen-layer hidden" id="step2Layer">
       <div class="who-board-wrap interactive-card">
-        <h2>WHO IS EXPLORING TODAY?</h2>
-        <div class="who-btn-stack">
-          <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#62b5f5,#185896);">Kid</button>
-          <button type="button" class="ui-btn who-pill" data-zone="parent" style="background:linear-gradient(180deg,#74de7e,#217a34);">Parent</button>
-          <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#b287eb,#5a3296);">Both Together</button>
+        <img src="ui/sign_who_exploring.png" alt="Who Is Exploring Today?" data-fallback-id="whoFallback" />
+        <button type="button" class="hotspot" data-step="3" style="top:18%; right:4%; width:12%; height:15%;" aria-label="Close"></button>
+        <button type="button" class="hotspot" data-step="3" style="top:41%; left:25%; width:22%; height:14%;" aria-label="Kid"></button>
+        <button type="button" class="hotspot" data-zone="parent" style="top:55%; left:36%; width:29%; height:14%;" aria-label="Parent"></button>
+        <button type="button" class="hotspot" data-step="3" style="top:69%; left:26%; width:48%; height:15%;" aria-label="Both Together"></button>
+
+        <div class="fallback-wood-sign hidden" id="whoFallback">
+          <h2>WHO IS EXPLORING TODAY?</h2>
+          <div class="who-btn-stack">
+            <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#62b5f5,#185896);">Kid</button>
+            <button type="button" class="ui-btn who-pill" data-zone="parent" style="background:linear-gradient(180deg,#74de7e,#217a34);">Parent</button>
+            <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#b287eb,#5a3296);">Both Together</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Step 3 -->
+    <!-- Step 3: ui/board_grade_select.png -->
     <div class="screen-layer hidden" id="step3Layer">
       <div class="grade-board-wrap interactive-card">
-        <h2>CHOOSE YOUR GRADE</h2>
-        <div class="grade-grid-3x3" id="gradeGrid3x3"></div>
+        <img src="ui/board_grade_select.png" alt="Choose Your Grade" data-fallback-id="gradeFallback" />
+        <div class="grade-hotspots" id="gradeHotspots"></div>
+
+        <div class="fallback-amber-board hidden" id="gradeFallback">
+          <h2>CHOOSE YOUR GRADE</h2>
+          <div class="grade-grid-3x3" id="gradeGrid3x3"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Step 4 -->
+    <!-- Step 4: ui/sign_question_fruits.png + ui/bubble_fruits.png + ui/keypad_blue.png + ui/banner_correct.png -->
     <div class="screen-layer hidden" id="step4Layer">
       <div class="question-sign-wrap interactive-card">
-        <div class="q-title">COUNT THE FRUITS!</div>
-        <div class="q-eq">3 + 5 = ?</div>
+        <img src="ui/sign_question_fruits.png" alt="Count The Fruits! 3 + 5 = ?" data-fallback-id="questionFallback" />
+        <button type="button" class="hotspot" id="resetQuestionHotspot" style="top:12%; right:8%; width:17%; height:23%;" aria-label="Reset Question"></button>
+
+        <div class="fallback-wood-sign hidden" id="questionFallback" style="padding:20px 30px;">
+          <h2 style="margin-bottom:6px;">COUNT THE FRUITS!</h2>
+          <div style="font-size:2.4rem; font-weight:900; color:#fff6cf;">3 + 5 = ?</div>
+        </div>
       </div>
 
       <div class="correct-banner-wrap hidden" id="correctBanner">
-        <h2>3 + 5 = 8</h2>
-        <div class="correct-pill">✓ CORRECT! GREAT JOB!</div>
+        <img src="ui/banner_correct.png" alt="3 + 5 = 8 Correct! Great Job!" data-fallback-id="correctFallback" />
+        <div class="fallback-correct-box hidden" id="correctFallback">
+          <h2>3 + 5 = 8</h2>
+          <div class="correct-pill">✓ CORRECT! GREAT JOB!</div>
+        </div>
       </div>
 
       <div class="fruit-bubble-wrap">
-        🍎🍎🍎<br />🍋🍋🍋🍋🍋
+        <img src="ui/bubble_fruits.png" alt="3 Red Apples and 5 Yellow Lemons" data-fallback-id="bubbleFallback" />
+        <div class="fallback-fruit-bubble hidden" id="bubbleFallback">
+          🍎🍎🍎<br />🍋🍋🍋🍋🍋
+        </div>
       </div>
 
       <div class="keypad-wrap interactive-card">
-        <div class="keypad-screen" id="keypadScreen">_</div>
-        <div class="keypad-grid" id="keypadGrid">
-          <button type="button" class="ui-btn key-btn" data-key="1">1</button>
-          <button type="button" class="ui-btn key-btn" data-key="2">2</button>
-          <button type="button" class="ui-btn key-btn" data-key="3">3</button>
-          <button type="button" class="ui-btn key-btn" data-key="4">4</button>
-          <button type="button" class="ui-btn key-btn" data-key="5">5</button>
-          <button type="button" class="ui-btn key-btn" data-key="6">6</button>
-          <button type="button" class="ui-btn key-btn" data-key="7">7</button>
-          <button type="button" class="ui-btn key-btn" data-key="8">8</button>
-          <button type="button" class="ui-btn key-btn" data-key="9">9</button>
-          <button type="button" class="ui-btn key-btn clear-btn" data-action="clear">✕</button>
-          <button type="button" class="ui-btn key-btn" data-key="0">0</button>
-          <button type="button" class="ui-btn key-btn enter-btn" data-action="enter">Enter</button>
+        <img src="ui/keypad_blue.png" alt="Number Keypad" data-fallback-id="keypadFallback" />
+        <div class="keypad-screen" id="keypadScreen"></div>
+        <div class="keypad-hotspots">
+          <button type="button" data-key="1" aria-label="1"></button>
+          <button type="button" data-key="2" aria-label="2"></button>
+          <button type="button" data-key="3" aria-label="3"></button>
+          <button type="button" data-key="4" aria-label="4"></button>
+          <button type="button" data-key="5" aria-label="5"></button>
+          <button type="button" data-key="6" aria-label="6"></button>
+          <button type="button" data-key="7" aria-label="7"></button>
+          <button type="button" data-key="8" aria-label="8"></button>
+          <button type="button" data-key="9" aria-label="9"></button>
+          <button type="button" data-action="clear" aria-label="Clear"></button>
+          <button type="button" data-key="0" aria-label="0"></button>
+          <button type="button" data-action="enter" aria-label="Enter"></button>
+        </div>
+
+        <div class="fallback-keypad-box hidden" id="keypadFallback">
+          <div class="fallback-keypad-screen" id="fallbackKeypadScreen">_</div>
+          <div class="keypad-grid">
+            <button type="button" class="ui-btn key-btn" data-key="1">1</button>
+            <button type="button" class="ui-btn key-btn" data-key="2">2</button>
+            <button type="button" class="ui-btn key-btn" data-key="3">3</button>
+            <button type="button" class="ui-btn key-btn" data-key="4">4</button>
+            <button type="button" class="ui-btn key-btn" data-key="5">5</button>
+            <button type="button" class="ui-btn key-btn" data-key="6">6</button>
+            <button type="button" class="ui-btn key-btn" data-key="7">7</button>
+            <button type="button" class="ui-btn key-btn" data-key="8">8</button>
+            <button type="button" class="ui-btn key-btn" data-key="9">9</button>
+            <button type="button" class="ui-btn key-btn clear-btn" data-action="clear">✕</button>
+            <button type="button" class="ui-btn key-btn" data-key="0">0</button>
+            <button type="button" class="ui-btn key-btn enter-btn" data-action="enter">Enter</button>
+          </div>
         </div>
       </div>
     </div>
@@ -902,9 +1097,17 @@
       <div class="zone-card-3x interactive-card" id="zoneCardContent"></div>
     </div>
 
-    <!-- Bottom-Left Home & Bottom-Right Back/Check -->
-    <button type="button" class="ui-btn corner-home-btn" id="homeCornerBtn" aria-label="Home">🏠</button>
-    <button type="button" class="ui-btn corner-right-btn" id="rightCornerBtn" aria-label="Back or Complete">←</button>
+    <!-- Bottom-Left Home Linked to ui/btn_home.png -->
+    <button type="button" class="ui-btn corner-home-btn" id="homeCornerBtn" aria-label="Home">
+      <img src="ui/btn_home.png" alt="Home" data-fallback-id="homeFallback" />
+      <span class="fallback-circle-btn hidden" id="homeFallback">🏠</span>
+    </button>
+
+    <!-- Bottom-Right Back / Check Linked to ui/btn_back.png & ui/btn_check.png -->
+    <button type="button" class="ui-btn corner-right-btn" id="rightCornerBtn" aria-label="Back or Complete">
+      <img id="bottomRightImg" src="ui/btn_back.png" alt="Back" data-fallback-id="rightFallback" />
+      <span class="fallback-circle-btn hidden" id="rightFallback">←</span>
+    </button>
   </main>
 
   <footer class="admin-footer">
@@ -934,7 +1137,7 @@
 
       <div id="adminPanelBox" class="hidden">
         <p style="margin-bottom:12px; color:#d9ebe1; font-size:0.92rem;">
-          Upload your video into <strong>Starter Clip</strong> (shows as a still frame until <strong>Let's Go!</strong> is clicked) or into any scene slot:
+          Upload your video into <strong>Starter Clip</strong> (held still until <strong>Let's Go!</strong> is clicked) or into any scene slot:
         </p>
         <div id="adminClipSlots"></div>
       </div>
@@ -988,6 +1191,15 @@
 
       function byId(id) { return document.getElementById(id); }
 
+      /* Safe Image Fallback Binder */
+      document.querySelectorAll("img[data-fallback-id]").forEach((img) => {
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          const fb = byId(img.dataset.fallbackId);
+          if (fb) fb.classList.remove("hidden");
+        });
+      });
+
       function playSoftTone(freq = 440, duration = 0.14) {
         if (!soundOn) return;
         try {
@@ -1017,6 +1229,11 @@
         if (el) el.textContent = `Active: ${label} • Grade ${selectedGrade} • ⭐ ${stars}`;
       }
 
+      function setKeypadDisplay(val) {
+        byId("keypadScreen").textContent = val;
+        byId("fallbackKeypadScreen").textContent = val || "_";
+      }
+
       function closeMenu() {
         const pop = byId("menuPopover");
         if (pop) pop.classList.remove("open");
@@ -1030,18 +1247,22 @@
       }
 
       function syncRightButton() {
-        const btn = byId("rightCornerBtn");
-        if (!btn) return;
+        const rightImg = byId("bottomRightImg");
+        const rightFallback = byId("rightFallback");
         if (isSolved && currentStep === 4) {
-          btn.textContent = "✓";
-          btn.classList.add("green-check");
+          rightImg.src = "ui/btn_check.png";
+          rightImg.alt = "Complete";
+          rightFallback.textContent = "✓";
+          rightFallback.classList.add("green-check");
         } else {
-          btn.textContent = "←";
-          btn.classList.remove("green-check");
+          rightImg.src = "ui/btn_back.png";
+          rightImg.alt = "Back";
+          rightFallback.textContent = "←";
+          rightFallback.classList.remove("green-check");
         }
       }
 
-      /* Load a video and freeze on its starter frame without playing */
+      /* Hold Video Still on Starter Frame Until Let's Go! */
       function showStarterStillClip(src) {
         const vid = byId("stageVideo");
         const cast = byId("castLayer");
@@ -1064,7 +1285,7 @@
         };
       }
 
-      /* Play a video clip (used when clicking Let's Go! or entering scenes) */
+      /* Start / Play Video Clip */
       function playClip(src) {
         const vid = byId("stageVideo");
         const cast = byId("castLayer");
@@ -1074,457 +1295,3 @@
         vid.oncanplay = () => {
           vid.oncanplay = null;
           vid.classList.add("visible-frame");
-          if (cast) cast.classList.add("video-active");
-          vid.play().catch(() => {});
-        };
-        vid.onerror = () => {
-          vid.classList.remove("visible-frame");
-          if (cast) cast.classList.remove("video-active");
-        };
-      }
-
-      function cheerCast() {
-        const t = byId("trixieChar");
-        const p = byId("pipChar");
-        if (t) t.classList.add("cheering");
-        if (p) p.classList.add("cheering");
-        setTimeout(() => {
-          if (t) t.classList.remove("cheering");
-          if (p) p.classList.remove("cheering");
-        }, 1200);
-      }
-
-      function resetQuestion() {
-        isSolved = false;
-        enteredAnswer = "";
-        const scr = byId("keypadScreen");
-        const ban = byId("correctBanner");
-        if (scr) scr.textContent = "_";
-        if (ban) ban.classList.add("hidden");
-        const t = byId("trixieChar");
-        const p = byId("pipChar");
-        if (t) t.classList.remove("cheering");
-        if (p) p.classList.remove("cheering");
-        syncRightButton();
-      }
-
-      function goStep(step, fromLetsGo = false) {
-        closeMenu();
-        playSoftTone(460, 0.1);
-        currentStep = Number(step);
-        hideAllScreens();
-
-        if (currentStep === 1) {
-          byId("step1Layer").classList.remove("hidden");
-          updateStatus("Welcome to DinoNest Labs (Starter Ready)");
-          if (CLIPS.starter) showStarterStillClip(CLIPS.starter);
-        } else if (currentStep === 2) {
-          byId("step2Layer").classList.remove("hidden");
-          updateStatus("Who Is Exploring Today?");
-          if (fromLetsGo && CLIPS.starter) {
-            playClip(CLIPS.starter);
-          } else if (CLIPS.who) {
-            playClip(CLIPS.who);
-          }
-        } else if (currentStep === 3) {
-          byId("step3Layer").classList.remove("hidden");
-          updateStatus("Choose Your Grade");
-          if (CLIPS.grade) playClip(CLIPS.grade);
-        } else if (currentStep >= 4) {
-          byId("step4Layer").classList.remove("hidden");
-          updateStatus(isSolved ? "3 + 5 = 8 • Correct! Great Job!" : "Count The Fruits! 3 + 5 = ?");
-          if (isSolved && CLIPS.celebrate) playClip(CLIPS.celebrate);
-          else if (!isSolved && CLIPS.fruits) playClip(CLIPS.fruits);
-        }
-        syncRightButton();
-      }
-
-      function renderSubjectQuestion() {
-        const list = SUBJECT_BANK[currentSubject] || SUBJECT_BANK.Math;
-        const item = list[subjectIdx % list.length];
-        byId("subjHeader").textContent = `${currentSubject.toUpperCase()} • ${selectedGrade}`;
-        byId("subjPrompt").textContent = item.q;
-        byId("subjFeedback").textContent = "";
-        updateStatus(currentSubject);
-
-        const optsBox = byId("subjOptions");
-        optsBox.innerHTML = "";
-        item.options.forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "ui-btn big-option-choice";
-          btn.textContent = opt;
-          btn.addEventListener("click", () => {
-            if (opt === item.answer) {
-              stars += 5;
-              playGentleFanfare();
-              cheerCast();
-              byId("subjFeedback").textContent = "🌟 Awesome job! +5 Stars!";
-              updateStatus(`${currentSubject} Solved`);
-            } else {
-              playSoftTone(310, 0.14);
-              byId("subjFeedback").textContent = "💛 Good try! Tap Hint or try another option.";
-            }
-          });
-          optsBox.appendChild(btn);
-        });
-      }
-
-      function openSubject(subj) {
-        closeMenu();
-        currentStep = 5;
-        currentSubject = subj;
-        subjectIdx = 0;
-        hideAllScreens();
-        byId("subjectLayer").classList.remove("hidden");
-        syncRightButton();
-        renderSubjectQuestion();
-        const map = {
-          "Math": CLIPS.math,
-          "Reading & Comprehension": CLIPS.reading,
-          "Science": CLIPS.science,
-          "Social Studies": CLIPS.social
-        };
-        if (map[subj]) playClip(map[subj]);
-      }
-
-      function openZone(zone) {
-        closeMenu();
-        currentStep = 6;
-        hideAllScreens();
-        byId("zoneLayer").classList.remove("hidden");
-        syncRightButton();
-        const box = byId("zoneCardContent");
-
-        if (zone === "games") {
-          updateStatus("Amber Gem Hunt");
-          if (CLIPS.games) playClip(CLIPS.games);
-          box.innerHTML = `
-            <h2>🕹️ Amber Gem Hunt</h2>
-            <p>Tap below to collect glowing Jurassic amber gems with Trixie and Pip!</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn amber" id="gemCollectBtn">💎 Collect Amber Gem (+10 ⭐)</button>
-              <button type="button" class="ui-btn big-pill-btn" id="gemMathBtn">Play Math Challenge</button>
-            </div>
-            <div class="zone-feedback" id="gemFeedback">Gems collected: ${gems}</div>
-          `;
-          byId("gemCollectBtn").addEventListener("click", () => {
-            gems += 1;
-            stars += 10;
-            playGentleFanfare();
-            cheerCast();
-            byId("gemFeedback").textContent = `Gems collected: ${gems} (Total ⭐ ${stars})`;
-            updateStatus("Amber Gem Hunt");
-          });
-          byId("gemMathBtn").addEventListener("click", () => openSubject("Math"));
-        } else if (zone === "storyboard") {
-          const chapters = [
-            "Chapter 1: Trixie and Pip follow warm sunbeams down the forest trail.",
-            "Chapter 2: Counting apples and lemons unlocks the secret amber gate!",
-            "Chapter 3: Every explorer earns stars across Math, Reading, Science & Social Studies."
-          ];
-          updateStatus("Story Board");
-          if (CLIPS.storyboard) playClip(CLIPS.storyboard);
-          box.innerHTML = `
-            <h2>🎬 DinoNest Story Board</h2>
-            <p>${chapters[storyIdx % chapters.length]}</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn blue" id="storyNextBtn">Next Chapter →</button>
-              <button type="button" class="ui-btn big-pill-btn" id="storyHomeBtn">Back to Welcome</button>
-            </div>
-          `;
-          byId("storyNextBtn").addEventListener("click", () => { storyIdx += 1; openZone("storyboard"); });
-          byId("storyHomeBtn").addEventListener("click", () => goStep(1));
-        } else if (zone === "calming") {
-          updateStatus("Calming Nest");
-          if (CLIPS.calming) playClip(CLIPS.calming);
-          box.innerHTML = `
-            <h2>🌿 Calming Nest</h2>
-            <p id="breathPrompt">Breathe in slowly through your nose... 1, 2, 3, 4</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn" id="breathCycleBtn">🌬️ Start Calm Breathing</button>
-              <button type="button" class="ui-btn big-pill-btn amber" id="calmHomeBtn">Return to Stage</button>
-            </div>
-          `;
-          byId("breathCycleBtn").addEventListener("click", () => {
-            const phases = [
-              "Breathe in slowly... 1, 2, 3, 4",
-              "Hold gently... 1, 2, 3, 4",
-              "Breathe out softly... 1, 2, 3, 4"
-            ];
-            let i = 0;
-            clearInterval(breathInterval);
-            breathInterval = setInterval(() => {
-              i = (i + 1) % phases.length;
-              const p = byId("breathPrompt");
-              if (p) p.textContent = phases[i];
-            }, 4000);
-          });
-          byId("calmHomeBtn").addEventListener("click", () => goStep(1));
-        } else if (zone === "builder") {
-          updateStatus("Dino Builder");
-          if (CLIPS.builder) playClip(CLIPS.builder);
-          box.innerHTML = `
-            <h2>🛠️ Dino Builder</h2>
-            <p>Choose your stage companions:</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn" data-pair="🦕|🦖">🦕 Trixie & 🦖 Pip</button>
-              <button type="button" class="ui-btn big-pill-btn amber" data-pair="🐉|🦕">🐉 Blaze & 🦕 Trixie</button>
-              <button type="button" class="ui-btn big-pill-btn blue" data-pair="🦖|🌟">🦖 Pip & 🌟 Sunny</button>
-            </div>
-          `;
-          box.querySelectorAll("[data-pair]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const [l, r] = btn.dataset.pair.split("|");
-              byId("trixieSprite").textContent = l;
-              byId("pipSprite").textContent = r;
-              cheerCast();
-            });
-          });
-        } else if (zone === "accessories") {
-          updateStatus("Accessories");
-          box.innerHTML = `
-            <h2>🎒 Dino Accessories</h2>
-            <p>Tap an accessory to celebrate with Trixie and Pip!</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn amber">🧣 Striped Scarf</button>
-              <button type="button" class="ui-btn big-pill-btn">🎒 Explorer Satchel</button>
-              <button type="button" class="ui-btn big-pill-btn blue">👑 Golden Crown</button>
-            </div>
-          `;
-          box.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", cheerCast));
-        } else if (zone === "birthday") {
-          const nowM = String(new Date().getMonth() + 1);
-          const match = birthdayMonth && birthdayMonth === nowM;
-          updateStatus("Birthday Party");
-          if (CLIPS.birthday) playClip(CLIPS.birthday);
-          box.innerHTML = `
-            <h2>🎂 Dino Birthday Party</h2>
-            <p>${match ? `🎉 Happy Birthday Month${explorerName ? ", " + explorerName : ""}!` : "Celebrate your birthday month with Trixie and Pip!"}</p>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn amber" id="bdayNowBtn">🎉 Celebrate Now!</button>
-              <button type="button" class="ui-btn big-pill-btn" id="bdayHomeBtn">Home</button>
-            </div>
-          `;
-          byId("bdayNowBtn").addEventListener("click", () => { playGentleFanfare(); cheerCast(); });
-          byId("bdayHomeBtn").addEventListener("click", () => goStep(1));
-        } else if (zone === "parent") {
-          updateStatus("Grown-Ups & Explorer Pass");
-          box.innerHTML = `
-            <h2>👨‍👩‍👧 Grown-Ups & Explorer Pass</h2>
-            <p>Sensory & focus tip: short 15–20 minute learning blocks with calm breaks work best.</p>
-            <div class="zone-btn-row" style="margin-bottom:14px;">
-              <input type="text" id="expNameField" placeholder="Explorer Name" value="${explorerName}" />
-              <select id="bdayMonthField">
-                <option value="">Birthday Month</option>
-                <option value="1">January</option><option value="2">February</option><option value="3">March</option>
-                <option value="4">April</option><option value="5">May</option><option value="6">June</option>
-                <option value="7">July</option><option value="8">August</option><option value="9">September</option>
-                <option value="10">October</option><option value="11">November</option><option value="12">December</option>
-              </select>
-            </div>
-            <div class="zone-btn-row">
-              <button type="button" class="ui-btn big-pill-btn" id="savePassBtn">Save Explorer Pass</button>
-              <button type="button" class="ui-btn big-pill-btn blue" id="goGradeFromPassBtn">Choose Grade →</button>
-            </div>
-            <div class="zone-feedback" id="passStatusMsg"></div>
-          `;
-          byId("savePassBtn").addEventListener("click", () => {
-            explorerName = byId("expNameField").value.trim();
-            birthdayMonth = byId("bdayMonthField").value;
-            playGentleFanfare();
-            byId("passStatusMsg").textContent = `Saved Pass${explorerName ? " for " + explorerName : ""}!`;
-          });
-          byId("goGradeFromPassBtn").addEventListener("click", () => goStep(3));
-        }
-      }
-
-      const gradeGrid = byId("gradeGrid3x3");
-      GRADES.forEach((gLabel) => {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = "ui-btn grade-tile";
-        tile.textContent = gLabel;
-        tile.addEventListener("click", () => {
-          selectedGrade = gLabel;
-          playSoftTone(520, 0.12);
-          goStep(4);
-        });
-        gradeGrid.appendChild(tile);
-      });
-
-      document.querySelectorAll("[data-key]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (isSolved || enteredAnswer.length >= 3) return;
-          playSoftTone(500, 0.08);
-          enteredAnswer += btn.dataset.key;
-          byId("keypadScreen").textContent = enteredAnswer;
-        });
-      });
-
-      document.querySelectorAll("[data-action='clear']").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (isSolved) return;
-          playSoftTone(330, 0.09);
-          enteredAnswer = "";
-          byId("keypadScreen").textContent = "_";
-        });
-      });
-
-      document.querySelectorAll("[data-action='enter']").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (enteredAnswer === "8") {
-            isSolved = true;
-            stars += 10;
-            playGentleFanfare();
-            byId("correctBanner").classList.remove("hidden");
-            cheerCast();
-            syncRightButton();
-            updateStatus("3 + 5 = 8 • Correct! Great Job!");
-            if (CLIPS.celebrate) playClip(CLIPS.celebrate);
-          } else {
-            playSoftTone(300, 0.14);
-            enteredAnswer = "";
-            byId("keypadScreen").textContent = "?";
-          }
-        });
-      });
-
-      byId("logoBtn").addEventListener("click", () => goStep(1));
-      byId("homeCornerBtn").addEventListener("click", () => goStep(1));
-      byId("letsGoBtn").addEventListener("click", () => goStep(2, true));
-      byId("trixieChar").addEventListener("click", cheerCast);
-      byId("pipChar").addEventListener("click", cheerCast);
-
-      byId("menuToggleBtn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        playSoftTone(420, 0.08);
-        byId("menuPopover").classList.toggle("open");
-      });
-
-      document.addEventListener("click", (e) => {
-        const wrap = byId("menuWrapper");
-        if (wrap && !wrap.contains(e.target)) closeMenu();
-      });
-
-      byId("rightCornerBtn").addEventListener("click", () => {
-        if (isSolved && currentStep === 4) {
-          resetQuestion();
-          goStep(1);
-          return;
-        }
-        if (currentStep > 1 && currentStep <= 4) {
-          goStep(currentStep - 1);
-        } else {
-          goStep(1);
-        }
-      });
-
-      document.querySelectorAll("[data-step]").forEach((el) => {
-        el.addEventListener("click", () => goStep(Number(el.dataset.step)));
-      });
-
-      document.querySelectorAll("[data-subject]").forEach((el) => {
-        el.addEventListener("click", () => openSubject(el.dataset.subject));
-      });
-
-      document.querySelectorAll("[data-zone]").forEach((el) => {
-        el.addEventListener("click", () => openZone(el.dataset.zone));
-      });
-
-      byId("subjHintBtn").addEventListener("click", () => {
-        const list = SUBJECT_BANK[currentSubject] || SUBJECT_BANK.Math;
-        const item = list[subjectIdx % list.length];
-        playSoftTone(540, 0.1);
-        byId("subjFeedback").textContent = `💡 Hint: ${item.hint}`;
-      });
-
-      byId("subjNextBtn").addEventListener("click", () => {
-        subjectIdx += 1;
-        playSoftTone(480, 0.1);
-        renderSubjectQuestion();
-      });
-
-      byId("stage").addEventListener("pointerdown", (e) => {
-        if (calmMotion) return;
-        const stage = byId("stage");
-        const rect = stage.getBoundingClientRect();
-        const burst = document.createElement("div");
-        burst.className = "light-burst";
-        burst.style.left = `${e.clientX - rect.left}px`;
-        burst.style.top = `${e.clientY - rect.top}px`;
-        stage.appendChild(burst);
-        setTimeout(() => burst.remove(), 460);
-      });
-
-      byId("calmToggleBtn").addEventListener("click", (e) => {
-        calmMotion = !calmMotion;
-        document.body.classList.toggle("calm-motion", calmMotion);
-        e.target.textContent = calmMotion ? "🌿 Motion: Calm" : "✨ Motion: Standard";
-      });
-
-      byId("soundBtn").addEventListener("click", (e) => {
-        soundOn = !soundOn;
-        e.target.textContent = soundOn ? "🔊 Soft Sound ON" : "🔇 Sound OFF";
-        const vid = byId("stageVideo");
-        if (vid) vid.muted = !soundOn;
-      });
-
-      const modal = byId("adminModal");
-      function openAdmin() {
-        closeMenu();
-        modal.classList.add("open");
-      }
-
-      byId("menuAdminBtn").addEventListener("click", openAdmin);
-      byId("footerAdminBtn").addEventListener("click", openAdmin);
-      byId("closeAdminBtn").addEventListener("click", () => modal.classList.remove("open"));
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.remove("open");
-      });
-
-      byId("unlockAdminBtn").addEventListener("click", () => {
-        const val = byId("adminPassInput").value;
-        if (val === ADMIN_PASS) {
-          byId("adminLoginBox").classList.add("hidden");
-          byId("adminPanelBox").classList.remove("hidden");
-          byId("adminError").textContent = "";
-        } else {
-          byId("adminError").textContent = "Incorrect passphrase.";
-        }
-      });
-
-      const slotsWrap = byId("adminClipSlots");
-      Object.keys(CLIPS).forEach((key) => {
-        const row = document.createElement("div");
-        row.className = "admin-slot-row";
-        const strong = document.createElement("strong");
-        strong.style.color = "var(--gold-soft)";
-        strong.style.textTransform = "capitalize";
-        strong.textContent = key === "starter" ? "Starter Clip (Still -> Let's Go!)" : `${key} Clip`;
-
-        const input = document.createElement("input");
-        input.type = "file";
-        input.accept = "video/mp4,video/webm";
-        input.addEventListener("change", () => {
-          const f = input.files && input.files[0];
-          if (!f) return;
-          const url = URL.createObjectURL(f);
-          CLIPS[key] = url;
-          if (key === "starter" && currentStep === 1) {
-            showStarterStillClip(url);
-          } else {
-            playClip(url);
-          }
-        });
-
-        row.appendChild(strong);
-        row.appendChild(input);
-        slotsWrap.appendChild(row);
-      });
-
-      goStep(1);
-    })();
-  </script>
-</body>
-</html>
