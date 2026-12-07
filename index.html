@@ -21,7 +21,7 @@
       --wood-light: #deb57c;
       --wood-mid: #ba8449;
       --wood-dark: #73471b;
-      --panel-bg: rgba(16, 33, 25, 0.95);
+      --panel-bg: rgba(16, 33, 25, 0.96);
       --cream-text: #fcfaf2;
     }
 
@@ -46,7 +46,7 @@
       gap: 10px;
     }
 
-    /* 16:9 Widescreen Main Stage */
+    /* 16:9 Widescreen Stage */
     .stage {
       width: 100%;
       max-width: 1380px;
@@ -54,16 +54,25 @@
       position: relative;
       overflow: hidden;
       border-radius: 26px;
-      border: 4px solid rgba(245, 201, 86, 0.82);
+      border: 4px solid rgba(245, 201, 86, 0.85);
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65);
       background: linear-gradient(180deg, #4ba379 0%, #2d6e4e 54%, #1e4b34 55%, #123020 100%);
+    }
+
+    /* Background layers never intercept clicks */
+    .forest-bg,
+    .dirt-path,
+    .tree-stump,
+    .stage-video,
+    .cast-layer,
+    .screen-layer {
+      pointer-events: none;
     }
 
     .forest-bg {
       position: absolute;
       inset: 0;
       z-index: 1;
-      pointer-events: none;
       background:
         radial-gradient(circle at 50% 20%, rgba(255, 245, 195, 0.38), transparent 46%),
         linear-gradient(180deg, #4ba379 0%, #2d6e4e 54%, #1e4b34 55%, #123020 100%);
@@ -104,7 +113,6 @@
       border: 2px solid #ad7a46;
     }
 
-    /* Clean 16:9 Video Layer */
     .stage-video {
       position: absolute;
       inset: 0;
@@ -113,7 +121,6 @@
       object-fit: cover;
       z-index: 2;
       opacity: 0;
-      pointer-events: none;
       transition: opacity 0.3s ease;
     }
 
@@ -121,12 +128,10 @@
       opacity: 1;
     }
 
-    /* Fallback Stage Characters */
     .cast-layer {
       position: absolute;
       inset: 0;
       z-index: 3;
-      pointer-events: none;
       transition: opacity 0.3s ease;
     }
 
@@ -170,7 +175,14 @@
       margin-top: -6px;
     }
 
-    /* Large Sensory-Friendly Button & PNG Overlay System */
+    /* Interactive elements explicitly receive pointer events */
+    .ui-btn,
+    .interactive-card,
+    .menu-popover,
+    .hotspot {
+      pointer-events: auto;
+    }
+
     .ui-btn {
       cursor: pointer;
       font-family: inherit;
@@ -202,12 +214,12 @@
       filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
     }
 
-    /* 3X Top-Left Logo (ui/logo_dinonest.png) */
+    /* 3X Large Corner Controls */
     .corner-logo {
       position: absolute;
       top: 12px;
       left: 14px;
-      z-index: 25;
+      z-index: 30;
       width: clamp(195px, 24vw, 315px);
     }
 
@@ -228,16 +240,17 @@
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
     }
 
-    /* 3X Top-Right Hamburger Menu (ui/btn_menu.png) */
     .corner-menu-wrap {
       position: absolute;
       top: 12px;
       right: 14px;
-      z-index: 35;
+      z-index: 40;
+      pointer-events: none;
     }
 
     .corner-menu-btn {
       width: clamp(112px, 13vw, 168px);
+      pointer-events: auto;
     }
 
     .fallback-menu-square {
@@ -254,12 +267,11 @@
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
     }
 
-    /* 3X Bottom-Left Home (ui/btn_home.png) & Bottom-Right Back/Check (ui/btn_back.png / ui/btn_check.png) */
     .corner-home-btn {
       position: absolute;
       bottom: 14px;
       left: 16px;
-      z-index: 25;
+      z-index: 30;
       width: clamp(116px, 14vw, 176px);
     }
 
@@ -267,7 +279,7 @@
       position: absolute;
       bottom: 14px;
       right: 16px;
-      z-index: 25;
+      z-index: 30;
       width: clamp(116px, 14vw, 176px);
     }
 
@@ -303,6 +315,7 @@
       border-radius: 22px;
       padding: 14px;
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6);
+      z-index: 45;
     }
 
     .menu-popover.open { display: block; }
@@ -343,15 +356,10 @@
     .screen-layer {
       position: absolute;
       inset: 0;
-      z-index: 12;
-      pointer-events: none;
+      z-index: 15;
     }
 
-    .interactive-card {
-      pointer-events: auto;
-    }
-
-    /* Step 1: Welcome Ribbon (ui/banner_welcome.png) + Let's Go! (ui/btn_lets_go.png) */
+    /* Step 1 */
     .welcome-stack {
       position: absolute;
       top: 4%;
@@ -406,7 +414,7 @@
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
-    /* Step 2: Who Is Exploring Today? (ui/sign_who_exploring.png) */
+    /* Step 2 */
     .who-board-wrap {
       position: absolute;
       top: 3%;
@@ -427,6 +435,7 @@
       border: none;
       cursor: pointer;
       border-radius: 999px;
+      z-index: 4;
     }
 
     .hotspot:hover,
@@ -469,7 +478,7 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
-    /* Step 3: Choose Your Grade Board (ui/board_grade_select.png) */
+    /* Step 3 */
     .grade-board-wrap {
       position: absolute;
       top: 3%;
@@ -493,6 +502,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6%;
+      z-index: 4;
     }
 
     .grade-hotspots button {
@@ -540,7 +550,7 @@
       box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
     }
 
-    /* Step 4: Question Sign (ui/sign_question_fruits.png), Bubble (ui/bubble_fruits.png), Keypad (ui/keypad_blue.png), Banner (ui/banner_correct.png) */
+    /* Step 4 */
     .question-sign-wrap {
       position: absolute;
       top: 2%;
@@ -608,6 +618,7 @@
       font-size: clamp(1.65rem, 3vw, 2.45rem);
       font-weight: 900;
       pointer-events: none;
+      z-index: 4;
     }
 
     .keypad-hotspots {
@@ -619,6 +630,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6%;
+      z-index: 5;
     }
 
     .keypad-hotspots button {
@@ -685,7 +697,7 @@
       left: 50%;
       transform: translateX(-50%);
       width: min(58%, 610px);
-      z-index: 18;
+      z-index: 22;
     }
 
     .correct-banner-wrap img {
@@ -907,7 +919,7 @@
       <div class="tree-stump"></div>
     </div>
 
-    <!-- Starter Still Frame Until "Let's Go!" Starts Playback -->
+    <!-- Starter Video Held Still Until "Let's Go!" -->
     <video id="stageVideo" class="stage-video" preload="auto" playsinline></video>
 
     <div class="cast-layer" id="castLayer">
@@ -921,13 +933,13 @@
       </div>
     </div>
 
-    <!-- Top-Left Logo Linked to ui/logo_dinonest.png -->
+    <!-- Top-Left Logo (ui/logo_dinonest.png) -->
     <button type="button" class="ui-btn corner-logo" id="logoBtn" aria-label="DinoNest Labs Home">
       <img src="ui/logo_dinonest.png" alt="DinoNest Labs" data-fallback-id="logoFallback" />
       <span class="fallback-logo-badge hidden" id="logoFallback">DinoNest<br />Labs</span>
     </button>
 
-    <!-- Top-Right Menu Linked to ui/btn_menu.png -->
+    <!-- Top-Right Menu (ui/btn_menu.png) -->
     <div class="corner-menu-wrap" id="menuWrapper">
       <button type="button" class="ui-btn corner-menu-btn" id="menuToggleBtn" aria-label="Open Menu">
         <img src="ui/btn_menu.png" alt="Menu" data-fallback-id="menuFallback" />
@@ -1097,13 +1109,13 @@
       <div class="zone-card-3x interactive-card" id="zoneCardContent"></div>
     </div>
 
-    <!-- Bottom-Left Home Linked to ui/btn_home.png -->
+    <!-- Bottom-Left Home (ui/btn_home.png) -->
     <button type="button" class="ui-btn corner-home-btn" id="homeCornerBtn" aria-label="Home">
       <img src="ui/btn_home.png" alt="Home" data-fallback-id="homeFallback" />
       <span class="fallback-circle-btn hidden" id="homeFallback">🏠</span>
     </button>
 
-    <!-- Bottom-Right Back / Check Linked to ui/btn_back.png & ui/btn_check.png -->
+    <!-- Bottom-Right Back / Check (ui/btn_back.png / ui/btn_check.png) -->
     <button type="button" class="ui-btn corner-right-btn" id="rightCornerBtn" aria-label="Back or Complete">
       <img id="bottomRightImg" src="ui/btn_back.png" alt="Back" data-fallback-id="rightFallback" />
       <span class="fallback-circle-btn hidden" id="rightFallback">←</span>
@@ -1230,8 +1242,10 @@
       }
 
       function setKeypadDisplay(val) {
-        byId("keypadScreen").textContent = val;
-        byId("fallbackKeypadScreen").textContent = val || "_";
+        const k1 = byId("keypadScreen");
+        const k2 = byId("fallbackKeypadScreen");
+        if (k1) k1.textContent = val;
+        if (k2) k2.textContent = val || "_";
       }
 
       function closeMenu() {
@@ -1295,3 +1309,469 @@
         vid.oncanplay = () => {
           vid.oncanplay = null;
           vid.classList.add("visible-frame");
+          if (cast) cast.classList.add("video-active");
+          vid.play().catch(() => {});
+        };
+        vid.onerror = () => {
+          vid.classList.remove("visible-frame");
+          if (cast) cast.classList.remove("video-active");
+        };
+      }
+
+      function cheerCast() {
+        const t = byId("trixieChar");
+        const p = byId("pipChar");
+        if (t) t.classList.add("cheering");
+        if (p) p.classList.add("cheering");
+        setTimeout(() => {
+          if (t) t.classList.remove("cheering");
+          if (p) p.classList.remove("cheering");
+        }, 1200);
+      }
+
+      function resetQuestion() {
+        isSolved = false;
+        enteredAnswer = "";
+        setKeypadDisplay("");
+        byId("correctBanner").classList.add("hidden");
+        byId("trixieChar").classList.remove("cheering");
+        byId("pipChar").classList.remove("cheering");
+        syncRightButton();
+      }
+
+      function goStep(step, fromLetsGo = false) {
+        closeMenu();
+        playSoftTone(460, 0.1);
+        currentStep = Number(step);
+        hideAllScreens();
+
+        if (currentStep === 1) {
+          byId("step1Layer").classList.remove("hidden");
+          updateStatus("Welcome to DinoNest Labs (Starter Held Still)");
+          if (CLIPS.starter) showStarterStillClip(CLIPS.starter);
+        } else if (currentStep === 2) {
+          byId("step2Layer").classList.remove("hidden");
+          updateStatus("Who Is Exploring Today?");
+          if (fromLetsGo && CLIPS.starter) {
+            playClip(CLIPS.starter);
+          } else if (CLIPS.who) {
+            playClip(CLIPS.who);
+          }
+        } else if (currentStep === 3) {
+          byId("step3Layer").classList.remove("hidden");
+          updateStatus("Choose Your Grade");
+          if (CLIPS.grade) playClip(CLIPS.grade);
+        } else if (currentStep >= 4) {
+          byId("step4Layer").classList.remove("hidden");
+          updateStatus(isSolved ? "3 + 5 = 8 • Correct! Great Job!" : "Count The Fruits! 3 + 5 = ?");
+          if (isSolved && CLIPS.celebrate) playClip(CLIPS.celebrate);
+          else if (!isSolved && CLIPS.fruits) playClip(CLIPS.fruits);
+        }
+        syncRightButton();
+      }
+
+      function renderSubjectQuestion() {
+        const list = SUBJECT_BANK[currentSubject] || SUBJECT_BANK.Math;
+        const item = list[subjectIdx % list.length];
+        byId("subjHeader").textContent = `${currentSubject.toUpperCase()} • ${selectedGrade}`;
+        byId("subjPrompt").textContent = item.q;
+        byId("subjFeedback").textContent = "";
+        updateStatus(currentSubject);
+
+        const optsBox = byId("subjOptions");
+        optsBox.innerHTML = "";
+        item.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ui-btn big-option-choice";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (opt === item.answer) {
+              stars += 5;
+              playGentleFanfare();
+              cheerCast();
+              byId("subjFeedback").textContent = "🌟 Awesome job! +5 Stars!";
+              updateStatus(`${currentSubject} Solved`);
+            } else {
+              playSoftTone(310, 0.14);
+              byId("subjFeedback").textContent = "💛 Good try! Tap Hint or try another option.";
+            }
+          });
+          optsBox.appendChild(btn);
+        });
+      }
+
+      function openSubject(subj) {
+        closeMenu();
+        currentStep = 5;
+        currentSubject = subj;
+        subjectIdx = 0;
+        hideAllScreens();
+        byId("subjectLayer").classList.remove("hidden");
+        syncRightButton();
+        renderSubjectQuestion();
+        const map = {
+          "Math": CLIPS.math,
+          "Reading & Comprehension": CLIPS.reading,
+          "Science": CLIPS.science,
+          "Social Studies": CLIPS.social
+        };
+        if (map[subj]) playClip(map[subj]);
+      }
+
+      function openZone(zone) {
+        closeMenu();
+        currentStep = 6;
+        hideAllScreens();
+        byId("zoneLayer").classList.remove("hidden");
+        syncRightButton();
+        const box = byId("zoneCardContent");
+
+        if (zone === "games") {
+          updateStatus("Amber Gem Hunt");
+          if (CLIPS.games) playClip(CLIPS.games);
+          box.innerHTML = `
+            <h2>🕹️ Amber Gem Hunt</h2>
+            <p>Tap below to collect glowing Jurassic amber gems with Trixie and Pip!</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn amber" id="gemCollectBtn">💎 Collect Amber Gem (+10 ⭐)</button>
+              <button type="button" class="ui-btn big-pill-btn" id="gemMathBtn">Play Math Challenge</button>
+            </div>
+            <div class="zone-feedback" id="gemFeedback">Gems collected: ${gems}</div>
+          `;
+          byId("gemCollectBtn").addEventListener("click", () => {
+            gems += 1;
+            stars += 10;
+            playGentleFanfare();
+            cheerCast();
+            byId("gemFeedback").textContent = `Gems collected: ${gems} (Total ⭐ ${stars})`;
+            updateStatus("Amber Gem Hunt");
+          });
+          byId("gemMathBtn").addEventListener("click", () => openSubject("Math"));
+        } else if (zone === "storyboard") {
+          const chapters = [
+            "Chapter 1: Trixie and Pip follow warm sunbeams down the forest trail.",
+            "Chapter 2: Counting apples and lemons unlocks the secret amber gate!",
+            "Chapter 3: Every explorer earns stars across Math, Reading, Science & Social Studies."
+          ];
+          updateStatus("Story Board");
+          if (CLIPS.storyboard) playClip(CLIPS.storyboard);
+          box.innerHTML = `
+            <h2>🎬 DinoNest Story Board</h2>
+            <p>${chapters[storyIdx % chapters.length]}</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn blue" id="storyNextBtn">Next Chapter →</button>
+              <button type="button" class="ui-btn big-pill-btn" id="storyHomeBtn">Back to Welcome</button>
+            </div>
+          `;
+          byId("storyNextBtn").addEventListener("click", () => { storyIdx += 1; openZone("storyboard"); });
+          byId("storyHomeBtn").addEventListener("click", () => goStep(1));
+        } else if (zone === "calming") {
+          updateStatus("Calming Nest");
+          if (CLIPS.calming) playClip(CLIPS.calming);
+          box.innerHTML = `
+            <h2>🌿 Calming Nest</h2>
+            <p id="breathPrompt">Breathe in slowly through your nose... 1, 2, 3, 4</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn" id="breathCycleBtn">🌬️ Start Calm Breathing</button>
+              <button type="button" class="ui-btn big-pill-btn amber" id="calmHomeBtn">Return to Stage</button>
+            </div>
+          `;
+          byId("breathCycleBtn").addEventListener("click", () => {
+            const phases = [
+              "Breathe in slowly... 1, 2, 3, 4",
+              "Hold gently... 1, 2, 3, 4",
+              "Breathe out softly... 1, 2, 3, 4"
+            ];
+            let i = 0;
+            clearInterval(breathInterval);
+            breathInterval = setInterval(() => {
+              i = (i + 1) % phases.length;
+              const p = byId("breathPrompt");
+              if (p) p.textContent = phases[i];
+            }, 4000);
+          });
+          byId("calmHomeBtn").addEventListener("click", () => goStep(1));
+        } else if (zone === "builder") {
+          updateStatus("Dino Builder");
+          if (CLIPS.builder) playClip(CLIPS.builder);
+          box.innerHTML = `
+            <h2>🛠️ Dino Builder</h2>
+            <p>Choose your stage companions:</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn" data-pair="🦕|🦖">🦕 Trixie & 🦖 Pip</button>
+              <button type="button" class="ui-btn big-pill-btn amber" data-pair="🐉|🦕">🐉 Blaze & 🦕 Trixie</button>
+              <button type="button" class="ui-btn big-pill-btn blue" data-pair="🦖|🌟">🦖 Pip & 🌟 Sunny</button>
+            </div>
+          `;
+          box.querySelectorAll("[data-pair]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const [l, r] = btn.dataset.pair.split("|");
+              byId("trixieSprite").textContent = l;
+              byId("pipSprite").textContent = r;
+              cheerCast();
+            });
+          });
+        } else if (zone === "accessories") {
+          updateStatus("Accessories");
+          box.innerHTML = `
+            <h2>🎒 Dino Accessories</h2>
+            <p>Tap an accessory to celebrate with Trixie and Pip!</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn amber">🧣 Striped Scarf</button>
+              <button type="button" class="ui-btn big-pill-btn">🎒 Explorer Satchel</button>
+              <button type="button" class="ui-btn big-pill-btn blue">👑 Golden Crown</button>
+            </div>
+          `;
+          box.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", cheerCast));
+        } else if (zone === "birthday") {
+          const nowM = String(new Date().getMonth() + 1);
+          const match = birthdayMonth && birthdayMonth === nowM;
+          updateStatus("Birthday Party");
+          if (CLIPS.birthday) playClip(CLIPS.birthday);
+          box.innerHTML = `
+            <h2>🎂 Dino Birthday Party</h2>
+            <p>${match ? `🎉 Happy Birthday Month${explorerName ? ", " + explorerName : ""}!` : "Celebrate your birthday month with Trixie and Pip!"}</p>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn amber" id="bdayNowBtn">🎉 Celebrate Now!</button>
+              <button type="button" class="ui-btn big-pill-btn" id="bdayHomeBtn">Home</button>
+            </div>
+          `;
+          byId("bdayNowBtn").addEventListener("click", () => { playGentleFanfare(); cheerCast(); });
+          byId("bdayHomeBtn").addEventListener("click", () => goStep(1));
+        } else if (zone === "parent") {
+          updateStatus("Grown-Ups & Explorer Pass");
+          box.innerHTML = `
+            <h2>👨‍👩‍👧 Grown-Ups & Explorer Pass</h2>
+            <p>Sensory & focus tip: short 15–20 minute learning blocks with calm breaks work best.</p>
+            <div class="zone-btn-row" style="margin-bottom:14px;">
+              <input type="text" id="expNameField" placeholder="Explorer Name" value="${explorerName}" />
+              <select id="bdayMonthField">
+                <option value="">Birthday Month</option>
+                <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+              </select>
+            </div>
+            <div class="zone-btn-row">
+              <button type="button" class="ui-btn big-pill-btn" id="savePassBtn">Save Explorer Pass</button>
+              <button type="button" class="ui-btn big-pill-btn blue" id="goGradeFromPassBtn">Choose Grade →</button>
+            </div>
+            <div class="zone-feedback" id="passStatusMsg"></div>
+          `;
+          byId("savePassBtn").addEventListener("click", () => {
+            explorerName = byId("expNameField").value.trim();
+            birthdayMonth = byId("bdayMonthField").value;
+            playGentleFanfare();
+            byId("passStatusMsg").textContent = `Saved Pass${explorerName ? " for " + explorerName : ""}!`;
+          });
+          byId("goGradeFromPassBtn").addEventListener("click", () => goStep(3));
+        }
+      }
+
+      /* Build 3x3 Grade Hotspots & Fallback Grid */
+      const hotspotWrap = byId("gradeHotspots");
+      const fallbackGrid = byId("gradeGrid3x3");
+      GRADES.forEach((gLabel) => {
+        const hs = document.createElement("button");
+        hs.type = "button";
+        hs.setAttribute("aria-label", gLabel);
+        hs.addEventListener("click", () => {
+          selectedGrade = gLabel;
+          playSoftTone(520, 0.12);
+          goStep(4);
+        });
+        hotspotWrap.appendChild(hs);
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "ui-btn grade-tile";
+        tile.textContent = gLabel;
+        tile.addEventListener("click", () => {
+          selectedGrade = gLabel;
+          playSoftTone(520, 0.12);
+          goStep(4);
+        });
+        fallbackGrid.appendChild(tile);
+      });
+
+      /* Keypad Listeners */
+      document.querySelectorAll("[data-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isSolved || enteredAnswer.length >= 3) return;
+          playSoftTone(500, 0.08);
+          enteredAnswer += btn.dataset.key;
+          setKeypadDisplay(enteredAnswer);
+        });
+      });
+
+      document.querySelectorAll("[data-action='clear']").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (isSolved) return;
+          playSoftTone(330, 0.09);
+          enteredAnswer = "";
+          setKeypadDisplay("");
+        });
+      });
+
+      document.querySelectorAll("[data-action='enter']").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (enteredAnswer === "8") {
+            isSolved = true;
+            stars += 10;
+            playGentleFanfare();
+            byId("correctBanner").classList.remove("hidden");
+            cheerCast();
+            syncRightButton();
+            updateStatus("3 + 5 = 8 • Correct! Great Job!");
+            if (CLIPS.celebrate) playClip(CLIPS.celebrate);
+          } else {
+            playSoftTone(300, 0.14);
+            enteredAnswer = "";
+            setKeypadDisplay("?");
+          }
+        });
+      });
+
+      /* Navigation & Menu Listeners */
+      byId("logoBtn").addEventListener("click", () => goStep(1));
+      byId("homeCornerBtn").addEventListener("click", () => goStep(1));
+      byId("letsGoBtn").addEventListener("click", () => goStep(2, true));
+      byId("resetQuestionHotspot").addEventListener("click", resetQuestion);
+      byId("trixieChar").addEventListener("click", cheerCast);
+      byId("pipChar").addEventListener("click", cheerCast);
+
+      byId("menuToggleBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        playSoftTone(420, 0.08);
+        byId("menuPopover").classList.toggle("open");
+      });
+
+      document.addEventListener("click", (e) => {
+        const wrap = byId("menuWrapper");
+        if (wrap && !wrap.contains(e.target)) closeMenu();
+      });
+
+      byId("rightCornerBtn").addEventListener("click", () => {
+        if (isSolved && currentStep === 4) {
+          resetQuestion();
+          goStep(1);
+          return;
+        }
+        if (currentStep > 1 && currentStep <= 4) {
+          goStep(currentStep - 1);
+        } else {
+          goStep(1);
+        }
+      });
+
+      document.querySelectorAll("[data-step]").forEach((el) => {
+        el.addEventListener("click", () => goStep(Number(el.dataset.step)));
+      });
+
+      document.querySelectorAll("[data-subject]").forEach((el) => {
+        el.addEventListener("click", () => openSubject(el.dataset.subject));
+      });
+
+      document.querySelectorAll("[data-zone]").forEach((el) => {
+        el.addEventListener("click", () => openZone(el.dataset.zone));
+      });
+
+      byId("subjHintBtn").addEventListener("click", () => {
+        const list = SUBJECT_BANK[currentSubject] || SUBJECT_BANK.Math;
+        const item = list[subjectIdx % list.length];
+        playSoftTone(540, 0.1);
+        byId("subjFeedback").textContent = `💡 Hint: ${item.hint}`;
+      });
+
+      byId("subjNextBtn").addEventListener("click", () => {
+        subjectIdx += 1;
+        playSoftTone(480, 0.1);
+        renderSubjectQuestion();
+      });
+
+      byId("stage").addEventListener("pointerdown", (e) => {
+        if (calmMotion) return;
+        const stage = byId("stage");
+        const rect = stage.getBoundingClientRect();
+        const burst = document.createElement("div");
+        burst.className = "light-burst";
+        burst.style.left = `${e.clientX - rect.left}px`;
+        burst.style.top = `${e.clientY - rect.top}px`;
+        stage.appendChild(burst);
+        setTimeout(() => burst.remove(), 460);
+      });
+
+      byId("calmToggleBtn").addEventListener("click", (e) => {
+        calmMotion = !calmMotion;
+        document.body.classList.toggle("calm-motion", calmMotion);
+        e.target.textContent = calmMotion ? "🌿 Motion: Calm" : "✨ Motion: Standard";
+      });
+
+      byId("soundBtn").addEventListener("click", (e) => {
+        soundOn = !soundOn;
+        e.target.textContent = soundOn ? "🔊 Soft Sound ON" : "🔇 Sound OFF";
+        const vid = byId("stageVideo");
+        if (vid) vid.muted = !soundOn;
+      });
+
+      /* Admin Vault */
+      const modal = byId("adminModal");
+      function openAdmin() {
+        closeMenu();
+        modal.classList.add("open");
+      }
+
+      byId("menuAdminBtn").addEventListener("click", openAdmin);
+      byId("footerAdminBtn").addEventListener("click", openAdmin);
+      byId("closeAdminBtn").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      byId("unlockAdminBtn").addEventListener("click", () => {
+        const val = byId("adminPassInput").value;
+        if (val === ADMIN_PASS) {
+          byId("adminLoginBox").classList.add("hidden");
+          byId("adminPanelBox").classList.remove("hidden");
+          byId("adminError").textContent = "";
+        } else {
+          byId("adminError").textContent = "Incorrect passphrase.";
+        }
+      });
+
+      const slotsWrap = byId("adminClipSlots");
+      Object.keys(CLIPS).forEach((key) => {
+        const row = document.createElement("div");
+        row.className = "admin-slot-row";
+        const strong = document.createElement("strong");
+        strong.style.color = "var(--gold-soft)";
+        strong.style.textTransform = "capitalize";
+        strong.textContent = key === "starter" ? "Starter Clip (Held Still -> Let's Go!)" : `${key} Clip`;
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "video/mp4,video/webm";
+        input.addEventListener("change", () => {
+          const f = input.files && input.files[0];
+          if (!f) return;
+          const url = URL.createObjectURL(f);
+          CLIPS[key] = url;
+          if (key === "starter" && currentStep === 1) {
+            showStarterStillClip(url);
+          } else {
+            playClip(url);
+          }
+        });
+
+        row.appendChild(strong);
+        row.appendChild(input);
+        slotsWrap.appendChild(row);
+      });
+
+      goStep(1);
+    })();
+  </script>
+</body>
+</html>
