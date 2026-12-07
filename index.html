@@ -5,26 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DinoNest Labs — K–8 Jurassic Learning Adventure</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --gold-light: #fff199;
-      --gold-mid: #f6bd26;
-      --gold-dark: #c47d0a;
-      --brown-outline: #4d2807;
-      --wood-cream: #f4dfb6;
-      --green-top: #74f24b;
-      --green-mid: #3bc425;
-      --green-bot: #1a7d10;
-      --blue-top: #63c5ff;
-      --blue-mid: #2185e6;
-      --blue-bot: #124fa3;
-      --purple-top: #c278ff;
-      --purple-mid: #8e3ee0;
-      --purple-bot: #551b99;
-      --orange-top: #ffbe4d;
-      --orange-mid: #f2871d;
-      --orange-bot: #b84c04;
+      --gold: #f7c948;
+      --gold-dark: #b87814;
+      --green-bright: #49d13d;
+      --green-dark: #1d8a1a;
+      --blue-btn: #2589e8;
+      --blue-dark: #145399;
+      --purple-btn: #9b5de5;
+      --purple-dark: #5e2b97;
+      --orange-tile: #f48c2a;
+      --orange-dark: #b55309;
+      --wood-light: #e5b878;
+      --wood-mid: #c48b48;
+      --wood-dark: #7d4e1d;
+      --panel-bg: rgba(14, 29, 22, 0.92);
       --white: #ffffff;
     }
 
@@ -33,12 +29,11 @@
       margin: 0;
       padding: 0;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      font-family: 'Fredoka', 'Nunito', "Trebuchet MS", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1a3b2b 0%, #07100b 82%);
+      font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #173326 0%, #09140e 75%);
       color: var(--white);
       min-height: 100vh;
       display: flex;
@@ -46,33 +41,71 @@
       align-items: center;
       justify-content: center;
       padding: 10px;
+      gap: 10px;
     }
 
-    /* =========================================================================
-       16:9 WIDESCREEN INTERACTIVE STAGE
-       ========================================================================= */
+    /* 16:9 Widescreen Main Stage */
     .stage {
       width: 100%;
-      max-width: 1180px;
+      max-width: 1360px;
       aspect-ratio: 16 / 9;
       position: relative;
       overflow: hidden;
-      border-radius: 22px;
-      border: 3px solid rgba(255, 224, 115, 0.85);
-      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.82);
-      background: #173d28;
+      border-radius: 24px;
+      border: 4px solid rgba(247, 201, 72, 0.85);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      background: linear-gradient(180deg, #47a97a 0%, #286e4c 54%, #1a472f 55%, #0f2c1c 100%);
     }
 
-    #forestCanvas {
+    /* Sunlit Forest Backdrop (Fallback when no .mp4 video is playing) */
+    .forest-bg {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
       z-index: 1;
       pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 245, 180, 0.48), transparent 44%),
+        radial-gradient(circle at 18% 28%, rgba(164, 240, 140, 0.25), transparent 36%),
+        radial-gradient(circle at 82% 28%, rgba(164, 240, 140, 0.25), transparent 36%),
+        linear-gradient(180deg, #47a97a 0%, #286e4c 54%, #1a472f 55%, #0f2c1c 100%);
     }
 
+    .dirt-path {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46%;
+      height: 44%;
+      background: radial-gradient(ellipse at top, #d9a76a 0%, #b37d44 65%, #8a5a2b 100%);
+      clip-path: polygon(34% 0%, 66% 0%, 96% 100%, 4% 100%);
+    }
+
+    .tree-stump {
+      position: absolute;
+      bottom: 22%;
+      left: 15%;
+      width: 120px;
+      height: 74px;
+      border-radius: 18px 18px 26px 26px;
+      background: linear-gradient(180deg, #d59f61 0%, #9b6431 45%, #6b411c 100%);
+      border: 2px solid #593312;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .tree-stump::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      right: 8px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e9be88;
+      border: 2px solid #b57e45;
+    }
+
+    /* Clean 16:9 Video Layer */
     .stage-video {
       position: absolute;
       inset: 0;
@@ -82,179 +115,64 @@
       z-index: 2;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s ease;
+      transition: opacity 0.25s ease;
     }
 
     .stage-video.playing {
       opacity: 1;
     }
 
-    #sparkleLayer {
-      position: absolute;
-      inset: 0;
-      z-index: 45;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    /* Golden Click Light-Burst Flare */
-    .click-light-flare {
-      position: absolute;
-      width: 84px;
-      height: 84px;
-      margin-left: -42px;
-      margin-top: -42px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 235, 0.98) 0%, rgba(255, 224, 102, 0.78) 38%, rgba(255, 190, 40, 0) 74%);
-      box-shadow: 0 0 26px rgba(255, 235, 130, 0.9);
-      pointer-events: none;
-      animation: lightBurstAnim 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes lightBurstAnim {
-      0% { transform: scale(0.35); opacity: 1; }
-      55% { transform: scale(1.25); opacity: 0.9; }
-      100% { transform: scale(1.65); opacity: 0; }
-    }
-
-    /* =========================================================================
-       CHARACTERS: TRIXIE & PIP + GROUNDED SHADOWS + ACTIVE BUDDY BADGE
-       ========================================================================= */
+    /* Fallback Stage Characters (Hide automatically when a custom .mp4 clip is playing) */
     .cast-layer {
       position: absolute;
       inset: 0;
-      z-index: 5;
+      z-index: 3;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
 
-    .cast-layer.hidden-for-video {
+    .cast-layer.video-active {
       opacity: 0;
     }
 
-    .dino-rig {
+    .dino-character {
       position: absolute;
-      bottom: 6%;
+      bottom: 8%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       pointer-events: auto;
       cursor: pointer;
     }
 
-    .dino-rig.trixie {
-      left: 22%;
-      width: clamp(146px, 19.2vw, 228px);
+    .dino-character.trixie { left: 24%; }
+    .dino-character.pip { right: 22%; }
+
+    .dino-character.cheering {
+      animation: dinoCheer 0.7s ease infinite alternate;
     }
 
-    .dino-rig.pip {
-      right: 22%;
-      width: clamp(150px, 19.6vw, 234px);
+    @keyframes dinoCheer {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-20px) scale(1.07); }
     }
 
-    .dino-ground-shadow {
-      position: absolute;
-      bottom: -3px;
-      left: 16%;
-      width: 68%;
+    .dino-sprite {
+      font-size: clamp(4.8rem, 9.5vw, 8.2rem);
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.45));
+      line-height: 1;
+    }
+
+    .dino-shadow {
+      width: 90px;
       height: 18px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(12, 28, 16, 0.62) 0%, rgba(12, 28, 16, 0) 75%);
-      transform-origin: center center;
-      animation: shadowIdle 3.4s ease-in-out infinite;
+      background: rgba(0, 0, 0, 0.35);
+      margin-top: -6px;
     }
 
-    .dino-rig.pip .dino-ground-shadow {
-      animation-delay: 0.8s;
-    }
-
-    .dino-rig.cheering .dino-ground-shadow {
-      animation: shadowJump 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
-    }
-
-    @keyframes shadowIdle {
-      0%, 100% { transform: scale(1, 1); opacity: 0.88; }
-      45% { transform: scale(0.96, 0.94); opacity: 0.8; }
-    }
-
-    @keyframes shadowJump {
-      0% { transform: scale(1.04, 1.02); opacity: 0.92; }
-      100% { transform: scale(0.74, 0.78); opacity: 0.52; }
-    }
-
-    .dino-character {
-      position: relative;
-      width: 100%;
-      transform-origin: bottom center;
-      animation: dinoIdle 3.4s ease-in-out infinite;
-    }
-
-    .dino-rig.pip .dino-character {
-      animation-delay: 0.8s;
-    }
-
-    .dino-rig.cheering .dino-character {
-      animation: dinoJumpCheer 0.44s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
-    }
-
-    @keyframes dinoIdle {
-      0%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
-      38% { transform: translateY(-3px) scale(1.015, 0.988) rotate(-1.3deg); }
-      72% { transform: translateY(-2px) scale(0.992, 1.015) rotate(1.5deg); }
-    }
-
-    @keyframes dinoJumpCheer {
-      0% { transform: translateY(0px) scale(1.04, 0.94) rotate(-3deg); }
-      100% { transform: translateY(-26px) scale(0.96, 1.08) rotate(3deg); }
-    }
-
-    .dino-tail {
-      transform-origin: 65px 168px;
-      animation: tailWag 2.1s ease-in-out infinite;
-    }
-
-    .pip-tail {
-      transform-origin: 172px 168px;
-      animation: tailWag 1.9s ease-in-out infinite reverse;
-    }
-
-    @keyframes tailWag {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(6deg); }
-    }
-
-    .dino-svg {
-      width: 100%;
-      height: auto;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.38));
-      overflow: visible;
-    }
-
-    .eye-open { transition: opacity 0.08s ease; }
-    .eye-closed { opacity: 0; transition: opacity 0.08s ease; }
-    .dino-rig.blinking .eye-open { opacity: 0; }
-    .dino-rig.blinking .eye-closed { opacity: 1; }
-
-    .mouth-smile { transition: opacity 0.14s ease; }
-    .mouth-cheer { opacity: 0; transition: opacity 0.14s ease; }
-    .dino-rig.cheering .mouth-smile { opacity: 0; }
-    .dino-rig.cheering .mouth-cheer { opacity: 1; }
-
-    .arm-idle { transition: opacity 0.14s ease; }
-    .arm-raised { opacity: 0; transition: opacity 0.14s ease; }
-    .dino-rig.cheering .arm-idle { opacity: 0; }
-    .dino-rig.cheering .arm-raised { opacity: 1; }
-
-    .buddy-gear-badge {
-      position: absolute;
-      top: 4%;
-      right: 12%;
-      font-size: clamp(1.35rem, 2.3vw, 2rem);
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
-      pointer-events: none;
-    }
-
-    /* =========================================================================
-       PNG + INLINE SVG FALLBACK BUTTON SYSTEM & MICRO-ANIMATIONS
-       ========================================================================= */
-    .png-btn {
+    /* Shared Image-with-CSS-Fallback Button System */
+    .img-btn {
       background: transparent;
       border: none;
       padding: 0;
@@ -262,336 +180,449 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      position: relative;
       transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
     }
 
-    .png-btn:hover {
-      transform: scale(1.06);
+    .img-btn:hover {
+      transform: scale(1.05);
       filter: brightness(1.06);
     }
 
-    .png-btn:active {
+    .img-btn:active {
       transform: scale(0.93);
     }
 
-    .png-asset {
+    .img-btn img {
       display: block;
       width: 100%;
       height: auto;
       pointer-events: none;
-      filter: drop-shadow(0 7px 14px rgba(0, 0, 0, 0.42));
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
     }
 
-    @keyframes springCenterPop {
-      0% { opacity: 0; transform: translateX(-50%) scale(0.86); }
-      70% { opacity: 1; transform: translateX(-50%) scale(1.03); }
-      100% { opacity: 1; transform: translateX(-50%) scale(1); }
-    }
+    /* =====================================================================
+       3X SCALED PERSISTENT CORNER UI ELEMENTS
+       ===================================================================== */
 
-    @keyframes springElementPop {
-      0% { opacity: 0; transform: scale(0.85); }
-      70% { opacity: 1; transform: scale(1.04); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    @keyframes gentleRopeSwing {
-      0%, 100% { transform: translateX(-50%) rotate(-1.1deg); }
-      50% { transform: translateX(-50%) rotate(1.1deg); }
-    }
-
-    @keyframes cloudFloatBob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-
-    /* Top-Left Logo Control (ui/logo_dinonest.png + fallback) */
-    .corner-logo-btn {
+    /* Top-Left 3X DinoNest Labs Logo */
+    .corner-logo {
       position: absolute;
-      top: 1.6%;
-      left: 1.5%;
-      z-index: 30;
-      width: clamp(118px, 14.5vw, 178px);
+      top: 12px;
+      left: 14px;
+      z-index: 25;
+      width: clamp(190px, 24vw, 310px);
     }
 
-    /* Top-Right Amber Hamburger Control (ui/btn_menu.png + fallback) */
-    .top-right-menu {
+    .fallback-logo-badge {
+      width: 100%;
+      background: linear-gradient(180deg, #ffe27a 0%, #f5b927 65%, #c47d0e 100%);
+      color: #3d1d04;
+      border: 4px solid #fff3bd;
+      border-radius: 26px;
+      padding: 14px 20px;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 2.8vw, 2.35rem);
+      line-height: 1.05;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    /* Top-Right 3X Amber Hamburger Button */
+    .corner-menu-wrap {
       position: absolute;
-      top: 2%;
-      right: 1.8%;
+      top: 12px;
+      right: 14px;
       z-index: 35;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .corner-menu-btn {
-      width: clamp(46px, 5.2vw, 60px);
+      width: clamp(110px, 13vw, 165px);
     }
 
-    .amber-menu-fallback {
-      position: relative;
-      width: clamp(46px, 5.2vw, 60px);
-      height: clamp(46px, 5.2vw, 60px);
-      border-radius: 15px;
-      border: 3px solid #fff3bd;
-      background: linear-gradient(180deg, #ffe578 0%, #f5b324 55%, #c47608 100%);
-      box-shadow: 0 4px 0 #7a4403, 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.85);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4.5px;
+    .fallback-menu-square {
+      width: clamp(110px, 13vw, 165px);
+      height: clamp(110px, 13vw, 165px);
+      border-radius: 28px;
+      border: 5px solid #fff0b3;
+      background: linear-gradient(180deg, #ffd454 0%, #e59a1c 70%, #a86407 100%);
+      color: #421f04;
+      font-size: clamp(3rem, 5vw, 4.4rem);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
     }
 
-    .amber-menu-fallback::before {
-      content: "";
+    /* Bottom-Left 3X Home Circle Button */
+    .corner-home-btn {
       position: absolute;
-      top: -6px;
-      right: -5px;
-      width: 16px;
-      height: 11px;
-      background: linear-gradient(135deg, #87f556 0%, #2c9c1c 100%);
-      border: 2px solid #1b5c10;
-      border-radius: 2px 12px 2px 12px;
-      transform: rotate(18deg);
+      bottom: 14px;
+      left: 16px;
+      z-index: 25;
+      width: clamp(115px, 14vw, 175px);
     }
 
-    .amber-menu-bar {
-      width: 56%;
-      height: 4.5px;
-      border-radius: 999px;
-      background: #ffffff;
-      box-shadow: 0 1.5px 0 #7a4403;
+    /* Bottom-Right 3X Back / Checkmark Circle Button */
+    .corner-right-btn {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 25;
+      width: clamp(115px, 14vw, 175px);
     }
 
-    /* Hamburger Dropdown Menu */
-    .dino-dropdown {
+    .fallback-circle-btn {
+      width: clamp(115px, 14vw, 175px);
+      height: clamp(115px, 14vw, 175px);
+      border-radius: 50%;
+      border: 6px solid #d8efff;
+      background: linear-gradient(180deg, #48a9ff 0%, var(--blue-btn) 65%, var(--blue-dark) 100%);
+      color: var(--white);
+      font-size: clamp(3rem, 5.2vw, 4.5rem);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    .fallback-circle-btn.green-check {
+      background: linear-gradient(180deg, #62e854 0%, var(--green-bright) 65%, var(--green-dark) 100%);
+      border-color: #d6ffd1;
+    }
+
+    /* Expanded Hamburger Navigation Drawer */
+    .menu-popover {
       display: none;
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: 270px;
-      max-height: 76vh;
+      width: clamp(270px, 28vw, 340px);
+      max-height: 72vh;
       overflow-y: auto;
-      background: rgba(20, 38, 28, 0.97);
-      border: 3px solid #ffe07d;
-      border-radius: 18px;
-      padding: 8px;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
-      z-index: 45;
-      backdrop-filter: blur(8px);
+      background: rgba(16, 32, 24, 0.97);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
     }
 
-    .dino-dropdown.open {
+    .menu-popover.open {
       display: block;
-      animation: springMenuPop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    @keyframes springMenuPop {
-      0% { opacity: 0; transform: scale(0.88) translateY(-6px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .menu-group-header {
-      font-size: 0.7rem;
+    .menu-cat {
+      font-size: 0.78rem;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #ffd75e;
-      padding: 6px 10px 3px;
-      font-weight: 700;
+      color: var(--gold);
+      padding: 8px 10px 4px;
     }
 
-    .dino-dropdown button {
+    .menu-popover button {
       width: 100%;
       text-align: left;
       background: transparent;
       border: none;
       color: var(--white);
-      padding: 8px 12px;
-      border-radius: 11px;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 600;
-      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.02rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
-    .dino-dropdown button:hover {
-      background: rgba(247, 201, 72, 0.22);
-      color: #ffe37d;
+    .menu-popover button:hover {
+      background: rgba(247, 201, 72, 0.2);
+      color: var(--gold);
     }
 
-    .menu-divider {
+    .menu-sep {
       height: 1px;
       background: rgba(255, 255, 255, 0.14);
-      margin: 5px 0;
+      margin: 6px 0;
     }
 
-    /* Bottom-Left Home & Bottom-Right Back / Check Circle Controls */
-    .corner-home-btn {
-      position: absolute;
-      bottom: 2.2%;
-      left: 1.8%;
-      z-index: 30;
-      width: clamp(50px, 5.8vw, 66px);
-    }
-
-    .corner-right-btn {
-      position: absolute;
-      bottom: 2.2%;
-      right: 1.8%;
-      z-index: 30;
-      width: clamp(50px, 5.8vw, 66px);
-    }
-
-    .circle-fallback {
-      width: clamp(50px, 5.8vw, 66px);
-      height: clamp(50px, 5.8vw, 66px);
-      border-radius: 50%;
-      border: 3.5px solid #e3f5ff;
-      background: linear-gradient(180deg, #69cbff 0%, #2488e8 58%, #12529e 100%);
-      box-shadow: 0 4px 0 #0b366b, 0 10px 20px rgba(0, 0, 0, 0.48), inset 0 3px 4px rgba(255, 255, 255, 0.78);
-      display: grid;
-      place-items: center;
-    }
-
-    .circle-fallback.green-check {
-      border-color: #dcffd6;
-      background: linear-gradient(180deg, #74f24b 0%, #3bc425 58%, #187a0e 100%);
-      box-shadow: 0 4px 0 #0f4f08, 0 10px 20px rgba(0, 0, 0, 0.48), inset 0 3px 4px rgba(255, 255, 255, 0.82);
-    }
-
-    /* =========================================================================
-       OVERLAY SCREENS
-       ========================================================================= */
+    /* Overlay Screen Container */
     .screen-layer {
       position: absolute;
       inset: 0;
-      z-index: 15;
+      z-index: 12;
       pointer-events: none;
     }
 
-    /* STEP 1: Welcome Banner (ui/banner_welcome.png) + Let's Go! (ui/btn_lets_go.png) */
-    .welcome-stage-group {
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.84); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    @keyframes gentleSwing {
+      0%, 100% { transform: translateX(-50%) rotate(-1.1deg); }
+      50% { transform: translateX(-50%) rotate(1.1deg); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* =====================================================================
+       STEP 1: 3X WELCOME BANNER + 3X LET'S GO! BUTTON
+       ===================================================================== */
+    .welcome-stack {
       position: absolute;
-      top: 5.5%;
+      top: 4%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(74%, 660px);
       display: flex;
       flex-direction: column;
       align-items: center;
       pointer-events: auto;
-      animation: springCenterPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      width: min(82%, 820px);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    .welcome-banner-box {
+    .welcome-banner-wrap {
       width: 100%;
     }
 
-    .lets-go-png-btn {
-      width: clamp(165px, 24vw, 250px);
-      margin-top: -3.5%;
-      z-index: 4;
+    .welcome-banner-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5));
     }
 
-    /* STEP 2: Who Is Exploring Today? (ui/sign_who_exploring.png + Hotspots) */
+    .fallback-ribbon {
+      background: linear-gradient(180deg, #ffe37d 0%, #f3b524 65%, #c9810c 100%);
+      border: 5px solid #fff4c2;
+      border-radius: 22px;
+      padding: 20px 38px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48);
+      text-align: center;
+    }
+
+    .fallback-ribbon h1 {
+      font-size: clamp(2rem, 4.4vw, 3.4rem);
+      font-weight: 900;
+      color: var(--white);
+      text-shadow:
+        -3px -3px 0 #7a4206,
+         3px -3px 0 #7a4206,
+        -3px  3px 0 #7a4206,
+         3px  3px 0 #7a4206,
+         0 5px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .lets-go-img-btn {
+      width: clamp(320px, 44vw, 540px);
+      margin-top: -16px;
+    }
+
+    .fallback-lets-go {
+      width: 100%;
+      background: linear-gradient(180deg, #63ea56 0%, var(--green-bright) 60%, var(--green-dark) 100%);
+      color: var(--white);
+      border: 5px solid #d9ffd4;
+      border-radius: 999px;
+      padding: 20px 44px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+      text-shadow: 0 3px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    /* =====================================================================
+       STEP 2: 3X WHO IS EXPLORING TODAY? WOODEN PLAQUE
+       ===================================================================== */
     .who-board-wrap {
       position: absolute;
-      top: 2.5%;
+      top: 3%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(86%, 465px);
+      width: min(76%, 760px);
       pointer-events: auto;
       transform-origin: top center;
-      animation: gentleRopeSwing 3.6s ease-in-out infinite;
+      animation: gentleSwing 3.4s ease-in-out infinite;
     }
 
-    .hotspot-btn {
+    .who-board-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
+    }
+
+    .fallback-wood-sign {
+      position: relative;
+      background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 60%, var(--wood-dark) 100%);
+      border: 6px solid #6b3f14;
+      border-radius: 30px;
+      padding: 32px 38px 36px;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .fallback-wood-sign h2 {
+      font-size: clamp(1.85rem, 3.6vw, 2.8rem);
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: -2px -2px 0 #5b320d, 2px -2px 0 #5b320d, -2px 2px 0 #5b320d, 2px 2px 0 #5b320d;
+      margin-bottom: 22px;
+    }
+
+    .fallback-who-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .fallback-who-pill {
+      border: 4px solid #fff;
+      border-radius: 999px;
+      padding: 14px 36px;
+      font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      min-width: 65%;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .hotspot {
       position: absolute;
       background: transparent;
       border: none;
-      border-radius: 999px;
       cursor: pointer;
+      border-radius: 999px;
     }
 
-    .hotspot-btn:hover {
+    .hotspot:hover {
       background: rgba(255, 255, 255, 0.16);
     }
 
-    /* STEP 3: Choose Your Grade (ui/board_grade_select.png + 3x3 Hotspots) */
+    /* =====================================================================
+       STEP 3: 3X CHOOSE YOUR GRADE BOARD (K–8)
+       ===================================================================== */
     .grade-board-wrap {
       position: absolute;
-      top: 4.5%;
+      top: 3%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(84%, 390px);
+      width: min(64%, 640px);
       pointer-events: auto;
-      animation: springCenterPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    .grade-hotspot-grid {
+    .grade-board-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+    }
+
+    .grade-hotspots {
       position: absolute;
       top: 26%;
       left: 15%;
       right: 15%;
-      bottom: 11%;
+      bottom: 12%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6%;
     }
 
-    .grade-hotspot-grid button {
+    .grade-hotspots button {
       background: transparent;
       border: none;
-      border-radius: 14px;
+      border-radius: 18px;
       cursor: pointer;
     }
 
-    .grade-hotspot-grid button:hover {
-      background: rgba(255, 255, 255, 0.18);
+    .grade-hotspots button:hover {
+      background: rgba(255, 255, 255, 0.2);
     }
 
-    /* STEP 4: Count The Fruits! Sign + Fruit Bubble + Blue Keypad + Correct Banner */
+    .fallback-amber-board {
+      background: linear-gradient(180deg, #ffe17d 0%, #f2b429 65%, #c78312 100%);
+      border: 6px solid #fff3bd;
+      border-radius: 30px;
+      padding: 26px 28px 30px;
+      text-align: center;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .fallback-amber-board h2 {
+      font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+      font-weight: 900;
+      color: #4d2605;
+      margin-bottom: 18px;
+    }
+
+    .fallback-grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .fallback-grade-tile {
+      background: linear-gradient(180deg, #ffab40 0%, var(--orange-tile) 70%, var(--orange-dark) 100%);
+      border: 4px solid #fff0c2;
+      border-radius: 20px;
+      padding: 16px 8px;
+      color: #fff;
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* =====================================================================
+       STEP 4: 3X QUESTION SIGN, FRUIT BUBBLE, KEYPAD & CORRECT RIBBON
+       ===================================================================== */
     .question-sign-wrap {
       position: absolute;
-      top: 3.5%;
+      top: 2%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(76%, 385px);
+      width: min(60%, 620px);
       pointer-events: auto;
-      animation: springCenterPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    .correct-banner-wrap {
-      position: absolute;
-      top: 23%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(74%, 375px);
-      pointer-events: auto;
-      z-index: 20;
-      animation: springCenterPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    .question-sign-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
     }
 
     .fruit-bubble-wrap {
       position: absolute;
-      top: 22%;
-      left: 8%;
-      width: clamp(148px, 19.5vw, 232px);
+      top: 24%;
+      left: 4%;
+      width: clamp(250px, 31vw, 410px);
       pointer-events: none;
-      animation: cloudFloatBob 3.1s ease-in-out infinite;
+      animation: floatBob 3s ease-in-out infinite;
+    }
+
+    .fruit-bubble-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.4));
     }
 
     .keypad-wrap {
       position: absolute;
-      top: 20%;
-      right: 7%;
-      width: clamp(150px, 17.5vw, 205px);
+      top: 22%;
+      right: 4%;
+      width: clamp(230px, 27vw, 355px);
       pointer-events: auto;
-      animation: springElementPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .keypad-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
     }
 
     .keypad-live-readout {
@@ -603,15 +634,14 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 8px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(0.95rem, 1.8vw, 1.35rem);
-      font-weight: 700;
+      padding-right: 14px;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
       color: #fff3a1;
       pointer-events: none;
     }
 
-    .keypad-hotspot-grid {
+    .keypad-hotspots {
       position: absolute;
       top: 30%;
       left: 16%;
@@ -622,118 +652,187 @@
       gap: 6%;
     }
 
-    .keypad-hotspot-grid button {
+    .keypad-hotspots button {
       background: transparent;
       border: none;
-      border-radius: 10px;
+      border-radius: 14px;
       cursor: pointer;
     }
 
-    .keypad-hotspot-grid button:hover {
-      background: rgba(255, 255, 255, 0.2);
+    .keypad-hotspots button:hover {
+      background: rgba(255, 255, 255, 0.22);
     }
 
-    /* =========================================================================
-       K-8 SUBJECTS & DINO ZONES OVERLAY CARD (NON-BLOCKING UPPER BOARD)
-       ========================================================================= */
-    .zone-card-wrap {
+    .correct-banner-wrap {
       position: absolute;
-      top: 4.5%;
+      top: 27%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(88%, 500px);
+      width: min(56%, 590px);
       pointer-events: auto;
-      animation: springCenterPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 18;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    .cream-wood-board {
-      position: relative;
-      background: linear-gradient(180deg, #fff5dc 0%, #f5dfb0 65%, #e6c384 100%);
-      border: 6px solid #b5742c;
-      outline: 3px solid #59300b;
-      border-radius: 26px;
-      padding: 14px 18px 18px;
-      text-align: center;
-      box-shadow: 0 7px 0 #59300b, 0 18px 36px rgba(0, 0, 0, 0.56), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    .correct-banner-wrap img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.55));
     }
 
-    .board-green-check {
+    /* =====================================================================
+       3X SCALED EXTRA CURRICULUM & DINO ZONE CARDS (Subjects, Games, Story, etc.)
+       ===================================================================== */
+    .zone-card-3x {
       position: absolute;
-      top: -15px;
-      right: -15px;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 3px solid #dcffd6;
-      background: linear-gradient(180deg, var(--green-top) 0%, var(--green-mid) 62%, var(--green-bot) 100%);
-      color: var(--white);
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(74%, 780px);
+      pointer-events: auto;
+      background: var(--panel-bg);
+      border: 5px solid var(--gold);
+      border-radius: 30px;
+      padding: 28px 34px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(8px);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .zone-card-3x h2 {
+      font-size: clamp(1.8rem, 3.4vw, 2.7rem);
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .zone-card-3x p {
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      line-height: 1.35;
+      margin-bottom: 18px;
+    }
+
+    .zone-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .big-pill-btn {
+      background: linear-gradient(180deg, #63ea56 0%, var(--green-bright) 60%, var(--green-dark) 100%);
+      color: #fff;
+      border: 4px solid #d9ffd4;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
       font-weight: 900;
-      font-size: 1.15rem;
       cursor: pointer;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 3px 0 #11540a, 0 6px 12px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
     }
 
-    .zone-board-title {
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(1.05rem, 2vw, 1.45rem);
-      font-weight: 700;
-      color: #6b3808;
-      margin-bottom: 6px;
+    .big-pill-btn.amber {
+      background: linear-gradient(180deg, #ffd454 0%, #e59a1c 70%, #a86407 100%);
+      border-color: #fff0b3;
+      color: #3a1a03;
+      text-shadow: none;
     }
 
-    .zone-options-grid {
+    .big-pill-btn.blue {
+      background: linear-gradient(180deg, #48a9ff 0%, var(--blue-btn) 65%, var(--blue-dark) 100%);
+      border-color: #d8efff;
+    }
+
+    .big-options-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
-      margin-top: 10px;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
-    .zone-choice-btn {
-      background: linear-gradient(180deg, var(--blue-top) 0%, var(--blue-mid) 60%, var(--blue-bot) 100%);
-      border: 2.5px solid #ffffff;
-      border-radius: 14px;
-      padding: 10px 8px;
-      color: var(--white);
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(0.86rem, 1.45vw, 1.04rem);
-      font-weight: 700;
+    .big-option-choice {
+      background: rgba(34, 68, 52, 0.95);
+      border: 4px solid rgba(247, 201, 72, 0.75);
+      border-radius: 20px;
+      padding: 16px 18px;
+      color: #fff;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 0 #0d3b75, inset 0 2px 2px rgba(255, 255, 255, 0.72);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease;
     }
 
-    .zone-choice-btn:hover {
-      transform: translateY(-2px) scale(1.02);
+    .big-option-choice:hover {
+      background: rgba(247, 201, 72, 0.25);
+      border-color: var(--gold);
     }
 
-    .zone-feedback-strip {
-      margin-top: 10px;
-      background: rgba(107, 56, 8, 0.14);
-      border: 2px solid #b5742c;
-      border-radius: 12px;
-      padding: 6px 10px;
-      color: #59300b;
-      font-size: 0.92rem;
-      font-weight: 700;
+    .zone-feedback {
+      margin-top: 12px;
+      font-size: clamp(1.2rem, 2vw, 1.6rem);
+      font-weight: 900;
+      color: #ffe885;
     }
 
-    .zone-input {
-      background: #fffdf7;
-      color: #4d2807;
-      border: 2px solid #b5742c;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.88rem;
+    .hidden {
+      display: none !important;
+    }
+
+    /* Click Light-Burst Flare */
+    .light-burst {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      margin-left: -55px;
+      margin-top: -55px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 250, 190, 0.96) 0%, rgba(247, 201, 72, 0.5) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 60;
+      animation: burstFade 0.4s ease-out forwards;
+    }
+
+    @keyframes burstFade {
+      0% { transform: scale(0.4); opacity: 1; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    /* Bottom Status & Admin Bar */
+    .admin-footer {
       width: 100%;
+      max-width: 1360px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 16px;
+      background: rgba(16, 32, 24, 0.92);
+      border: 1.5px solid rgba(247, 201, 72, 0.45);
+      font-size: 0.92rem;
+      color: #d6e8de;
     }
 
-    /* =========================================================================
-       ADMIN VAULT MODAL (dinonest2026)
-       ========================================================================= */
+    .footer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-admin-btn {
+      background: rgba(247, 201, 72, 0.18);
+      color: var(--gold);
+      border: 1.5px solid rgba(247, 201, 72, 0.65);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Password-Protected Admin Vault Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -750,14 +849,14 @@
     }
 
     .modal-box {
-      width: min(100%, 660px);
+      width: min(100%, 720px);
       max-height: 86vh;
       overflow-y: auto;
-      background: #13261d;
-      border: 3px solid #ffe07d;
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8);
+      background: #12241c;
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
     .admin-slot-row {
@@ -765,1418 +864,164 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 0;
+      padding: 10px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 0.86rem;
-    }
-
-    .modal-pill {
-      background: linear-gradient(180deg, var(--blue-top) 0%, var(--blue-bot) 100%);
-      border: 2px solid #ffffff;
-      border-radius: 12px;
-      padding: 7px 14px;
-      color: var(--white);
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .modal-pill.gold {
-      background: linear-gradient(180deg, #ffe578 0%, #c47608 100%);
-      color: #3d1d04;
-    }
-
-    .modal-pill.green {
-      background: linear-gradient(180deg, var(--green-top) 0%, var(--green-bot) 100%);
-    }
-
-    input[type="password"] {
-      background: rgba(8, 17, 13, 0.92);
-      color: var(--white);
-      border: 2px solid rgba(247, 201, 72, 0.65);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-family: inherit;
       font-size: 0.92rem;
     }
 
-    .hidden {
-      display: none !important;
+    input[type="password"],
+    input[type="text"],
+    input[type="email"],
+    select {
+      background: #0a1610;
+      color: #fff;
+      border: 2px solid rgba(247, 201, 72, 0.6);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1rem;
     }
   </style>
 </head>
 <body>
 
-  <main class="stage" id="stage" onpointerdown="handleStagePointerDown(event)">
-    <!-- Layer 1: High-DPI Sunlit Jurassic Forest Clearing Canvas -->
-    <canvas id="forestCanvas"></canvas>
+  <main class="stage" id="stage" onpointerdown="spawnBurst(event)">
+    <!-- Fallback Forest Clearing -->
+    <div class="forest-bg">
+      <div class="dirt-path"></div>
+      <div class="tree-stump"></div>
+    </div>
 
-    <!-- Layer 2: Dual HTML5 Video Players for Overlay-Free Uploaded/Hosted MP4 Clips -->
-    <video id="videoA" class="stage-video" playsinline></video>
-    <video id="videoB" class="stage-video" playsinline></video>
+    <!-- Clean 16:9 Video Layer -->
+    <video id="stageVideo" class="stage-video" playsinline></video>
 
-    <!-- Layer 3: Trixie (Left) & Pip (Right) Storybook Characters with Grounded Shadows -->
+    <!-- Fallback Stage Characters -->
     <div class="cast-layer" id="castLayer">
-      <!-- TRIXIE -->
-      <div class="dino-rig trixie" id="trixieRig" onclick="event.stopPropagation(); cheerCast()" title="Tap Trixie!">
-        <div class="dino-ground-shadow"></div>
-        <div class="dino-character">
-          <div class="buddy-gear-badge" id="trixieGearBadge"></div>
-          <svg class="dino-svg" viewBox="0 0 240 250" aria-label="Trixie">
-            <defs>
-              <radialGradient id="trixieBodyGrad" cx="38%" cy="32%" r="68%">
-                <stop offset="0%" stop-color="#c9adff" />
-                <stop offset="55%" stop-color="#9a75e8" />
-                <stop offset="100%" stop-color="#6543b5" />
-              </radialGradient>
-              <radialGradient id="trixieHeadGrad" cx="42%" cy="30%" r="68%">
-                <stop offset="0%" stop-color="#d2b8ff" />
-                <stop offset="60%" stop-color="#9e7beb" />
-                <stop offset="100%" stop-color="#6946ba" />
-              </radialGradient>
-              <linearGradient id="hornCreamGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fffdf2" />
-                <stop offset="100%" stop-color="#d9be82" />
-              </linearGradient>
-              <linearGradient id="satchelBrownGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#a86a34" />
-                <stop offset="100%" stop-color="#5c3312" />
-              </linearGradient>
-            </defs>
-            <g class="dino-tail">
-              <path d="M56,178 Q12,166 18,140 Q38,152 64,158 Z" fill="url(#trixieBodyGrad)" stroke="#472b85" stroke-width="3" />
-            </g>
-            <rect x="64" y="188" width="28" height="42" rx="13" fill="#7c59c7" stroke="#472b85" stroke-width="3" />
-            <ellipse cx="112" cy="166" rx="54" ry="48" fill="url(#trixieBodyGrad)" stroke="#472b85" stroke-width="3.5" />
-            <ellipse cx="126" cy="172" rx="33" ry="31" fill="#dcd0ff" />
-            <rect x="92" y="194" width="28" height="42" rx="13" fill="url(#trixieBodyGrad)" stroke="#472b85" stroke-width="3" />
-            <rect x="128" y="192" width="28" height="42" rx="13" fill="url(#trixieBodyGrad)" stroke="#472b85" stroke-width="3" />
-            <g class="arm-idle">
-              <path d="M138,154 Q158,158 162,170" fill="none" stroke="#9874e6" stroke-width="11" stroke-linecap="round" />
-            </g>
-            <g class="arm-raised">
-              <path d="M138,146 Q168,118 176,94" fill="none" stroke="#a888f0" stroke-width="12" stroke-linecap="round" />
-              <path d="M74,146 Q46,118 38,96" fill="none" stroke="#a888f0" stroke-width="12" stroke-linecap="round" />
-            </g>
-            <path d="M84,124 Q122,139 156,124 Q156,137 122,144 Q84,137 84,124 Z" fill="#f58220" stroke="#853804" stroke-width="2.5" />
-            <rect x="92" y="133" width="14" height="27" rx="5" fill="#ff9d42" stroke="#853804" stroke-width="2" />
-            <path d="M84,132 L134,192" stroke="#5e3614" stroke-width="7.5" stroke-linecap="round" />
-            <rect x="64" y="166" width="36" height="30" rx="8" fill="url(#satchelBrownGrad)" stroke="#42230a" stroke-width="3" />
-            <circle cx="82" cy="180" r="3.5" fill="#ffd454" />
-            <circle cx="102" cy="74" r="46" fill="url(#trixieHeadGrad)" stroke="#472b85" stroke-width="3.5" />
-            <circle cx="70" cy="50" r="9.5" fill="#d7c4ff" stroke="#533894" stroke-width="2" />
-            <circle cx="102" cy="36" r="9.5" fill="#d7c4ff" stroke="#533894" stroke-width="2" />
-            <circle cx="134" cy="50" r="9.5" fill="#d7c4ff" stroke="#533894" stroke-width="2" />
-            <ellipse cx="122" cy="92" rx="46" ry="40" fill="url(#trixieHeadGrad)" stroke="#472b85" stroke-width="3.5" />
-            <path d="M108,60 L95,22 L122,54 Z" fill="url(#hornCreamGrad)" stroke="#9e8248" stroke-width="2.5" />
-            <path d="M138,60 L157,22 L148,64 Z" fill="url(#hornCreamGrad)" stroke="#9e8248" stroke-width="2.5" />
-            <path d="M158,92 L184,82 L162,104 Z" fill="url(#hornCreamGrad)" stroke="#9e8248" stroke-width="2.5" />
-            <g class="eye-open">
-              <circle cx="136" cy="86" r="10.5" fill="#231738" />
-              <circle cx="139.5" cy="82" r="3.8" fill="#ffffff" />
-            </g>
-            <g class="eye-closed">
-              <path d="M126,86 Q136,92 146,86" fill="none" stroke="#231738" stroke-width="3.5" stroke-linecap="round" />
-            </g>
-            <ellipse cx="148" cy="100" rx="7.5" ry="4.5" fill="#f48fb1" opacity="0.65" />
-            <g class="mouth-smile">
-              <path d="M133,108 Q146,119 157,106" fill="none" stroke="#47287a" stroke-width="3.5" stroke-linecap="round" />
-            </g>
-            <g class="mouth-cheer">
-              <path d="M131,105 Q146,126 160,105 Z" fill="#6e1b38" stroke="#47287a" stroke-width="2.5" />
-              <ellipse cx="146" cy="115" rx="8" ry="4" fill="#ff8fa8" />
-            </g>
-          </svg>
-        </div>
+      <div class="dino-character trixie" id="trixieChar" onclick="cheerCast()">
+        <div class="dino-sprite" id="trixieSprite">🦕</div>
+        <div class="dino-shadow"></div>
       </div>
-
-      <!-- PIP -->
-      <div class="dino-rig pip" id="pipRig" onclick="event.stopPropagation(); cheerCast()" title="Tap Pip!">
-        <div class="dino-ground-shadow"></div>
-        <div class="dino-character">
-          <div class="buddy-gear-badge" id="pipGearBadge"></div>
-          <svg class="dino-svg" viewBox="0 0 240 250" aria-label="Pip">
-            <defs>
-              <radialGradient id="pipBodyGrad" cx="35%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#9cf288" />
-                <stop offset="58%" stop-color="#62c452" />
-                <stop offset="100%" stop-color="#358529" />
-              </radialGradient>
-              <radialGradient id="pipHeadGrad" cx="38%" cy="25%" r="70%">
-                <stop offset="0%" stop-color="#a5f792" />
-                <stop offset="60%" stop-color="#69cc59" />
-                <stop offset="100%" stop-color="#388c2b" />
-              </radialGradient>
-              <linearGradient id="pipBellyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e3ffb8" />
-                <stop offset="100%" stop-color="#a7e06b" />
-              </linearGradient>
-            </defs>
-            <g class="pip-tail">
-              <path d="M174,178 Q224,166 220,140 Q196,154 168,158 Z" fill="url(#pipBodyGrad)" stroke="#255e1c" stroke-width="3" />
-            </g>
-            <rect x="148" y="120" width="34" height="46" rx="10" fill="#784b24" stroke="#3d230e" stroke-width="3" />
-            <rect x="134" y="188" width="30" height="44" rx="14" fill="#4ca33f" stroke="#255e1c" stroke-width="3" />
-            <ellipse cx="122" cy="164" rx="48" ry="50" fill="url(#pipBodyGrad)" stroke="#255e1c" stroke-width="3.5" />
-            <ellipse cx="106" cy="170" rx="30" ry="34" fill="url(#pipBellyGrad)" />
-            <rect x="94" y="192" width="30" height="44" rx="14" fill="url(#pipBodyGrad)" stroke="#255e1c" stroke-width="3" />
-            <g class="arm-idle">
-              <path d="M90,148 Q68,144 66,156" fill="none" stroke="#4ca33f" stroke-width="10.5" stroke-linecap="round" />
-            </g>
-            <g class="arm-raised">
-              <path d="M90,142 Q58,112 48,88" fill="none" stroke="#69cc59" stroke-width="11.5" stroke-linecap="round" />
-              <path d="M150,142 Q180,114 190,90" fill="none" stroke="#69cc59" stroke-width="11.5" stroke-linecap="round" />
-            </g>
-            <path d="M84,122 Q122,138 156,122 Q156,136 122,144 Q84,136 84,122 Z" fill="#f58220" stroke="#853804" stroke-width="2.5" />
-            <rect x="128" y="132" width="16" height="33" rx="6" fill="#2589e8" stroke="#144d87" stroke-width="2" />
-            <line x1="128" y1="142" x2="144" y2="142" stroke="#f7c948" stroke-width="4" />
-            <line x1="128" y1="152" x2="144" y2="152" stroke="#e04388" stroke-width="4" />
-            <rect x="64" y="42" width="96" height="82" rx="38" fill="url(#pipHeadGrad)" stroke="#255e1c" stroke-width="3.5" />
-            <circle cx="122" cy="40" r="8" fill="#f58220" stroke="#853804" stroke-width="2" />
-            <circle cx="138" cy="46" r="7" fill="#f58220" stroke="#853804" stroke-width="2" />
-            <g class="eye-open">
-              <circle cx="96" cy="76" r="10.5" fill="#172b15" />
-              <circle cx="92.5" cy="72" r="3.8" fill="#ffffff" />
-            </g>
-            <g class="eye-closed">
-              <path d="M86,76 Q96,82 106,76" fill="none" stroke="#172b15" stroke-width="3.5" stroke-linecap="round" />
-            </g>
-            <g class="mouth-smile">
-              <path d="M68,98 Q92,114 118,98" fill="none" stroke="#22541b" stroke-width="3.5" stroke-linecap="round" />
-              <polygon points="78,101 84,109 90,102" fill="#ffffff" />
-              <polygon points="96,102 102,109 108,100" fill="#ffffff" />
-            </g>
-            <g class="mouth-cheer">
-              <path d="M68,95 Q93,124 118,95 Z" fill="#6e1b38" stroke="#22541b" stroke-width="2.5" />
-              <ellipse cx="93" cy="108" rx="9" ry="4.5" fill="#ff8fa8" />
-            </g>
-          </svg>
-        </div>
+      <div class="dino-character pip" id="pipChar" onclick="cheerCast()">
+        <div class="dino-sprite" id="pipSprite">🦖</div>
+        <div class="dino-shadow"></div>
       </div>
     </div>
 
-    <!-- Layer 4: Sparkle Burst & Light Flare Layer -->
-    <div id="sparkleLayer"></div>
-
-    <!-- =========================================================================
-         1. TOP-LEFT LOGO (ui/logo_dinonest.png + inline SVG fallback)
-         ========================================================================= -->
-    <button type="button" class="png-btn corner-logo-btn" aria-label="DinoNest Labs Home" onclick="goStep(1)">
-      <img class="png-asset" src="ui/logo_dinonest.png" alt="DinoNest Labs"
-           onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-      <svg class="hidden" viewBox="0 0 260 112" width="100%" height="100%">
-        <defs>
-          <linearGradient id="logoFillTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c9ff70" /><stop offset="48%" stop-color="#76d636" /><stop offset="100%" stop-color="#f2b824" />
-          </linearGradient>
-          <linearGradient id="logoFillBot" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffe875" /><stop offset="55%" stop-color="#8be03b" /><stop offset="100%" stop-color="#3ca31d" />
-          </linearGradient>
-        </defs>
-        <text x="130" y="54" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="48" fill="#4d2807" stroke="#4d2807" stroke-width="14" stroke-linejoin="round" dy="4">DinoNest</text>
-        <text x="130" y="98" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="#4d2807" stroke="#4d2807" stroke-width="14" stroke-linejoin="round" dy="4">Labs</text>
-        <text x="130" y="54" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="48" fill="#fff3b8" stroke="#fff3b8" stroke-width="6" stroke-linejoin="round">DinoNest</text>
-        <text x="130" y="98" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="#fff3b8" stroke="#fff3b8" stroke-width="6" stroke-linejoin="round">Labs</text>
-        <text x="130" y="54" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="48" fill="url(#logoFillTop)">DinoNest</text>
-        <text x="130" y="98" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="url(#logoFillBot)">Labs</text>
-      </svg>
+    <!-- 3X TOP-LEFT DINONEST LABS LOGO -->
+    <button class="img-btn corner-logo" onclick="goStep(1)">
+      <img src="ui/logo_dinonest.png" alt="DinoNest Labs" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+      <div class="fallback-logo-badge hidden">DinoNest<br />Labs</div>
     </button>
 
-    <!-- =========================================================================
-         2. TOP-RIGHT HAMBURGER MENU (ui/btn_menu.png + fallback)
-         ========================================================================= -->
-    <div class="top-right-menu">
-      <button type="button" class="png-btn corner-menu-btn" aria-label="Open Menu" onclick="toggleDinoMenu()">
-        <img class="png-asset" src="ui/btn_menu.png" alt="Menu"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <span class="amber-menu-fallback hidden">
-          <span class="amber-menu-bar"></span>
-          <span class="amber-menu-bar"></span>
-          <span class="amber-menu-bar"></span>
-        </span>
+    <!-- 3X TOP-RIGHT AMBER HAMBURGER BUTTON & DRAWER -->
+    <div class="corner-menu-wrap">
+      <button class="img-btn corner-menu-btn" aria-label="Menu" onclick="toggleDinoMenu()">
+        <img src="ui/btn_menu.png" alt="Menu" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+        <div class="fallback-menu-square hidden">☰</div>
       </button>
 
-      <nav class="dino-dropdown" id="dinoDropdown">
-        <div class="menu-group-header">Stage &amp; Grade</div>
-        <button type="button" onclick="goStep(1)">🏠 Welcome</button>
-        <button type="button" onclick="goStep(2)">🧭 Who Is Exploring?</button>
-        <button type="button" onclick="goStep(3)">🎓 Choose Your Grade</button>
+      <div class="menu-popover" id="menuPopover">
+        <div class="menu-cat">Onboarding Flow</div>
+        <button onclick="goStep(1)">🏠 Welcome Stage</button>
+        <button onclick="goStep(2)">🧭 Who Is Exploring?</button>
+        <button onclick="goStep(3)">🎓 Choose Your Grade (K–8)</button>
+        <button onclick="goStep(4)">🍎 Count The Fruits (3 + 5)</button>
 
-        <div class="menu-divider"></div>
-        <div class="menu-group-header">K–8 Learning Subjects</div>
-        <button type="button" onclick="goStep(4)">🍎 Math (Count The Fruits)</button>
-        <button type="button" onclick="openZoneView('math_extra')">🔢 Math Challenge (K–8)</button>
-        <button type="button" onclick="openZoneView('reading')">📖 Reading &amp; Comprehension</button>
-        <button type="button" onclick="openZoneView('science')">🔬 Science</button>
-        <button type="button" onclick="openZoneView('social')">🌍 Social Studies</button>
+        <div class="menu-sep"></div>
+        <div class="menu-cat">K–8 Subjects</div>
+        <button onclick="openSubject('Math')">🔢 Math</button>
+        <button onclick="openSubject('Reading & Comprehension')">📖 Reading & Comprehension</button>
+        <button onclick="openSubject('Science')">🔬 Science</button>
+        <button onclick="openSubject('Social Studies')">🌍 Social Studies</button>
 
-        <div class="menu-divider"></div>
-        <div class="menu-group-header">Dino Zones</div>
-        <button type="button" onclick="openZoneView('games')">🕹️ Games (Amber Gem Hunt)</button>
-        <button type="button" onclick="openZoneView('storyboard')">🎬 Story Board</button>
-        <button type="button" onclick="openZoneView('calming')">🌿 Calming Nest</button>
-        <button type="button" onclick="openZoneView('builder')">🛠️ Dino Builder</button>
-        <button type="button" onclick="openZoneView('accessories')">🎒 Accessories</button>
-        <button type="button" onclick="openZoneView('birthday')">🎂 Birthday Party</button>
-        <button type="button" onclick="openZoneView('parent')">👨‍👩‍👧 Grown-Ups &amp; Pass</button>
+        <div class="menu-sep"></div>
+        <div class="menu-cat">Dino Zones</div>
+        <button onclick="openZone('games')">🕹️ Games</button>
+        <button onclick="openZone('storyboard')">🎬 Story Board</button>
+        <button onclick="openZone('calming')">🌿 Calming Nest</button>
+        <button onclick="openZone('builder')">🛠️ Dino Builder</button>
+        <button onclick="openZone('accessories')">🎒 Accessories</button>
+        <button onclick="openZone('birthday')">🎂 Birthday Party</button>
+        <button onclick="openZone('parent')">👨‍👩‍👧 Grown-Ups & Pass</button>
 
-        <div class="menu-divider"></div>
-        <button type="button" id="soundMenuBtn" onclick="toggleDinoSound()">🔊 Sound: ON</button>
-        <button type="button" onclick="openAdminModal()">🔐 Admin Vault</button>
-      </nav>
+        <div class="menu-sep"></div>
+        <button onclick="openAdminModal()">🔐 Admin Media Vault</button>
+      </div>
     </div>
 
-    <!-- =========================================================================
-         3. BOTTOM-LEFT HOME (ui/btn_home.png) & BOTTOM-RIGHT BACK/CHECK PNG
-         ========================================================================= -->
-    <button type="button" class="png-btn corner-home-btn" aria-label="Home" onclick="goStep(1)">
-      <img class="png-asset" src="ui/btn_home.png" alt="Home"
-           onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-      <span class="circle-fallback hidden">
-        <svg viewBox="0 0 36 36" width="56%" height="56%">
-          <path d="M18 5 L4 17 H9 V30 H15 V22 H21 V30 H27 V17 H32 Z" fill="#ffffff" stroke="#114b8f" stroke-width="1.5" stroke-linejoin="round" />
-        </svg>
-      </span>
-    </button>
-
-    <button type="button" class="png-btn corner-right-btn" id="bottomRightBtn" aria-label="Back" onclick="handleBottomRight()">
-      <img class="png-asset" id="bottomRightPng" src="ui/btn_back.png" alt="Back"
-           onerror="this.style.display='none'; document.getElementById('bottomRightFallback').classList.remove('hidden');" />
-      <span class="circle-fallback hidden" id="bottomRightFallback">
-        <svg id="bottomRightSvg" viewBox="0 0 36 36" width="56%" height="56%">
-          <path d="M21 7 L9 18 L21 29 V22 H30 V14 H21 Z" fill="#ffffff" stroke="#114b8f" stroke-width="1.5" stroke-linejoin="round" />
-        </svg>
-      </span>
-    </button>
-
-    <!-- =========================================================================
-         4. STEP 1 OVERLAY: ui/banner_welcome.png + ui/btn_lets_go.png
-         ========================================================================= -->
+    <!-- ===================================================================
+         STEP 1: 3X WELCOME RIBBON + 3X LET'S GO! BUTTON
+         =================================================================== -->
     <div class="screen-layer" id="step1Layer">
-      <div class="welcome-stage-group">
-        <div class="welcome-banner-box">
-          <img class="png-asset" src="ui/banner_welcome.png" alt="Welcome to DinoNest LABS"
-               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <svg class="hidden" viewBox="0 0 740 215" width="100%" height="100%">
-            <defs>
-              <linearGradient id="ribbonMainGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fff099" /><stop offset="48%" stop-color="#f7be28" /><stop offset="100%" stop-color="#c97e0a" />
-              </linearGradient>
-              <linearGradient id="ribbonTailGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#e39d19" /><stop offset="100%" stop-color="#9e5d05" />
-              </linearGradient>
-            </defs>
-            <polygon points="18,66 118,54 118,162 18,176 48,122" fill="url(#ribbonTailGrad)" stroke="#633504" stroke-width="4" stroke-linejoin="round" />
-            <polygon points="722,66 622,54 622,162 722,176 692,122" fill="url(#ribbonTailGrad)" stroke="#633504" stroke-width="4" stroke-linejoin="round" />
-            <path d="M90,34 Q370,6 650,34 L636,158 Q370,130 104,158 Z" fill="url(#ribbonMainGrad)" stroke="#633504" stroke-width="5" stroke-linejoin="round" />
-            <text x="370" y="84" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="44" fill="#ffffff" stroke="#5c3007" stroke-width="5" paint-order="stroke fill">Welcome to</text>
-            <text x="370" y="130" text-anchor="middle" font-family="'Fredoka', sans-serif" font-weight="700" font-size="46" fill="#ffffff" stroke="#5c3007" stroke-width="5" paint-order="stroke fill">DinoNest LABS</text>
-          </svg>
+      <div class="welcome-stack">
+        <div class="welcome-banner-wrap">
+          <img src="ui/banner_welcome.png" alt="Welcome to DinoNest LABS" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="fallback-ribbon hidden">
+            <h1>Welcome to DinoNest LABS</h1>
+          </div>
         </div>
 
-        <button type="button" class="png-btn lets-go-png-btn" onclick="goStep(2)">
-          <img class="png-asset" src="ui/btn_lets_go.png" alt="Let's Go!"
-               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-          <span class="hidden" style="display:inline-block; padding:11px 38px; border-radius:999px; border:3.5px solid #d4ffba; background:linear-gradient(180deg, #7ef754 0%, #3bc425 56%, #187a0e 100%); color:#fff; font-size:1.35rem; font-weight:700; box-shadow:0 5px 0 #105209;">Let's Go!</span>
+        <button class="img-btn lets-go-img-btn" onclick="goStep(2)">
+          <img src="ui/btn_lets_go.png" alt="Let's Go!" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          <div class="fallback-lets-go hidden">Let's Go!</div>
         </button>
       </div>
     </div>
 
-    <!-- =========================================================================
-         5. STEP 2 OVERLAY: ui/sign_who_exploring.png + CLICKABLE HOTSPOTS
-         ========================================================================= -->
+    <!-- ===================================================================
+         STEP 2: 3X WHO IS EXPLORING TODAY? WOODEN SIGN
+         =================================================================== -->
     <div class="screen-layer hidden" id="step2Layer">
       <div class="who-board-wrap">
-        <img class="png-asset" src="ui/sign_who_exploring.png" alt="Who Is Exploring Today?"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <div class="hidden" style="background:linear-gradient(180deg, #d99f5b 0%, #87501c 100%); border:4.5px solid #59300b; border-radius:22px; padding:22px; text-align:center;">
-          <h2 style="font-size:1.35rem; margin-bottom:14px;">WHO IS EXPLORING TODAY?</h2>
-          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-            <button type="button" class="zone-choice-btn" onclick="selectExplorerRole('Kid')">Kid</button>
-            <button type="button" class="zone-choice-btn" style="background:linear-gradient(180deg,#74f24b,#1a7d10);" onclick="selectExplorerRole('Parent')">Parent</button>
-            <button type="button" class="zone-choice-btn" style="background:linear-gradient(180deg,#c278ff,#551b99);" onclick="selectExplorerRole('Both Together')">Both Together</button>
+        <img src="ui/sign_who_exploring.png" alt="Who Is Exploring Today?" onerror="this.style.display='none'; document.getElementById('fallbackWhoSign').classList.remove('hidden');" />
+
+        <!-- Transparent Clickable Hotspots over PNG Buttons -->
+        <button class="hotspot" style="top:18%; right:4%; width:12%; height:15%;" aria-label="Close" onclick="goStep(3)"></button>
+        <button class="hotspot" style="top:41%; left:25%; width:22%; height:14%;" aria-label="Kid" onclick="goStep(3)"></button>
+        <button class="hotspot" style="top:55%; left:36%; width:29%; height:14%;" aria-label="Parent" onclick="openZone('parent')"></button>
+        <button class="hotspot" style="top:69%; left:26%; width:48%; height:15%;" aria-label="Both Together" onclick="goStep(3)"></button>
+
+        <!-- Fallback Wooden Sign -->
+        <div class="fallback-wood-sign hidden" id="fallbackWhoSign">
+          <h2>WHO IS EXPLORING TODAY?</h2>
+          <div class="fallback-who-row">
+            <button class="fallback-who-pill" style="background:linear-gradient(180deg,#47a8ff,#145399);" onclick="goStep(3)">Kid</button>
+            <button class="fallback-who-pill" style="background:linear-gradient(180deg,#5ce650,#1d8a1a);" onclick="openZone('parent')">Parent</button>
+            <button class="fallback-who-pill" style="background:linear-gradient(180deg,#b57aff,#5e2b97);" onclick="goStep(3)">Both Together</button>
           </div>
         </div>
-        <!-- Hotspots positioned over ui/sign_who_exploring.png -->
-        <button type="button" class="hotspot-btn" style="top:18%; right:3%; width:12%; height:15%;" aria-label="Next" onclick="goStep(3)"></button>
-        <button type="button" class="hotspot-btn" style="top:42%; left:25%; width:22%; height:14%;" aria-label="Kid" onclick="selectExplorerRole('Kid')"></button>
-        <button type="button" class="hotspot-btn" style="top:55%; left:36%; width:29%; height:14%;" aria-label="Parent" onclick="selectExplorerRole('Parent')"></button>
-        <button type="button" class="hotspot-btn" style="top:69%; left:26%; width:48%; height:14%;" aria-label="Both Together" onclick="selectExplorerRole('Both Together')"></button>
       </div>
     </div>
 
-    <!-- =========================================================================
-         6. STEP 3 OVERLAY: ui/board_grade_select.png + 3x3 GRADE HOTSPOTS
-         ========================================================================= -->
+    <!-- ===================================================================
+         STEP 3: 3X CHOOSE YOUR GRADE BOARD (K–8)
+         =================================================================== -->
     <div class="screen-layer hidden" id="step3Layer">
       <div class="grade-board-wrap">
-        <img class="png-asset" src="ui/board_grade_select.png" alt="Choose Your Grade"
-             onerror="this.style.display='none'; document.getElementById('gradeFallbackBoard').classList.remove('hidden');" />
-        <div class="grade-hotspot-grid" id="gradeHotspots"></div>
+        <img src="ui/board_grade_select.png" alt="Choose Your Grade" onerror="this.style.display='none'; document.getElementById('fallbackGradeBoard').classList.remove('hidden');" />
+        <div class="grade-hotspots" id="gradeHotspots"></div>
 
-        <!-- Inline Fallback Board if PNG missing -->
-        <div class="cream-wood-board hidden" id="gradeFallbackBoard">
-          <h2 class="zone-board-title">CHOOSE YOUR GRADE</h2>
-          <div id="gradeFallbackGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;"></div>
+        <!-- Fallback Grade Board -->
+        <div class="fallback-amber-board hidden" id="fallbackGradeBoard">
+          <h2>CHOOSE YOUR GRADE</h2>
+          <div class="fallback-grade-grid" id="fallbackGradeGrid"></div>
         </div>
       </div>
     </div>
 
-    <!-- =========================================================================
-         7. STEP 4 OVERLAY: ui/sign_question_fruits.png + bubble_fruits.png + keypad_blue.png + banner_correct.png
-         ========================================================================= -->
+    <!-- ===================================================================
+         STEP 4: 3X COUNT THE FRUITS! 3 + 5 = ? + BUBBLE + KEYPAD + CELEBRATION
+         =================================================================== -->
     <div class="screen-layer hidden" id="step4Layer">
       <div class="question-sign-wrap">
-        <img class="png-asset" src="ui/sign_question_fruits.png" alt="Count The Fruits! 3 + 5 = ?"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <div class="cream-wood-board hidden" style="padding:10px 16px;">
-          <div style="font-size:0.9rem; color:#6b3808;">COUNT THE FRUITS!</div>
-          <div style="font-size:1.55rem; color:#2185e6; font-weight:700;">3 + 5 = ?</div>
+        <img src="ui/sign_question_fruits.png" alt="Count The Fruits! 3 + 5 = ?" onerror="this.style.display='none'; document.getElementById('fallbackQuestionSign').classList.remove('hidden');" />
+        <button class="hotspot" style="top:12%; right:8%; width:17%; height:23%;" aria-label="Reset" onclick="resetQuestion()"></button>
+
+        <div class="fallback-wood-sign hidden" id="fallbackQuestionSign" style="padding:20px 26px;">
+          <h2 style="margin-bottom:6px;">COUNT THE FRUITS!</h2>
+          <div style="font-size:2.4rem; font-weight:900; color:#fff6c9;">3 + 5 = ?</div>
         </div>
-        <button type="button" class="hotspot-btn" style="top:12%; right:8%; width:16%; height:24%;" aria-label="Reset Question" onclick="resetFruitQuestion()"></button>
       </div>
 
-      <!-- Celebration Banner (ui/banner_correct.png) -->
       <div class="correct-banner-wrap hidden" id="correctBanner">
-        <img class="png-asset" src="ui/banner_correct.png" alt="3 + 5 = 8 Correct! Great Job!"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <div class="hidden" style="background:linear-gradient(180deg,#ffe78c,#c9810c); border:3px solid #fff5c7; border-radius:16px; padding:8px 16px; text-align:center;">
-          <div style="font-size:1.25rem; font-weight:700; color:#4d2807;">3 + 5 = 8</div>
-          <div style="font-size:0.95rem; font-weight:700; color:#187a0e;">CORRECT! GREAT JOB!</div>
-        </div>
-      </div>
-
-      <!-- Fruit Thought Bubble (ui/bubble_fruits.png) -->
-      <div class="fruit-bubble-wrap">
-        <img class="png-asset" src="ui/bubble_fruits.png" alt="3 Red Apples and 5 Yellow Lemons"
-             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-        <div class="hidden" style="background:#fff; color:#222; border-radius:24px; padding:12px; text-align:center; font-size:1.25rem;">
-          🍎🍎🍎<br />🍋🍋🍋🍋🍋
-        </div>
-      </div>
-
-      <!-- Frosted Sky-Blue Number Keypad (ui/keypad_blue.png) -->
-      <div class="keypad-wrap">
-        <img class="png-asset" src="ui/keypad_blue.png" alt="Number Keypad"
-             onerror="this.style.display='none'; document.getElementById('keypadFallbackBox').classList.remove('hidden');" />
-        <div class="keypad-live-readout" id="keypadDisplay"></div>
-        <div class="keypad-hotspot-grid">
-          <button type="button" onclick="pressKey('1')" aria-label="1"></button>
-          <button type="button" onclick="pressKey('2')" aria-label="2"></button>
-          <button type="button" onclick="pressKey('3')" aria-label="3"></button>
-          <button type="button" onclick="pressKey('4')" aria-label="4"></button>
-          <button type="button" onclick="pressKey('5')" aria-label="5"></button>
-          <button type="button" onclick="pressKey('6')" aria-label="6"></button>
-          <button type="button" onclick="pressKey('7')" aria-label="7"></button>
-          <button type="button" onclick="pressKey('8')" aria-label="8"></button>
-          <button type="button" onclick="pressKey('9')" aria-label="9"></button>
-          <button type="button" onclick="clearKey()" aria-label="Clear"></button>
-          <button type="button" onclick="pressKey('0')" aria-label="0"></button>
-          <button type="button" onclick="submitKey()" aria-label="Enter"></button>
-        </div>
-
-        <div class="hidden" id="keypadFallbackBox" style="background:rgba(130,200,245,0.85); border:3px solid #fff; border-radius:20px; padding:10px;">
-          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-            <button type="button" class="zone-choice-btn" onclick="pressKey('1')">1</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('2')">2</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('3')">3</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('4')">4</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('5')">5</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('6')">6</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('7')">7</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('8')">8</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('9')">9</button>
-            <button type="button" class="zone-choice-btn" style="background:#db4692;" onclick="clearKey()">✕</button>
-            <button type="button" class="zone-choice-btn" onclick="pressKey('0')">0</button>
-            <button type="button" class="zone-choice-btn" style="background:#2fb81c;" onclick="submitKey()">Enter</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- =========================================================================
-         8. K-8 SUBJECTS & DINO ZONES OVERLAY (NON-BLOCKING BOARD)
-         ========================================================================= -->
-    <div class="screen-layer hidden" id="zoneLayer">
-      <div class="zone-card-wrap">
-        <div class="cream-wood-board">
-          <button type="button" class="board-green-check" title="Back to Math" onclick="goStep(4)">✓</button>
-          <h2 class="zone-board-title" id="zoneTitle">READING &amp; COMPREHENSION</h2>
-          <p style="color:#59300b; font-size:0.94rem; font-weight:700;" id="zonePrompt"></p>
-          <div class="zone-options-grid" id="zoneOptionsGrid"></div>
-          <div class="hidden" id="parentPassForm" style="margin-top:10px; display:flex; flex-direction:column; gap:7px;">
-            <input type="text" class="zone-input" id="explorerNameInput" placeholder="Explorer Name" />
-            <select class="zone-input" id="birthdayMonthSelect">
-              <option value="">Select Birthday Month</option>
-              <option value="1">January</option><option value="2">February</option><option value="3">March</option>
-              <option value="4">April</option><option value="5">May</option><option value="6">June</option>
-              <option value="7">July</option><option value="8">August</option><option value="9">September</option>
-              <option value="10">October</option><option value="11">November</option><option value="12">December</option>
-            </select>
-            <button type="button" class="zone-choice-btn" style="background:linear-gradient(180deg,#74f24b,#1a7d10);" onclick="saveExplorerPass()">Save Explorer Pass</button>
-          </div>
-          <div class="zone-feedback-strip hidden" id="zoneFeedback"></div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- =========================================================================
-       PASSWORD-PROTECTED ADMINISTRATOR VAULT MODAL (dinonest2026)
-       ========================================================================= -->
-  <div class="modal-backdrop" id="adminModal" onclick="if(event.target===this)closeAdminModal()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="color:#ffe07d; font-size:1.25rem;">🔐 DinoNest Administrator Vault</h3>
-        <button type="button" class="modal-pill" onclick="closeAdminModal()">✕ Close</button>
-      </div>
-
-      <div id="adminLoginBox">
-        <p style="font-size:0.9rem; color:#cde0d5; margin-bottom:10px;">
-          Enter administrator passphrase to attach local <code>.mp4</code> clips or <code>.glb</code> 3D dinosaur models (persists in IndexedDB).
-        </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="password" id="adminPassInput" placeholder="Passphrase..." onkeydown="if(event.key==='Enter')unlockAdminVault()" />
-          <button type="button" class="modal-pill green" onclick="unlockAdminVault()">Unlock Vault</button>
-        </div>
-        <p id="adminErrorMsg" style="color:#ff7b72; font-size:0.84rem; margin-top:8px;"></p>
-      </div>
-
-      <div id="adminWorkspaceBox" class="hidden">
-        <p style="font-size:0.84rem; color:#cde0d5; margin-bottom:10px;">
-          Upload <code>.mp4</code> videos or <code>.glb</code> 3D models below. On GitHub Pages, matching files placed in <code>clips/</code> and <code>models/</code> are automatically supported.
-        </p>
-        <div id="adminSlotList"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // 1. WEB AUDIO SYNTHESIZED SOUND EFFECTS
-    // =========================================================================
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function playSoundEffect(type) {
-      if (!appState.soundOn) return;
-      const ctxAudio = getAudioCtx();
-      if (!ctxAudio) return;
-      const now = ctxAudio.currentTime;
-
-      if (type === "pop") {
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(590, now + 0.085);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start(now);
-        osc.stop(now + 0.1);
-      } else if (type === "chime") {
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-          gain.gain.setValueAtTime(0.13, now + idx * 0.055);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.28);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(now + idx * 0.055);
-          osc.stop(now + idx * 0.055 + 0.3);
-        });
-      } else if (type === "fanfare") {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-          const osc = ctxAudio.createOscillator();
-          const gain = ctxAudio.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-          gain.gain.setValueAtTime(0.17, now + idx * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.42);
-          osc.connect(gain);
-          gain.connect(ctxAudio.destination);
-          osc.start(now + idx * 0.09);
-          osc.stop(now + idx * 0.09 + 0.45);
-        });
-      }
-    }
-
-    // =========================================================================
-    // 2. HIGH-DPI ANIMATED JURASSIC FOREST CANVAS
-    // =========================================================================
-    const canvas = document.getElementById("forestCanvas");
-    const ctx = canvas.getContext("2d");
-    let canvasW = 1180;
-    let canvasH = 663;
-
-    const fireflies = Array.from({ length: 24 }, (_, idx) => ({
-      xRatio: ((idx * 37) % 92) / 100 + 0.04,
-      yRatio: 0.22 + ((idx * 23) % 52) / 100,
-      radius: 2.2 + (idx % 3) * 1.3,
-      speed: 0.6 + (idx % 5) * 0.22,
-      phase: idx * 0.7
-    }));
-
-    function resizeForestCanvas() {
-      const stage = document.getElementById("stage");
-      const rect = stage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvasW = Math.max(320, rect.width);
-      canvasH = Math.max(180, rect.height);
-      canvas.width = Math.round(canvasW * dpr);
-      canvas.height = Math.round(canvasH * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function drawForestScene(t) {
-      ctx.clearRect(0, 0, canvasW, canvasH);
-
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, canvasH * 0.65);
-      skyGrad.addColorStop(0, "#2f7a62");
-      skyGrad.addColorStop(0.55, "#63b87e");
-      skyGrad.addColorStop(1, "#2b6340");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, canvasW, canvasH * 0.66);
-
-      const sunX = canvasW * 0.5;
-      const sunY = canvasH * 0.17;
-      const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, canvasW * 0.45);
-      sunGrad.addColorStop(0, "rgba(255, 250, 196, 0.88)");
-      sunGrad.addColorStop(0.45, "rgba(255, 222, 115, 0.3)");
-      sunGrad.addColorStop(1, "rgba(255, 222, 115, 0)");
-      ctx.fillStyle = sunGrad;
-      ctx.fillRect(0, 0, canvasW, canvasH);
-
-      [0.09, 0.17, 0.31, 0.69, 0.82, 0.91].forEach((xFrac, idx) => {
-        const tx = canvasW * xFrac;
-        const trunkW = canvasW * (idx % 2 === 0 ? 0.036 : 0.028);
-        ctx.fillStyle = "#214f34";
-        ctx.fillRect(tx - trunkW / 2, canvasH * 0.04, trunkW, canvasH * 0.56);
-        ctx.fillStyle = idx % 2 === 0 ? "#2c6b45" : "#235939";
-        ctx.beginPath();
-        ctx.arc(tx, canvasH * 0.08, canvasW * 0.095, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      const groundGrad = ctx.createLinearGradient(0, canvasH * 0.58, 0, canvasH);
-      groundGrad.addColorStop(0, "#3d8f4a");
-      groundGrad.addColorStop(1, "#15381f");
-      ctx.fillStyle = groundGrad;
-      ctx.beginPath();
-      ctx.moveTo(0, canvasH * 0.62);
-      ctx.quadraticCurveTo(canvasW * 0.5, canvasH * 0.58, canvasW, canvasH * 0.62);
-      ctx.lineTo(canvasW, canvasH);
-      ctx.lineTo(0, canvasH);
-      ctx.closePath();
-      ctx.fill();
-
-      const pathGrad = ctx.createLinearGradient(0, canvasH * 0.6, 0, canvasH);
-      pathGrad.addColorStop(0, "#d9a96c");
-      pathGrad.addColorStop(1, "#996532");
-      ctx.fillStyle = pathGrad;
-      ctx.beginPath();
-      ctx.moveTo(canvasW * 0.44, canvasH * 0.61);
-      ctx.quadraticCurveTo(canvasW * 0.5, canvasH * 0.60, canvasW * 0.56, canvasH * 0.61);
-      ctx.quadraticCurveTo(canvasW * 0.64, canvasH * 0.80, canvasW * 0.73, canvasH);
-      ctx.lineTo(canvasW * 0.27, canvasH);
-      ctx.quadraticCurveTo(canvasW * 0.36, canvasH * 0.80, canvasW * 0.44, canvasH * 0.61);
-      ctx.closePath();
-      ctx.fill();
-
-      // Tree stump on left side
-      const stumpX = canvasW * 0.165;
-      const stumpY = canvasH * 0.665;
-      const stumpW = Math.max(76, canvasW * 0.094);
-      const stumpH = Math.max(46, canvasH * 0.088);
-
-      ctx.fillStyle = "#6e401b";
-      ctx.strokeStyle = "#42240d";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(stumpX - stumpW * 0.45, stumpY);
-      ctx.lineTo(stumpX + stumpW * 0.45, stumpY);
-      ctx.lineTo(stumpX + stumpW * 0.54, stumpY + stumpH);
-      ctx.quadraticCurveTo(stumpX, stumpY + stumpH + 8, stumpX - stumpW * 0.54, stumpY + stumpH);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#e6b87c";
-      ctx.beginPath();
-      ctx.ellipse(stumpX, stumpY, stumpW * 0.45, stumpH * 0.24, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      drawStumpApple(stumpX - stumpW * 0.16, stumpY - 6, 8.5);
-      drawStumpApple(stumpX + stumpW * 0.14, stumpY - 5, 8.5);
-      drawStumpApple(stumpX - stumpW * 0.01, stumpY - 12, 8.5);
-
-      fireflies.forEach((f) => {
-        const fx = canvasW * f.xRatio + Math.sin(t * f.speed + f.phase) * 14;
-        const fy = canvasH * f.yRatio + Math.cos(t * f.speed * 0.8 + f.phase) * 10;
-        const glow = 0.45 + 0.55 * Math.sin(t * 3.2 + f.phase);
-        ctx.save();
-        ctx.globalAlpha = glow;
-        ctx.fillStyle = "#fff3a1";
-        ctx.shadowColor = "#ffd54f";
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.arc(fx, fy, f.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-    }
-
-    function drawStumpApple(ax, ay, r) {
-      ctx.save();
-      ctx.fillStyle = "#e62929";
-      ctx.strokeStyle = "#7d0b0b";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(ax, ay, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#49bd28";
-      ctx.beginPath();
-      ctx.ellipse(ax + 3, ay - r - 1, 4, 2.2, -0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function loopCanvas(nowMs) {
-      drawForestScene(nowMs / 1000);
-      requestAnimationFrame(loopCanvas);
-    }
-
-    // =========================================================================
-    // 3. INDEXEDDB MEDIA VAULT + GRADE-ADAPTIVE CURRICULUM + DINO ZONES
-    // =========================================================================
-    const DB_NAME = "DinoNestProductionVault";
-    const STORE_NAME = "mediaSlots";
-    const ADMIN_PASS = "dinonest2026";
-
-    const MEDIA_SLOTS = {
-      step1: { label: "Video: Step 1 Welcome (clips/01_welcome.mp4)", url: null, fileName: "", accept: "video/mp4,video/webm" },
-      step2: { label: "Video: Step 2 Who Is Exploring (clips/02_who_is_here.mp4)", url: null, fileName: "", accept: "video/mp4,video/webm" },
-      step3: { label: "Video: Step 3 Choose Grade (clips/06_ask_grade.mp4)", url: null, fileName: "", accept: "video/mp4,video/webm" },
-      step4: { label: "Video: Step 4 Question Ask (clips/08_question_ask.mp4)", url: null, fileName: "", accept: "video/mp4,video/webm" },
-      step5: { label: "Video: Step 5 Celebration (clips/10_right_answer_celebrate.mp4)", url: null, fileName: "", accept: "video/mp4,video/webm" },
-      modelTrixie: { label: "3D Model: Trixie (models/trixie.glb)", url: null, fileName: "", accept: ".glb,.gltf" },
-      modelPip: { label: "3D Model: Pip (models/pip.glb)", url: null, fileName: "", accept: ".glb,.gltf" }
-    };
-
-    const DINO_ROSTER = [
-      "Trixie", "Pip", "Bram", "Sunny", "Pia", "Anky", "Pari",
-      "Veloci", "Plesio", "Spike", "Dippy", "Pachy", "Astra"
-    ];
-
-    const GRADE_LABELS = ["K", "1st Grade", "2nd Grade", "3rd Grade", "4th Grade", "5th Grade", "6th Grade", "7th Grade", "8th Grade"];
-
-    const appState = {
-      step: 1,
-      grade: "K",
-      role: "Kid",
-      stars: 0,
-      gems: 0,
-      enteredAnswer: "",
-      isSolved: false,
-      soundOn: true,
-      activeVideoSlot: "A",
-      explorerName: "",
-      birthdayMonth: "",
-      activeBuddy: "Trixie & Pip"
-    };
-
-    const BACK_ARROW_SVG = `<path d="M21 7 L9 18 L21 29 V22 H30 V14 H21 Z" fill="#ffffff" stroke="#114b8f" stroke-width="1.5" stroke-linejoin="round" />`;
-    const CHECK_MARK_SVG = `<path d="M8 19 L15 26 L28 11" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />`;
-
-    function openVaultDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(STORE_NAME)) {
-            req.result.createObjectStore(STORE_NAME, { keyPath: "slotKey" });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveMediaToVault(slotKey, file) {
-      const db = await openVaultDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put({ slotKey, fileName: file.name, blob: file });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function removeMediaFromVault(slotKey) {
-      const db = await openVaultDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(slotKey);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function hydrateVaultMedia() {
-      try {
-        const db = await openVaultDB();
-        const rows = await new Promise((resolve, reject) => {
-          const tx = db.transaction(STORE_NAME, "readonly");
-          const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => reject(req.error);
-        });
-        rows.forEach((row) => {
-          if (MEDIA_SLOTS[row.slotKey] && row.blob) {
-            MEDIA_SLOTS[row.slotKey].url = URL.createObjectURL(row.blob);
-            MEDIA_SLOTS[row.slotKey].fileName = row.fileName;
-          }
-        });
-      } catch (_) {}
-    }
-
-    async function initApp() {
-      resizeForestCanvas();
-      window.addEventListener("resize", resizeForestCanvas);
-      requestAnimationFrame(loopCanvas);
-
-      await hydrateVaultMedia();
-
-      // Populate Grade Hotspots over ui/board_grade_select.png + fallback buttons
-      const hotspotGrid = document.getElementById("gradeHotspots");
-      const fallbackGrid = document.getElementById("gradeFallbackGrid");
-      GRADE_LABELS.forEach((label) => {
-        const hBtn = document.createElement("button");
-        hBtn.type = "button";
-        hBtn.setAttribute("aria-label", label);
-        hBtn.onclick = () => selectGradeLevel(label);
-        hotspotGrid.appendChild(hBtn);
-
-        const fBtn = document.createElement("button");
-        fBtn.type = "button";
-        fBtn.className = "zone-choice-btn";
-        fBtn.style.background = "linear-gradient(180deg, #ffbe4d 0%, #b84c04 100%)";
-        fBtn.textContent = label;
-        fBtn.onclick = () => selectGradeLevel(label);
-        fallbackGrid.appendChild(fBtn);
-      });
-
-      startNaturalBlinking();
-      goStep(1, true);
-    }
-
-    function selectGradeLevel(gradeLabel) {
-      appState.grade = gradeLabel;
-      playSoundEffect("chime");
-      goStep(4, true);
-    }
-
-    function startNaturalBlinking() {
-      setInterval(() => {
-        const t = document.getElementById("trixieRig");
-        const p = document.getElementById("pipRig");
-        if (!t || !p) return;
-        t.classList.add("blinking");
-        p.classList.add("blinking");
-        setTimeout(() => {
-          t.classList.remove("blinking");
-          p.classList.remove("blinking");
-        }, 160);
-      }, 3600);
-    }
-
-    function handleStagePointerDown(e) {
-      getAudioCtx();
-      const stage = document.getElementById("stage");
-      const layer = document.getElementById("sparkleLayer");
-      if (!stage || !layer) return;
-
-      const rect = stage.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      const flare = document.createElement("div");
-      flare.className = "click-light-flare";
-      flare.style.left = `${x}px`;
-      flare.style.top = `${y}px`;
-      layer.appendChild(flare);
-      setTimeout(() => flare.remove(), 380);
-    }
-
-    function toggleDinoMenu() {
-      playSoundEffect("pop");
-      document.getElementById("dinoDropdown").classList.toggle("open");
-    }
-
-    function closeDinoMenu() {
-      document.getElementById("dinoDropdown").classList.remove("open");
-    }
-
-    document.addEventListener("pointerdown", (e) => {
-      const menuWrap = document.querySelector(".top-right-menu");
-      if (menuWrap && !menuWrap.contains(e.target)) closeDinoMenu();
-    });
-
-    function toggleDinoSound() {
-      appState.soundOn = !appState.soundOn;
-      document.getElementById("soundMenuBtn").textContent = appState.soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
-      [document.getElementById("videoA"), document.getElementById("videoB")].forEach((v) => {
-        v.muted = !appState.soundOn;
-      });
-      if (appState.soundOn) playSoundEffect("chime");
-    }
-
-    function playSlotVideo(slotKey) {
-      const slot = MEDIA_SLOTS[slotKey];
-      const vidA = document.getElementById("videoA");
-      const vidB = document.getElementById("videoB");
-      const castLayer = document.getElementById("castLayer");
-
-      if (!slot || !slot.url) {
-        vidA.pause();
-        vidB.pause();
-        vidA.classList.remove("playing");
-        vidB.classList.remove("playing");
-        castLayer.classList.remove("hidden-for-video");
-        return;
-      }
-
-      const incoming = appState.activeVideoSlot === "A" ? vidB : vidA;
-      const outgoing = appState.activeVideoSlot === "A" ? vidA : vidB;
-      appState.activeVideoSlot = appState.activeVideoSlot === "A" ? "B" : "A";
-
-      incoming.src = slot.url;
-      incoming.muted = !appState.soundOn;
-      incoming.loop = false;
-      incoming.oncanplay = () => {
-        incoming.oncanplay = null;
-        incoming.classList.add("playing");
-        outgoing.classList.remove("playing");
-        outgoing.pause();
-        castLayer.classList.add("hidden-for-video");
-        incoming.play().catch(() => {});
-      };
-      incoming.onerror = () => {
-        incoming.classList.remove("playing");
-        castLayer.classList.remove("hidden-for-video");
-      };
-    }
-
-    function updateBottomRightControl(showCheck) {
-      const png = document.getElementById("bottomRightPng");
-      const fb = document.getElementById("bottomRightFallback");
-      const svg = document.getElementById("bottomRightSvg");
-
-      if (showCheck) {
-        png.src = "ui/btn_check.png";
-        png.alt = "Complete";
-        fb.classList.add("green-check");
-        svg.innerHTML = CHECK_MARK_SVG;
-      } else {
-        png.src = "ui/btn_back.png";
-        png.alt = "Back";
-        fb.classList.remove("green-check");
-        svg.innerHTML = BACK_ARROW_SVG;
-      }
-    }
-
-    function goStep(stepNum, skipSound = false) {
-      closeDinoMenu();
-      if (!skipSound) playSoundEffect("pop");
-      appState.step = stepNum;
-
-      document.getElementById("step1Layer").classList.toggle("hidden", stepNum !== 1);
-      document.getElementById("step2Layer").classList.toggle("hidden", stepNum !== 2);
-      document.getElementById("step3Layer").classList.toggle("hidden", stepNum !== 3);
-      document.getElementById("step4Layer").classList.toggle("hidden", stepNum !== 4);
-      document.getElementById("zoneLayer").classList.add("hidden");
-
-      updateBottomRightControl(appState.isSolved && stepNum === 4);
-
-      const slotMap = {
-        1: "step1",
-        2: "step2",
-        3: "step3",
-        4: appState.isSolved ? "step5" : "step4"
-      };
-      playSlotVideo(slotMap[stepNum]);
-    }
-
-    function selectExplorerRole(role) {
-      appState.role = role;
-      goStep(3);
-    }
-
-    function handleBottomRight() {
-      if (appState.step === 5) {
-        goStep(4);
-        return;
-      }
-      if (appState.isSolved && appState.step === 4) {
-        resetFruitQuestion();
-        goStep(1);
-        return;
-      }
-      if (appState.step > 1) {
-        goStep(appState.step - 1);
-      }
-    }
-
-    // =========================================================================
-    // 4. STEP 4 KEYPAD & CELEBRATION
-    // =========================================================================
-    function pressKey(digit) {
-      if (appState.isSolved) return;
-      playSoundEffect("pop");
-      appState.enteredAnswer = appState.enteredAnswer.length >= 2 ? digit : appState.enteredAnswer + digit;
-      document.getElementById("keypadDisplay").textContent = appState.enteredAnswer;
-    }
-
-    function clearKey() {
-      if (appState.isSolved) return;
-      playSoundEffect("pop");
-      appState.enteredAnswer = "";
-      document.getElementById("keypadDisplay").textContent = "";
-    }
-
-    function submitKey() {
-      if (appState.enteredAnswer === "8") {
-        appState.isSolved = true;
-        appState.stars += 10;
-        document.getElementById("correctBanner").classList.remove("hidden");
-        document.getElementById("trixieRig").classList.add("cheering");
-        document.getElementById("pipRig").classList.add("cheering");
-        updateBottomRightControl(true);
-        playSoundEffect("fanfare");
-        triggerCelebrationStars();
-        playSlotVideo("step5");
-      } else {
-        playSoundEffect("pop");
-        appState.enteredAnswer = "";
-        document.getElementById("keypadDisplay").textContent = "?";
-      }
-    }
-
-    function resetFruitQuestion() {
-      appState.isSolved = false;
-      appState.enteredAnswer = "";
-      document.getElementById("keypadDisplay").textContent = "";
-      document.getElementById("correctBanner").classList.add("hidden");
-      document.getElementById("trixieRig").classList.remove("cheering");
-      document.getElementById("pipRig").classList.remove("cheering");
-      updateBottomRightControl(false);
-    }
-
-    function cheerCast() {
-      const t = document.getElementById("trixieRig");
-      const p = document.getElementById("pipRig");
-      t.classList.add("cheering");
-      p.classList.add("cheering");
-      playSoundEffect("fanfare");
-      triggerCelebrationStars();
-      if (!appState.isSolved) {
-        setTimeout(() => {
-          t.classList.remove("cheering");
-          p.classList.remove("cheering");
-        }, 1250);
-      }
-    }
-
-    function triggerCelebrationStars() {
-      const layer = document.getElementById("sparkleLayer");
-      const icons = ["⭐", "✨", "🌟", "💛"];
-      for (let i = 0; i < 24; i++) {
-        const el = document.createElement("div");
-        el.textContent = icons[i % icons.length];
-        el.style.position = "absolute";
-        el.style.left = `${20 + Math.random() * 60}%`;
-        el.style.top = `${22 + Math.random() * 38}%`;
-        el.style.fontSize = `${1.05 + Math.random() * 0.9}rem`;
-        el.style.transition = "transform 0.95s ease-out, opacity 0.95s ease-out";
-        layer.appendChild(el);
-        requestAnimationFrame(() => {
-          el.style.transform = `translate(${(Math.random() - 0.5) * 160}px, ${-45 - Math.random() * 80}px) scale(1.3)`;
-          el.style.opacity = "0";
-        });
-        setTimeout(() => el.remove(), 980);
-      }
-    }
-
-    // =========================================================================
-    // 5. K-8 SUBJECTS & ALL DINO ZONES
-    // =========================================================================
-    function getGradeSubjectQuestion(zoneKey) {
-      const isUpper = ["5th Grade", "6th Grade", "7th Grade", "8th Grade"].includes(appState.grade);
-      if (zoneKey === "math_extra") {
-        return isUpper
-          ? {
-              title: `🔢 MATH (${appState.grade.toUpperCase()})`,
-              prompt: "Solve for x:  3x + 4 = 19",
-              options: [
-                { label: "x = 5", correct: true, msg: "⭐ Spot on! 3(5) + 4 = 19! (+10 Stars)" },
-                { label: "x = 4", correct: false, msg: "Try again! Subtract 4 from 19 first to get 15." },
-                { label: "x = 6", correct: false, msg: "Close—3 × 6 + 4 = 22. Try 15 ÷ 3." },
-                { label: "x = 15", correct: false, msg: "Almost! Divide 15 by 3 to find x." }
-              ]
-            }
-          : {
-              title: `🔢 MATH (${appState.grade.toUpperCase()})`,
-              prompt: "Pip collects 4 pinecones and Trixie collects 6 more. How many in all?",
-              options: [
-                { label: "10", correct: true, msg: "⭐ Awesome! 4 + 6 = 10 pinecones! (+10 Stars)" },
-                { label: "8", correct: false, msg: "Try counting on from 6: 7, 8, 9, 10!" },
-                { label: "9", correct: false, msg: "Very close—add one more!" },
-                { label: "12", correct: false, msg: "Count both groups together carefully." }
-              ]
-            };
-      }
-      if (zoneKey === "reading") {
-        return isUpper
-          ? {
-              title: `📖 READING (${appState.grade.toUpperCase()})`,
-              prompt: "In 'The ancient canopy shrouded the valley in emerald twilight,' what does 'shrouded' mean?",
-              options: [
-                { label: "Covered or cloaked", correct: true, msg: "⭐ Excellent vocabulary! (+10 Stars)" },
-                { label: "Brightened", correct: false, msg: "Look at the clue 'twilight'—it softened the light." },
-                { label: "Measured", correct: false, msg: "Try again! Think about leaves forming a cover." },
-                { label: "Echoed", correct: false, msg: "Not quite—focus on what the treetops did over the valley." }
-              ]
-            }
-          : {
-              title: `📖 READING (${appState.grade.toUpperCase()})`,
-              prompt: "Trixie spotted a shiny clue hidden under a fern. What does 'spotted' mean here?",
-              options: [
-                { label: "Saw or noticed", correct: true, msg: "⭐ Great reading! 'Spotted' means she saw the clue! (+10 Stars)" },
-                { label: "Painted dots on", correct: false, msg: "Try again! Think about finding something with your eyes." },
-                { label: "Took a nap", correct: false, msg: "Not quite—Trixie was exploring with wide eyes!" },
-                { label: "Roared loudly", correct: false, msg: "Give it another try!" }
-              ]
-            };
-      }
-      if (zoneKey === "science") {
-        return isUpper
-          ? {
-              title: `🔬 SCIENCE (${appState.grade.toUpperCase()})`,
-              prompt: "Which organelle captures sunlight to power photosynthesis in green forest plants?",
-              options: [
-                { label: "Chloroplast", correct: true, msg: "⭐ Spot on! Chloroplasts convert light into chemical energy! (+10 Stars)" },
-                { label: "Mitochondria", correct: false, msg: "Mitochondria release energy, while chloroplasts capture sunlight." },
-                { label: "Ribosome", correct: false, msg: "Ribosomes build proteins—look for the green pigment organelle." },
-                { label: "Vacuole", correct: false, msg: "Vacuoles store water—try again!" }
-              ]
-            }
-          : {
-              title: `🔬 SCIENCE (${appState.grade.toUpperCase()})`,
-              prompt: "What do green forest plants need from the sky to make food?",
-              options: [
-                { label: "Sunlight ☀️", correct: true, msg: "⭐ Spot on! Plants use sunlight, water, and air to grow! (+10 Stars)" },
-                { label: "Pebbles 🪨", correct: false, msg: "Pebbles stay on the ground—look up at the canopy!" },
-                { label: "Snowballs ❄️", correct: false, msg: "Try again! What warm golden rays shine through the trees?" },
-                { label: "Balloons 🎈", correct: false, msg: "Not quite—plants love warm sunshine!" }
-              ]
-            };
-      }
-      return {
-        title: `🌍 SOCIAL STUDIES (${appState.grade.toUpperCase()})`,
-        prompt: "What part of a map explains what symbols like trails and rivers mean?",
-        options: [
-          { label: "Map Key / Legend", correct: true, msg: "⭐ Awesome! A map key unlocks every symbol on a map! (+10 Stars)" },
-          { label: "Compass Rose", correct: false, msg: "Close! A compass rose shows North, South, East, and West." },
-          { label: "Bookmark", correct: false, msg: "Try again—that saves your page in a storybook!" },
-          { label: "Calendar", correct: false, msg: "That tracks days and months—look for the symbol guide." }
-        ]
-      };
-    }
-
-    function openZoneView(zoneKey) {
-      closeDinoMenu();
-      playSoundEffect("pop");
-      appState.step = 5;
-
-      document.getElementById("step1Layer").classList.add("hidden");
-      document.getElementById("step2Layer").classList.add("hidden");
-      document.getElementById("step3Layer").classList.add("hidden");
-      document.getElementById("step4Layer").classList.add("hidden");
-      document.getElementById("zoneLayer").classList.remove("hidden");
-      document.getElementById("parentPassForm").classList.add("hidden");
-      updateBottomRightControl(false);
-
-      const fb = document.getElementById("zoneFeedback");
-      fb.classList.add("hidden");
-      const grid = document.getElementById("zoneOptionsGrid");
-      grid.innerHTML = "";
-
-      if (["math_extra", "reading", "science", "social"].includes(zoneKey)) {
-        const qData = getGradeSubjectQuestion(zoneKey);
-        document.getElementById("zoneTitle").textContent = qData.title;
-        document.getElementById("zonePrompt").textContent = qData.prompt;
-        qData.options.forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = opt.label;
-          btn.onclick = () => {
-            fb.classList.remove("hidden");
-            fb.textContent = opt.msg;
-            if (opt.correct) {
-              appState.stars += 10;
-              cheerCast();
-            } else {
-              playSoundEffect("pop");
-            }
-          };
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "games") {
-        document.getElementById("zoneTitle").textContent = "🕹️ AMBER GEM HUNT";
-        document.getElementById("zonePrompt").textContent = `Gems Found: ${appState.gems} • Stars: ${appState.stars} ⭐`;
-        [
-          { label: "💎 Collect Golden Amber", add: 1 },
-          { label: "🍃 Collect Fern Gem", add: 1 }
-        ].forEach((g) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = g.label;
-          btn.onclick = () => {
-            appState.gems += g.add;
-            appState.stars += 5;
-            document.getElementById("zonePrompt").textContent = `Gems Found: ${appState.gems} • Stars: ${appState.stars} ⭐`;
-            fb.classList.remove("hidden");
-            fb.textContent = "You found a glowing gem! Trixie & Pip are cheering!";
-            cheerCast();
-          };
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "storyboard") {
-        document.getElementById("zoneTitle").textContent = "🎬 DINONEST STORY BOARD";
-        document.getElementById("zonePrompt").textContent = "Chapter 1: Trixie and Pip meet on the sunlit trail to solve forest puzzles.";
-        [
-          { label: "▶ Act Out Scene", action: () => { cheerCast(); fb.classList.remove("hidden"); fb.textContent = "Trixie & Pip hop down the Jurassic clearing together!"; } },
-          { label: "🍎 Go to Fruit Puzzle", action: () => goStep(4) }
-        ].forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = item.label;
-          btn.onclick = item.action;
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "calming") {
-        document.getElementById("zoneTitle").textContent = "🌿 CALMING NEST";
-        document.getElementById("zonePrompt").textContent = "Take slow, gentle breaths while golden fireflies drift across the clearing.";
-        [
-          { label: "🌬️ Breathe In (4s)", msg: "Breathe in slowly... 1, 2, 3, 4." },
-          { label: "🍃 Breathe Out (4s)", msg: "Breathe out softly... shoulders relaxed and calm." }
-        ].forEach((b) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.style.background = "linear-gradient(180deg, #74f24b, #1a7d10)";
-          btn.textContent = b.label;
-          btn.onclick = () => {
-            playSoundEffect("chime");
-            fb.classList.remove("hidden");
-            fb.textContent = b.msg;
-          };
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "builder") {
-        document.getElementById("zoneTitle").textContent = "🛠️ DINO BUILDER & ROSTER";
-        document.getElementById("zonePrompt").textContent = `Active Squad: ${appState.activeBuddy} — Tap a Dino friend to cheer with them:`;
-        DINO_ROSTER.slice(0, 6).forEach((dinoName) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = `🦕 ${dinoName}`;
-          btn.onclick = () => {
-            appState.activeBuddy = dinoName;
-            document.getElementById("zonePrompt").textContent = `Featured Dino Friend: ${dinoName}!`;
-            fb.classList.remove("hidden");
-            fb.textContent = `${dinoName} joined Trixie & Pip in the clearing!`;
-            cheerCast();
-          };
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "accessories") {
-        document.getElementById("zoneTitle").textContent = "🎒 EXPLORER ACCESSORIES";
-        document.getElementById("zonePrompt").textContent = "Equip a fun explorer badge on Trixie & Pip:";
-        [
-          { label: "👑 Golden Crown", icon: "👑" },
-          { label: "🧭 Trail Compass", icon: "🧭" },
-          { label: "🥳 Party Hat", icon: "🥳" },
-          { label: "✨ Clear Gear", icon: "" }
-        ].forEach((acc) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = acc.label;
-          btn.onclick = () => {
-            document.getElementById("trixieGearBadge").textContent = acc.icon;
-            document.getElementById("pipGearBadge").textContent = acc.icon;
-            fb.classList.remove("hidden");
-            fb.textContent = acc.icon ? `Equipped ${acc.label}!` : "Cleared extra gear.";
-            cheerCast();
-          };
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "birthday") {
-        const nowMonth = new Date().getMonth() + 1;
-        const isBdayMonth = parseInt(appState.birthdayMonth, 10) === nowMonth;
-        document.getElementById("zoneTitle").textContent = "🎂 BIRTHDAY PARTY";
-        document.getElementById("zonePrompt").textContent = isBdayMonth
-          ? `🎉 Happy Birthday Month, ${appState.explorerName || "Explorer"}!`
-          : "Birthday celebrations unlock during your birthday month—or tap Celebrate Now to preview!";
-        [
-          {
-            label: "🎉 Celebrate Now!",
-            action: () => {
-              document.getElementById("trixieGearBadge").textContent = "🥳";
-              document.getElementById("pipGearBadge").textContent = "🥳";
-              fb.classList.remove("hidden");
-              fb.textContent = `🎂 Happy Birthday, ${appState.explorerName || "Explorer"}! Trixie, Pip & Astra are cheering!`;
-              cheerCast();
-            }
-          },
-          { label: "📅 Set Birthday Month", action: () => openZoneView("parent") }
-        ].forEach((item) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "zone-choice-btn";
-          btn.textContent = item.label;
-          btn.onclick = item.action;
-          grid.appendChild(btn);
-        });
-        return;
-      }
-
-      if (zoneKey === "parent") {
-        document.getElementById("zoneTitle").textContent = "👨‍👩‍👧 GROWN-UPS & EXPLORER PASS";
-        document.getElementById("zonePrompt").textContent = "Recommended healthy habit: 15–20 minute sessions, 3 days a week.";
-        document.getElementById("parentPassForm").classList.remove("hidden");
-      }
-    }
-
-    function saveExplorerPass() {
-      appState.explorerName = document.getElementById("explorerNameInput").value.trim();
-      appState.birthdayMonth = document.getElementById("birthdayMonthSelect").value;
-      playSoundEffect("chime");
-      const fb = document.getElementById("zoneFeedback");
-      fb.classList.remove("hidden");
-      fb.textContent = `Saved Explorer Pass${appState.explorerName ? ` for ${appState.explorerName}` : ""}!`;
-    }
-
-    // =========================================================================
-    // 6. PASSWORD-PROTECTED ADMINISTRATOR VAULT (dinonest2026)
-    // =========================================================================
-    function openAdminModal() {
-      closeDinoMenu();
-      playSoundEffect("pop");
-      document.getElementById("adminModal").classList.add("open");
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.remove("open");
-    }
-
-    function unlockAdminVault() {
-      const val = document.getElementById("adminPassInput").value;
-      if (val === ADMIN_PASS) {
-        playSoundEffect("chime");
-        document.getElementById("adminLoginBox").classList.add("hidden");
-        document.getElementById("adminWorkspaceBox").classList.remove("hidden");
-        document.getElementById("adminErrorMsg").textContent = "";
-        renderAdminSlots();
-      } else {
-        document.getElementById("adminErrorMsg").textContent = "Incorrect passphrase.";
-      }
-    }
-
-    function renderAdminSlots() {
-      const list = document.getElementById("adminSlotList");
-      list.innerHTML = "";
-      Object.entries(MEDIA_SLOTS).forEach(([slotKey, info]) => {
-        const row = document.createElement("div");
-        row.className = "admin-slot-row";
-        row.innerHTML = `
-          <div>
-            <strong style="color:#ffe07d;">${info.label}</strong><br />
-            <span style="font-size:0.78rem; color:#b7cfc1;">${info.fileName ? `✅ Loaded: ${info.fileName}` : "Built-in stage active"}</span>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <label class="modal-pill" style="padding:5px 11px; font-size:0.8rem;">
-              📤 Upload
-              <input type="file" accept="${info.accept}" style="display:none;" />
-            </label>
-            ${info.url ? `<button type="button" class="modal-pill gold" style="padding:5px 10px; font-size:0.8rem;">Reset</button>` : ""}
-          </div>
-        `;
-
-        const fileInput = row.querySelector("input[type='file']");
-        fileInput.onchange = async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          MEDIA_SLOTS[slotKey].url = URL.createObjectURL(file);
-          MEDIA_SLOTS[slotKey].fileName = file.name;
-          await saveMediaToVault(slotKey, file).catch(() => {});
-          renderAdminSlots();
-          if (slotKey.startsWith("step")) playSlotVideo(slotKey);
-        };
-
-        const resetBtn = row.querySelector("button");
-        if (resetBtn) {
-          resetBtn.onclick = async () => {
-            MEDIA_SLOTS[slotKey].url = null;
-            MEDIA_SLOTS[slotKey].fileName = "";
-            await removeMediaFromVault(slotKey).catch(() => {});
-            renderAdminSlots();
-            goStep(appState.step, true);
-          };
-        }
-
-        list.appendChild(row);
-      });
-    }
-
-    window.addEventListener("DOMContentLoaded", initApp);
-  </script>
-</body>
-</html>
+        <img src="ui/banner_correct.png" alt="3 + 5 = 8 Correct! Great Job!" onerror="this.style.display='none'; document.getElementById('fallbackCorrectBanner').classList.remove('hidden');" />
+        <div class="fallback-ribbon hidden" id
