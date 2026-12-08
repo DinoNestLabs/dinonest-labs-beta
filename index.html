@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DinoNest Labs — Neurodivergent Sensory Learning Adventure</title>
+  <title>DinoNest Labs — K–8 Sensory-Friendly Jurassic Adventure</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>" />
   <style>
     :root {
@@ -49,7 +49,7 @@
     /* 16:9 Widescreen Main Stage */
     .stage {
       width: 100%;
-      max-width: 1400px;
+      max-width: 1420px;
       aspect-ratio: 16 / 9;
       position: relative;
       overflow: hidden;
@@ -129,7 +129,7 @@
       opacity: 1;
     }
 
-    /* Oversized Interactive Dino Characters */
+    /* Center-Stage Characters (Framed Clear of Left/Right/Top UI) */
     .cast-layer {
       position: absolute;
       inset: 0;
@@ -152,16 +152,11 @@
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .dino-character:hover {
-      transform: scale(1.06);
-    }
+    .dino-character:hover { transform: scale(1.06); }
+    .dino-character:active { transform: scale(0.94); }
 
-    .dino-character:active {
-      transform: scale(0.94);
-    }
-
-    .dino-character.trixie { left: 23%; }
-    .dino-character.pip { right: 21%; }
+    .dino-character.trixie { left: 28%; }
+    .dino-character.pip { right: 28%; }
 
     body:not(.calm-motion) .dino-character.cheering {
       animation: dinoCheer 0.75s ease-in-out infinite alternate;
@@ -173,13 +168,13 @@
     }
 
     .dino-sprite {
-      font-size: clamp(5.4rem, 10vw, 8.8rem);
+      font-size: clamp(5.2rem, 9.5vw, 8.5rem);
       filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.4));
       line-height: 1;
     }
 
     .dino-shadow {
-      width: 104px;
+      width: 100px;
       height: 20px;
       border-radius: 50%;
       background: rgba(0, 0, 0, 0.32);
@@ -209,12 +204,12 @@
     }
 
     .ui-btn:hover {
-      transform: scale(1.05);
+      transform: scale(1.04);
       filter: brightness(1.05);
     }
 
     .ui-btn:active {
-      transform: scale(0.93);
+      transform: scale(0.94);
     }
 
     .ui-btn:focus-visible,
@@ -232,14 +227,14 @@
     }
 
     /* =====================================================================
-       3X OVERSIZED NEURODIVERGENT-FRIENDLY CORNER CONTROLS
+       LARGE TOP-LEFT LOGO (ui/logo_dinonest.png)
        ===================================================================== */
     .corner-logo {
       position: absolute;
       top: 12px;
       left: 14px;
       z-index: 30;
-      width: clamp(205px, 25vw, 325px);
+      width: clamp(220px, 26vw, 350px);
     }
 
     .corner-logo img {
@@ -252,13 +247,16 @@
       color: #361a05;
       border: 5px solid #fff6cf;
       border-radius: 30px;
-      padding: 16px 22px;
-      font-size: clamp(1.55rem, 2.8vw, 2.35rem);
+      padding: 16px 24px;
+      font-size: clamp(1.65rem, 3vw, 2.5rem);
       line-height: 1.08;
       text-align: center;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
     }
 
+    /* =====================================================================
+       LARGE TOP-RIGHT MENU & BOTTOM CORNER BUTTONS
+       ===================================================================== */
     .corner-menu-wrap {
       position: absolute;
       top: 12px;
@@ -268,18 +266,18 @@
     }
 
     .corner-menu-btn {
-      width: clamp(118px, 13.5vw, 174px);
+      width: clamp(114px, 13vw, 168px);
       pointer-events: auto;
     }
 
     .fallback-menu-square {
-      width: clamp(118px, 13.5vw, 174px);
-      height: clamp(118px, 13.5vw, 174px);
-      border-radius: 32px;
+      width: clamp(114px, 13vw, 168px);
+      height: clamp(114px, 13vw, 168px);
+      border-radius: 30px;
       border: 5px solid #fff3c4;
       background: linear-gradient(180deg, #fad66b 0%, #de9726 70%, #9e620c 100%);
       color: #3b1c05;
-      font-size: clamp(3.1rem, 5.2vw, 4.6rem);
+      font-size: clamp(3rem, 5vw, 4.4rem);
       font-weight: 900;
       display: grid;
       place-items: center;
@@ -288,28 +286,28 @@
 
     .corner-home-btn {
       position: absolute;
-      bottom: 14px;
-      left: 16px;
+      bottom: 12px;
+      left: 14px;
       z-index: 30;
-      width: clamp(120px, 14.5vw, 182px);
+      width: clamp(112px, 13.5vw, 170px);
     }
 
     .corner-right-btn {
       position: absolute;
-      bottom: 14px;
-      right: 16px;
+      bottom: 12px;
+      right: 14px;
       z-index: 30;
-      width: clamp(120px, 14.5vw, 182px);
+      width: clamp(112px, 13.5vw, 170px);
     }
 
     .fallback-circle-btn {
-      width: clamp(120px, 14.5vw, 182px);
-      height: clamp(120px, 14.5vw, 182px);
+      width: clamp(112px, 13.5vw, 170px);
+      height: clamp(112px, 13.5vw, 170px);
       border-radius: 50%;
       border: 6px solid #e3f3ff;
       background: linear-gradient(180deg, #62b5f5 0%, var(--blue-soft) 65%, var(--blue-deep) 100%);
       color: var(--cream-text);
-      font-size: clamp(3.1rem, 5.4vw, 4.6rem);
+      font-size: clamp(3rem, 5.2vw, 4.4rem);
       font-weight: 900;
       display: grid;
       place-items: center;
@@ -321,7 +319,6 @@
       border-color: #e0ffe3;
     }
 
-    /* Large Easy-Read Menu Drawer */
     .menu-popover {
       display: none;
       position: absolute;
@@ -380,17 +377,17 @@
     }
 
     /* =====================================================================
-       STEP 1: 3X OVERSIZED WELCOME BANNER & LET'S GO!
+       STEP 1: TOP WELCOME BANNER + LET'S GO! (LEAVES CHARACTERS CLEAR)
        ===================================================================== */
     .welcome-stack {
       position: absolute;
-      top: 4%;
+      top: 2%;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: min(84%, 850px);
+      width: min(54%, 640px);
     }
 
     .welcome-banner-box {
@@ -407,20 +404,20 @@
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 6px solid #fff7d6;
       border-radius: 26px;
-      padding: 22px 38px;
+      padding: 18px 34px;
       box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
       text-align: center;
     }
 
     .fallback-ribbon h1 {
-      font-size: clamp(2.1rem, 4.5vw, 3.5rem);
+      font-size: clamp(1.85rem, 3.8vw, 3rem);
       font-weight: 900;
       color: #2e1704;
     }
 
     .lets-go-btn {
-      width: clamp(340px, 46vw, 565px);
-      margin-top: -14px;
+      width: clamp(290px, 38vw, 470px);
+      margin-top: -12px;
     }
 
     .fallback-lets-go {
@@ -429,22 +426,21 @@
       color: var(--cream-text);
       border: 6px solid #e3ffe6;
       border-radius: 999px;
-      padding: 22px 50px;
-      font-size: clamp(2.1rem, 4.1vw, 3.3rem);
+      padding: 18px 44px;
+      font-size: clamp(1.9rem, 3.6vw, 2.9rem);
       font-weight: 900;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.44);
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     }
 
     /* =====================================================================
-       STEP 2: 3X WHO IS EXPLORING TODAY? WOODEN SIGN
+       STEP 2: WHO IS EXPLORING TODAY? (SIDE-FRAMED SO CHARACTERS STAY CLEAR)
        ===================================================================== */
     .who-board-wrap {
       position: absolute;
-      top: 3%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(78%, 780px);
+      top: 17%;
+      right: 13%;
+      width: clamp(320px, 36vw, 490px);
     }
 
     .who-board-wrap img {
@@ -458,7 +454,7 @@
       background: transparent;
       border: none;
       cursor: pointer;
-      border-radius: 999px;
+      border-radius: 24px;
       z-index: 4;
     }
 
@@ -470,45 +466,44 @@
       background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 60%, var(--wood-dark) 100%);
       border: 6px solid #633b14;
       border-radius: 34px;
-      padding: 34px 40px 38px;
+      padding: 28px 34px 32px;
       text-align: center;
       box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
     }
 
     .fallback-wood-sign h2 {
-      font-size: clamp(1.95rem, 3.7vw, 2.9rem);
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
       font-weight: 900;
       color: var(--cream-text);
       text-shadow: 0 3px 6px rgba(45, 22, 5, 0.65);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .who-btn-stack {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
     }
 
     .who-pill {
       border: 5px solid #fff;
       border-radius: 999px;
-      padding: 18px 42px;
-      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      padding: 16px 36px;
+      font-size: clamp(1.5rem, 2.6vw, 2.1rem);
       color: #fff;
-      min-width: 70%;
+      min-width: 78%;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
     /* =====================================================================
-       STEP 3: 3X CHOOSE YOUR GRADE BOARD (K–8)
+       STEP 3: CHOOSE YOUR GRADE BOARD (SIDE-FRAMED SO CHARACTERS STAY CLEAR)
        ===================================================================== */
     .grade-board-wrap {
       position: absolute;
-      top: 3%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(66%, 665px);
+      top: 15%;
+      right: 13%;
+      width: clamp(330px, 37vw, 505px);
     }
 
     .grade-board-wrap img {
@@ -544,56 +539,58 @@
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 6px solid #fff6d4;
       border-radius: 34px;
-      padding: 28px 32px 32px;
+      padding: 24px 26px 28px;
       text-align: center;
       box-shadow: 0 18px 34px rgba(0, 0, 0, 0.5);
     }
 
     .fallback-amber-board h2 {
-      font-size: clamp(1.9rem, 3.5vw, 2.75rem);
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
       font-weight: 900;
       color: #3d1e04;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .grade-grid-3x3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
+      gap: 12px;
     }
 
     .grade-tile {
       background: linear-gradient(180deg, #f7a759 0%, var(--orange-warm) 70%, var(--orange-deep) 100%);
       border: 4px solid #fff3cc;
-      border-radius: 22px;
-      padding: 18px 8px;
+      border-radius: 20px;
+      padding: 15px 6px;
       color: #fff;
-      font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+      font-size: clamp(1.35rem, 2.3vw, 1.9rem);
       box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
     }
 
     /* =====================================================================
-       STEP 4: 3X FRUIT MATH, CLOUD BUBBLE, KEYPAD & CELEBRATION
+       STEP 4: TOP MATH SIGN + LEFT FRUIT BUBBLE + RIGHT 2x2 ANSWER CHOICE BOARD
+       (CENTER STAGE CHARACTERS REMAIN COMPLETELY UNOBSTRUCTED)
        ===================================================================== */
     .question-sign-wrap {
       position: absolute;
-      top: 2%;
+      top: 1.5%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(62%, 640px);
+      width: min(46%, 540px);
+      z-index: 16;
     }
 
     .question-sign-wrap img {
       width: 100%;
       display: block;
-      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.48));
     }
 
     .fruit-bubble-wrap {
       position: absolute;
-      top: 24%;
-      left: 4%;
-      width: clamp(265px, 32vw, 425px);
+      top: 25%;
+      left: 2.5%;
+      width: clamp(235px, 26vw, 355px);
       pointer-events: none;
     }
 
@@ -607,118 +604,115 @@
       background: #fcfaf2;
       color: #1d2f23;
       border: 6px solid #9ad0ec;
-      border-radius: 36px;
-      padding: 22px 26px;
-      font-size: clamp(2.1rem, 3.9vw, 3.2rem);
+      border-radius: 34px;
+      padding: 18px 22px;
+      font-size: clamp(1.9rem, 3.4vw, 2.85rem);
       line-height: 1.3;
       text-align: center;
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
     }
 
-    .keypad-wrap {
+    /* Right-Flanking 2x2 Answer Choice Board (ui/board_answer_choices.png) */
+    .answer-board-wrap {
       position: absolute;
-      top: 21%;
-      right: 4%;
-      width: clamp(255px, 29vw, 375px);
+      top: 19%;
+      right: 2.5%;
+      width: clamp(255px, 27.5vw, 375px);
+      z-index: 17;
     }
 
-    .keypad-wrap img {
+    .answer-board-wrap img {
       width: 100%;
       display: block;
-      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+      border-radius: 26px;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
     }
 
-    .keypad-screen {
+    /* Clickable 2x2 Hotspots Aligned Over Tiles 6, 7, 8, 9 */
+    .answer-hotspots {
       position: absolute;
-      top: 13.5%;
-      left: 17%;
-      right: 17%;
-      height: 11%;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 14px;
-      color: #fff5ad;
-      font-size: clamp(1.7rem, 3.1vw, 2.5rem);
-      font-weight: 900;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .keypad-hotspots {
-      position: absolute;
-      top: 30%;
-      left: 16%;
-      right: 16%;
-      bottom: 11%;
+      top: 29%;
+      left: 13%;
+      right: 13%;
+      bottom: 10%;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6%;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 7%;
       z-index: 5;
     }
 
-    .keypad-hotspots button {
+    .answer-hotspots button {
       background: transparent;
       border: none;
-      border-radius: 14px;
+      border-radius: 22px;
       cursor: pointer;
     }
 
-    .keypad-hotspots button:hover {
+    .answer-hotspots button:hover {
       background: rgba(255, 255, 255, 0.22);
     }
 
-    .fallback-keypad-box {
-      background: rgba(155, 214, 247, 0.9);
-      border: 5px solid #fff;
-      border-radius: 30px;
-      padding: 18px;
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+    .answer-hotspots button.wrong-shake {
+      animation: gentleShake 0.35s ease;
     }
 
-    .fallback-keypad-screen {
-      background: #0c2236;
-      color: #fff5ad;
-      font-size: clamp(1.85rem, 3.3vw, 2.55rem);
-      font-weight: 900;
-      text-align: right;
-      padding: 10px 14px;
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Fallback 2x2 Wooden Answer Board (Matches Generated Graphic Style) */
+    .fallback-answer-board {
+      background: linear-gradient(180deg, #f3e4c3 0%, #e5cfa3 100%);
+      border: 8px solid #9c622b;
+      border-radius: 28px;
+      padding: 16px 18px 20px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.48);
+      text-align: center;
+    }
+
+    .fallback-answer-ribbon {
+      background: linear-gradient(180deg, #c68646 0%, #8f5420 100%);
+      color: #fff6d9;
+      border: 3px solid #59300e;
       border-radius: 16px;
-      margin-bottom: 12px;
-      min-height: 58px;
+      padding: 8px 12px;
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+      letter-spacing: 0.03em;
     }
 
-    .keypad-grid {
+    .fallback-choice-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
     }
 
-    .key-btn {
-      padding: 16px 6px;
-      border-radius: 18px;
-      border: 3px solid #fff;
-      background: linear-gradient(180deg, #62b5f5 0%, var(--blue-soft) 70%, var(--blue-deep) 100%);
-      color: #fff;
-      font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.28);
+    .choice-tile-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      border: 4px solid #fff6d9;
+      font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+      color: #fff6d9;
+      text-shadow: 0 3px 5px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.32);
     }
 
-    .key-btn.clear-btn {
-      background: linear-gradient(180deg, #ff8dc0 0%, #e04a8c 100%);
-    }
+    .choice-tile-btn.c6 { background: linear-gradient(180deg, #f7a742 0%, #d46d17 100%); }
+    .choice-tile-btn.c7 { background: linear-gradient(180deg, #57b5f7 0%, #1d70b8 100%); }
+    .choice-tile-btn.c8 { background: linear-gradient(180deg, #7cd957 0%, #378f24 100%); }
+    .choice-tile-btn.c9 { background: linear-gradient(180deg, #a76ce8 0%, #6432a8 100%); }
 
-    .key-btn.enter-btn {
-      background: linear-gradient(180deg, #74de7e 0%, var(--green-soft) 70%, var(--green-deep) 100%);
-      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
-    }
-
+    /* Celebration Banner Positioned Above Characters */
     .correct-banner-wrap {
       position: absolute;
-      top: 27%;
+      top: 17%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(60%, 625px);
+      width: min(44%, 490px);
       z-index: 22;
     }
 
@@ -732,26 +726,26 @@
       background: linear-gradient(180deg, #fae094 0%, #edb532 65%, #bd7d15 100%);
       border: 6px solid #fff7d6;
       border-radius: 26px;
-      padding: 20px 30px;
+      padding: 14px 22px;
       text-align: center;
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.52);
     }
 
     .fallback-correct-box h2 {
-      font-size: clamp(1.85rem, 3.6vw, 2.85rem);
+      font-size: clamp(1.5rem, 2.8vw, 2.3rem);
       font-weight: 900;
       color: #2e1704;
     }
 
     .correct-pill {
-      margin-top: 8px;
+      margin-top: 6px;
       display: inline-block;
       background: linear-gradient(180deg, #74de7e 0%, var(--green-soft) 70%, var(--green-deep) 100%);
       color: #fff;
       border: 3px solid #e3ffe6;
       border-radius: 999px;
-      padding: 8px 26px;
-      font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+      padding: 6px 20px;
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
       font-weight: 900;
     }
 
@@ -761,23 +755,23 @@
       top: 17%;
       left: 50%;
       transform: translateX(-50%);
-      width: min(76%, 810px);
+      width: min(74%, 790px);
       background: var(--panel-bg);
       border: 5px solid var(--gold);
       border-radius: 34px;
-      padding: 32px 38px;
+      padding: 30px 36px;
       text-align: center;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
     }
 
     .zone-card-3x h2 {
-      font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+      font-size: clamp(1.85rem, 3.4vw, 2.7rem);
       color: var(--gold-soft);
       margin-bottom: 14px;
     }
 
     .zone-card-3x p {
-      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      font-size: clamp(1.3rem, 2.3vw, 1.8rem);
       line-height: 1.4;
       margin-bottom: 20px;
     }
@@ -794,8 +788,8 @@
       color: var(--cream-text);
       border: 4px solid #e3ffe6;
       border-radius: 999px;
-      padding: 18px 32px;
-      font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+      padding: 16px 30px;
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
@@ -821,9 +815,9 @@
       background: rgba(34, 68, 52, 0.96);
       border: 4px solid rgba(245, 201, 86, 0.8);
       border-radius: 24px;
-      padding: 20px 22px;
+      padding: 18px 20px;
       color: var(--cream-text);
-      font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
     }
 
     .zone-feedback {
@@ -855,7 +849,7 @@
 
     .admin-footer {
       width: 100%;
-      max-width: 1400px;
+      max-width: 1420px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -944,6 +938,7 @@
     <!-- Starter Video Held Still Until "Let's Go!" -->
     <video id="stageVideo" class="stage-video" preload="auto" playsinline></video>
 
+    <!-- Center-Stage Characters (Framed Clear of Left/Right/Top UI) -->
     <div class="cast-layer" id="castLayer">
       <div class="dino-character trixie" id="trixieChar" title="Tap Trixie!">
         <div class="dino-sprite" id="trixieSprite">🦕</div>
@@ -955,13 +950,13 @@
       </div>
     </div>
 
-    <!-- Top-Left Oversized Logo (ui/logo_dinonest.png) -->
+    <!-- Large Top-Left Logo (ui/logo_dinonest.png) -->
     <button type="button" class="ui-btn corner-logo" id="logoBtn" aria-label="DinoNest Labs Home">
       <img src="ui/logo_dinonest.png" alt="DinoNest Labs" data-fallback-id="logoFallback" />
       <span class="fallback-logo-badge hidden" id="logoFallback">DinoNest<br />Labs</span>
     </button>
 
-    <!-- Top-Right Oversized Menu (ui/btn_menu.png) -->
+    <!-- Large Top-Right Menu (ui/btn_menu.png) -->
     <div class="corner-menu-wrap" id="menuWrapper">
       <button type="button" class="ui-btn corner-menu-btn" id="menuToggleBtn" aria-label="Open Menu">
         <img src="ui/btn_menu.png" alt="Menu" data-fallback-id="menuFallback" />
@@ -997,7 +992,7 @@
       </div>
     </div>
 
-    <!-- Step 1: Oversized Welcome Banner + Let's Go! -->
+    <!-- Step 1: Top Welcome Banner + Let's Go! (Characters Clear Below) -->
     <div class="screen-layer" id="step1Layer">
       <div class="welcome-stack interactive-card">
         <div class="welcome-banner-box">
@@ -1014,7 +1009,7 @@
       </div>
     </div>
 
-    <!-- Step 2: Oversized Who Is Exploring Today? -->
+    <!-- Step 2: Side-Framed Who Is Exploring Today? -->
     <div class="screen-layer hidden" id="step2Layer">
       <div class="who-board-wrap interactive-card">
         <img src="ui/sign_who_exploring.png" alt="Who Is Exploring Today?" data-fallback-id="whoFallback" />
@@ -1034,7 +1029,7 @@
       </div>
     </div>
 
-    <!-- Step 3: Oversized Choose Your Grade Board -->
+    <!-- Step 3: Side-Framed Choose Your Grade Board -->
     <div class="screen-layer hidden" id="step3Layer">
       <div class="grade-board-wrap interactive-card">
         <img src="ui/board_grade_select.png" alt="Choose Your Grade" data-fallback-id="gradeFallback" />
@@ -1047,15 +1042,15 @@
       </div>
     </div>
 
-    <!-- Step 4: Oversized Fruit Math, Bubble, Keypad & Celebration -->
+    <!-- Step 4: Top-Anchored Math Sign + Left Fruit Bubble + Right 2x2 Answer Choice Board -->
     <div class="screen-layer hidden" id="step4Layer">
       <div class="question-sign-wrap interactive-card">
         <img src="ui/sign_question_fruits.png" alt="Count The Fruits! 3 + 5 = ?" data-fallback-id="questionFallback" />
         <button type="button" class="hotspot" id="resetQuestionHotspot" style="top:12%; right:8%; width:17%; height:23%;" aria-label="Reset Question"></button>
 
-        <div class="fallback-wood-sign hidden" id="questionFallback" style="padding:22px 32px;">
-          <h2 style="margin-bottom:6px;">COUNT THE FRUITS!</h2>
-          <div style="font-size:2.5rem; font-weight:900; color:#fff6cf;">3 + 5 = ?</div>
+        <div class="fallback-wood-sign hidden" id="questionFallback" style="padding:16px 26px;">
+          <h2 style="margin-bottom:4px; font-size:clamp(1.4rem,2.5vw,2rem);">COUNT THE FRUITS!</h2>
+          <div style="font-size:clamp(1.85rem,3.3vw,2.6rem); font-weight:900; color:#fff6cf;">3 + 5 = ?</div>
         </div>
       </div>
 
@@ -1074,39 +1069,23 @@
         </div>
       </div>
 
-      <div class="keypad-wrap interactive-card">
-        <img src="ui/keypad_blue.png" alt="Number Keypad" data-fallback-id="keypadFallback" />
-        <div class="keypad-screen" id="keypadScreen"></div>
-        <div class="keypad-hotspots">
-          <button type="button" data-key="1" aria-label="1"></button>
-          <button type="button" data-key="2" aria-label="2"></button>
-          <button type="button" data-key="3" aria-label="3"></button>
-          <button type="button" data-key="4" aria-label="4"></button>
-          <button type="button" data-key="5" aria-label="5"></button>
-          <button type="button" data-key="6" aria-label="6"></button>
-          <button type="button" data-key="7" aria-label="7"></button>
-          <button type="button" data-key="8" aria-label="8"></button>
-          <button type="button" data-key="9" aria-label="9"></button>
-          <button type="button" data-action="clear" aria-label="Clear"></button>
-          <button type="button" data-key="0" aria-label="0"></button>
-          <button type="button" data-action="enter" aria-label="Enter"></button>
+      <!-- 2x2 Wooden Answer Choice Board (ui/board_answer_choices.png) -->
+      <div class="answer-board-wrap interactive-card">
+        <img src="ui/board_answer_choices.png" alt="Choose The Answer: 6, 7, 8, 9" data-fallback-id="answerBoardFallback" />
+        <div class="answer-hotspots">
+          <button type="button" data-choice="6" aria-label="Choose 6"></button>
+          <button type="button" data-choice="7" aria-label="Choose 7"></button>
+          <button type="button" data-choice="8" aria-label="Choose 8"></button>
+          <button type="button" data-choice="9" aria-label="Choose 9"></button>
         </div>
 
-        <div class="fallback-keypad-box hidden" id="keypadFallback">
-          <div class="fallback-keypad-screen" id="fallbackKeypadScreen">_</div>
-          <div class="keypad-grid">
-            <button type="button" class="ui-btn key-btn" data-key="1">1</button>
-            <button type="button" class="ui-btn key-btn" data-key="2">2</button>
-            <button type="button" class="ui-btn key-btn" data-key="3">3</button>
-            <button type="button" class="ui-btn key-btn" data-key="4">4</button>
-            <button type="button" class="ui-btn key-btn" data-key="5">5</button>
-            <button type="button" class="ui-btn key-btn" data-key="6">6</button>
-            <button type="button" class="ui-btn key-btn" data-key="7">7</button>
-            <button type="button" class="ui-btn key-btn" data-key="8">8</button>
-            <button type="button" class="ui-btn key-btn" data-key="9">9</button>
-            <button type="button" class="ui-btn key-btn clear-btn" data-action="clear">✕</button>
-            <button type="button" class="ui-btn key-btn" data-key="0">0</button>
-            <button type="button" class="ui-btn key-btn enter-btn" data-action="enter">Enter</button>
+        <div class="fallback-answer-board hidden" id="answerBoardFallback">
+          <div class="fallback-answer-ribbon">CHOOSE THE ANSWER</div>
+          <div class="fallback-choice-grid">
+            <button type="button" class="ui-btn choice-tile-btn c6" data-choice="6">6</button>
+            <button type="button" class="ui-btn choice-tile-btn c7" data-choice="7">7</button>
+            <button type="button" class="ui-btn choice-tile-btn c8" data-choice="8">8</button>
+            <button type="button" class="ui-btn choice-tile-btn c9" data-choice="9">9</button>
           </div>
         </div>
       </div>
@@ -1131,13 +1110,13 @@
       <div class="zone-card-3x interactive-card" id="zoneCardContent"></div>
     </div>
 
-    <!-- Bottom-Left Oversized Home (ui/btn_home.png) -->
+    <!-- Bottom-Left Home (ui/btn_home.png) -->
     <button type="button" class="ui-btn corner-home-btn" id="homeCornerBtn" aria-label="Home">
       <img src="ui/btn_home.png" alt="Home" data-fallback-id="homeFallback" />
       <span class="fallback-circle-btn hidden" id="homeFallback">🏠</span>
     </button>
 
-    <!-- Bottom-Right Oversized Back / Check (ui/btn_back.png / ui/btn_check.png) -->
+    <!-- Bottom-Right Back / Check (ui/btn_back.png / ui/btn_check.png) -->
     <button type="button" class="ui-btn corner-right-btn" id="rightCornerBtn" aria-label="Back or Complete">
       <img id="bottomRightImg" src="ui/btn_back.png" alt="Back" data-fallback-id="rightFallback" />
       <span class="fallback-circle-btn hidden" id="rightFallback">←</span>
@@ -1212,7 +1191,6 @@
       let selectedGrade = "K";
       let currentSubject = "Math";
       let subjectIdx = 0;
-      let enteredAnswer = "";
       let isSolved = false;
       let stars = 0;
       let gems = 0;
@@ -1236,7 +1214,7 @@
       });
 
       /* =====================================================================
-         SENSORY WEB AUDIO SOUND SYNTHESIZER (Playful, Warm & Non-Jarring)
+         SENSORY WEB AUDIO SOUND SYNTHESIZER
          ===================================================================== */
       function getAudioContext() {
         if (!soundOn) return null;
@@ -1254,7 +1232,6 @@
         }
       }
 
-      /* 1. Playful Water-Drop Bubble Pop (for corners, menu & stage taps) */
       function playBubblePop(baseFreq = 380) {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1272,7 +1249,6 @@
         osc.stop(now + 0.13);
       }
 
-      /* 2. Warm Wooden Marimba Note (for grade tiles, cards & navigation) */
       function playMarimbaNote(freq = 523.25) {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1295,19 +1271,6 @@
         overtone.stop(now + 0.23);
       }
 
-      /* 3. Musical Xylophone Keypad Notes (0–9 mapped to a happy major scale) */
-      const KEYPAD_SCALE = {
-        "1": 261.63, "2": 293.66, "3": 329.63,
-        "4": 349.23, "5": 392.00, "6": 440.00,
-        "7": 493.88, "8": 523.25, "9": 587.33,
-        "0": 659.25
-      };
-
-      function playKeypadTone(key) {
-        playMarimbaNote(KEYPAD_SCALE[key] || 440);
-      }
-
-      /* 4. Gentle Soft Boing / Reset Sound */
       function playSoftBoing() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1325,7 +1288,6 @@
         osc.stop(now + 0.18);
       }
 
-      /* 5. Cute Friendly Dino Chirp (when tapping Trixie or Pip) */
       function playDinoChirp(isPip = false) {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -1345,7 +1307,6 @@
         osc.stop(now + 0.22);
       }
 
-      /* 6. Ascending Sparkle Celebration Arpeggio */
       function playSparkleChime() {
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((n, idx) => {
@@ -1356,13 +1317,6 @@
       function updateStatus(label) {
         const el = byId("stageStatus");
         if (el) el.textContent = `Active: ${label} • Grade ${selectedGrade} • ⭐ ${stars}`;
-      }
-
-      function setKeypadDisplay(val) {
-        const k1 = byId("keypadScreen");
-        const k2 = byId("fallbackKeypadScreen");
-        if (k1) k1.textContent = val;
-        if (k2) k2.textContent = val || "_";
       }
 
       function closeMenu() {
@@ -1448,8 +1402,6 @@
 
       function resetQuestion() {
         isSolved = false;
-        enteredAnswer = "";
-        setKeypadDisplay("");
         byId("correctBanner").classList.add("hidden");
         byId("trixieChar").classList.remove("cheering");
         byId("pipChar").classList.remove("cheering");
@@ -1693,7 +1645,7 @@
         }
       }
 
-      /* Build 3x3 Grade Hotspots & Fallback Grid with Musical Marimba Notes */
+      /* Build 3x3 Grade Hotspots & Fallback Grid */
       const hotspotWrap = byId("gradeHotspots");
       const fallbackGrid = byId("gradeGrid3x3");
       const GRADE_NOTES = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33];
@@ -1722,30 +1674,15 @@
         fallbackGrid.appendChild(tile);
       });
 
-      /* Keypad Listeners with Xylophone Scale */
-      document.querySelectorAll("[data-key]").forEach((btn) => {
+      /* 2x2 Wooden Answer Choice Board Listeners (6, 7, 8, 9) */
+      document.querySelectorAll("[data-choice]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          if (isSolved || enteredAnswer.length >= 3) return;
-          playKeypadTone(btn.dataset.key);
-          enteredAnswer += btn.dataset.key;
-          setKeypadDisplay(enteredAnswer);
-        });
-      });
-
-      document.querySelectorAll("[data-action='clear']").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (isSolved) return;
-          playSoftBoing();
-          enteredAnswer = "";
-          setKeypadDisplay("");
-        });
-      });
-
-      document.querySelectorAll("[data-action='enter']").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (enteredAnswer === "8") {
-            isSolved = true;
-            stars += 10;
+          const picked = btn.dataset.choice;
+          if (picked === "8") {
+            if (!isSolved) {
+              isSolved = true;
+              stars += 10;
+            }
             playSparkleChime();
             byId("correctBanner").classList.remove("hidden");
             cheerCast();
@@ -1754,8 +1691,10 @@
             if (CLIPS.celebrate) playClip(CLIPS.celebrate);
           } else {
             playSoftBoing();
-            enteredAnswer = "";
-            setKeypadDisplay("?");
+            btn.classList.remove("wrong-shake");
+            void btn.offsetWidth;
+            btn.classList.add("wrong-shake");
+            updateStatus(`Picked ${picked} — Try counting the apples and lemons again!`);
           }
         });
       });
