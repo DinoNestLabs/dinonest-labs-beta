@@ -63,6 +63,7 @@
     .forest-bg,
     .dirt-path,
     .tree-stump,
+    .dual-video-layer,
     .stage-video,
     .cast-layer,
     .screen-layer {
@@ -113,20 +114,29 @@
       border: 2px solid #ad7a46;
     }
 
-    /* Clean 16:9 Starter Video Layer */
+    /* Dual-Video Crossfade Stage */
+    .dual-video-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
     .stage-video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 2;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.35s ease;
     }
 
-    .stage-video.visible-frame {
+    .stage-video.active-vid {
       opacity: 1;
+    }
+
+    body.calm-motion .stage-video {
+      transition: opacity 0.25s linear;
     }
 
     /* Center-Stage Characters (Framed Clear of Left/Right/Top UI) */
@@ -134,7 +144,7 @@
       position: absolute;
       inset: 0;
       z-index: 3;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.35s ease;
     }
 
     .cast-layer.video-active {
@@ -158,8 +168,17 @@
     .dino-character.trixie { left: 28%; }
     .dino-character.pip { right: 28%; }
 
+    body:not(.calm-motion) .dino-character.idle-bob {
+      animation: gentleIdleBob 2.8s ease-in-out infinite;
+    }
+
     body:not(.calm-motion) .dino-character.cheering {
       animation: dinoCheer 0.75s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleIdleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
     }
 
     @keyframes dinoCheer {
@@ -370,24 +389,50 @@
       margin: 8px 0;
     }
 
+    /* Cue-Timed UI Reveal Transition */
     .screen-layer {
       position: absolute;
       inset: 0;
       z-index: 15;
     }
 
+    .cue-ui {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .cue-ui.cue-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    body.calm-motion .cue-ui {
+      transform: none;
+      transition: opacity 0.25s linear;
+    }
+
     /* =====================================================================
-       STEP 1: TOP WELCOME BANNER + LET'S GO! (LEAVES CHARACTERS CLEAR)
+       STEP 1: TOP WELCOME BANNER + LET'S GO! (CHARACTERS CLEAR BELOW)
        ===================================================================== */
     .welcome-stack {
       position: absolute;
       top: 2%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(10px);
       display: flex;
       flex-direction: column;
       align-items: center;
       width: min(54%, 640px);
+    }
+
+    .welcome-stack.cue-visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.calm-motion .welcome-stack,
+    body.calm-motion .welcome-stack.cue-visible {
+      transform: translateX(-50%);
     }
 
     .welcome-banner-box {
@@ -569,15 +614,23 @@
 
     /* =====================================================================
        STEP 4: TOP MATH SIGN + LEFT FRUIT BUBBLE + RIGHT 2x2 ANSWER CHOICE BOARD
-       (CENTER STAGE CHARACTERS REMAIN COMPLETELY UNOBSTRUCTED)
        ===================================================================== */
     .question-sign-wrap {
       position: absolute;
       top: 1.5%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(10px);
       width: min(46%, 540px);
       z-index: 16;
+    }
+
+    .question-sign-wrap.cue-visible {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.calm-motion .question-sign-wrap,
+    body.calm-motion .question-sign-wrap.cue-visible {
+      transform: translateX(-50%);
     }
 
     .question-sign-wrap img {
@@ -628,7 +681,6 @@
       filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48));
     }
 
-    /* Clickable 2x2 Hotspots Aligned Over Tiles 6, 7, 8, 9 */
     .answer-hotspots {
       position: absolute;
       top: 29%;
@@ -663,7 +715,6 @@
       75% { transform: translateX(6px); }
     }
 
-    /* Fallback 2x2 Wooden Answer Board (Matches Generated Graphic Style) */
     .fallback-answer-board {
       background: linear-gradient(180deg, #f3e4c3 0%, #e5cfa3 100%);
       border: 8px solid #9c622b;
@@ -705,6 +756,26 @@
     .choice-tile-btn.c7 { background: linear-gradient(180deg, #57b5f7 0%, #1d70b8 100%); }
     .choice-tile-btn.c8 { background: linear-gradient(180deg, #7cd957 0%, #378f24 100%); }
     .choice-tile-btn.c9 { background: linear-gradient(180deg, #a76ce8 0%, #6432a8 100%); }
+
+    /* Friendly Dino Hint Helper Pill When Wrong Choice Is Tapped */
+    .hint-helper-banner {
+      position: absolute;
+      top: 19%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(46%, 520px);
+      background: rgba(20, 42, 32, 0.96);
+      border: 4px solid var(--gold-soft);
+      border-radius: 24px;
+      padding: 12px 22px;
+      text-align: center;
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      font-weight: 900;
+      color: #fff5b8;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+      z-index: 21;
+      pointer-events: none;
+    }
 
     /* Celebration Banner Positioned Above Characters */
     .correct-banner-wrap {
@@ -895,7 +966,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
-      width: min(100%, 740px);
+      width: min(100%, 760px);
       max-height: 86vh;
       overflow-y: auto;
       background: #13261d;
@@ -935,16 +1006,19 @@
       <div class="tree-stump"></div>
     </div>
 
-    <!-- Starter Video Held Still Until "Let's Go!" -->
-    <video id="stageVideo" class="stage-video" preload="auto" playsinline></video>
+    <!-- Dual-Video Crossfade Layer (videoA <-> videoB) -->
+    <div class="dual-video-layer" id="dualVideoLayer">
+      <video id="videoA" class="stage-video" preload="auto" playsinline></video>
+      <video id="videoB" class="stage-video" preload="auto" playsinline></video>
+    </div>
 
     <!-- Center-Stage Characters (Framed Clear of Left/Right/Top UI) -->
     <div class="cast-layer" id="castLayer">
-      <div class="dino-character trixie" id="trixieChar" title="Tap Trixie!">
+      <div class="dino-character trixie idle-bob" id="trixieChar" title="Tap Trixie!">
         <div class="dino-sprite" id="trixieSprite">🦕</div>
         <div class="dino-shadow"></div>
       </div>
-      <div class="dino-character pip" id="pipChar" title="Tap Pip!">
+      <div class="dino-character pip idle-bob" id="pipChar" title="Tap Pip!">
         <div class="dino-sprite" id="pipSprite">🦖</div>
         <div class="dino-shadow"></div>
       </div>
@@ -964,11 +1038,11 @@
       </button>
 
       <div class="menu-popover" id="menuPopover">
-        <div class="menu-cat">Onboarding Flow</div>
-        <button type="button" data-step="1">🏠 Welcome Stage</button>
-        <button type="button" data-step="2">🧭 Who Is Exploring?</button>
-        <button type="button" data-step="3">🎓 Choose Your Grade (K–8)</button>
-        <button type="button" data-step="4">🍎 Count The Fruits (3 + 5)</button>
+        <div class="menu-cat">4-Step Workflow</div>
+        <button type="button" data-step="1">1. 🏠 Welcome Stage</button>
+        <button type="button" data-step="2">2. 🧭 Who Is Exploring?</button>
+        <button type="button" data-step="3">3. 🎓 Choose Your Grade (K–8)</button>
+        <button type="button" data-step="4">4. 🍎 Count The Fruits (3 + 5)</button>
 
         <div class="menu-sep"></div>
         <div class="menu-cat">K–8 Subjects</div>
@@ -992,9 +1066,9 @@
       </div>
     </div>
 
-    <!-- Step 1: Top Welcome Banner + Let's Go! (Characters Clear Below) -->
-    <div class="screen-layer" id="step1Layer">
-      <div class="welcome-stack interactive-card">
+    <!-- Step 1: Welcome Stage (Cue-Timed UI) -->
+    <div class="screen-layer hidden" id="step1Layer">
+      <div class="welcome-stack interactive-card cue-ui" id="step1Cue">
         <div class="welcome-banner-box">
           <img src="ui/banner_welcome.png" alt="Welcome to DinoNest LABS" data-fallback-id="welcomeFallback" />
           <div class="fallback-ribbon hidden" id="welcomeFallback">
@@ -1009,29 +1083,29 @@
       </div>
     </div>
 
-    <!-- Step 2: Side-Framed Who Is Exploring Today? -->
+    <!-- Step 2: Who Is Exploring Today? (Cue-Timed UI) -->
     <div class="screen-layer hidden" id="step2Layer">
-      <div class="who-board-wrap interactive-card">
+      <div class="who-board-wrap interactive-card cue-ui" id="step2Cue">
         <img src="ui/sign_who_exploring.png" alt="Who Is Exploring Today?" data-fallback-id="whoFallback" />
-        <button type="button" class="hotspot" data-step="3" style="top:18%; right:4%; width:12%; height:15%;" aria-label="Close"></button>
-        <button type="button" class="hotspot" data-step="3" style="top:41%; left:25%; width:22%; height:14%;" aria-label="Kid"></button>
+        <button type="button" class="hotspot" data-next-step="3" style="top:18%; right:4%; width:12%; height:15%;" aria-label="Close"></button>
+        <button type="button" class="hotspot" data-next-step="3" style="top:41%; left:25%; width:22%; height:14%;" aria-label="Kid"></button>
         <button type="button" class="hotspot" data-zone="parent" style="top:55%; left:36%; width:29%; height:14%;" aria-label="Parent"></button>
-        <button type="button" class="hotspot" data-step="3" style="top:69%; left:26%; width:48%; height:15%;" aria-label="Both Together"></button>
+        <button type="button" class="hotspot" data-next-step="3" style="top:69%; left:26%; width:48%; height:15%;" aria-label="Both Together"></button>
 
         <div class="fallback-wood-sign hidden" id="whoFallback">
           <h2>WHO IS EXPLORING TODAY?</h2>
           <div class="who-btn-stack">
-            <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#62b5f5,#185896);">Kid</button>
+            <button type="button" class="ui-btn who-pill" data-next-step="3" style="background:linear-gradient(180deg,#62b5f5,#185896);">Kid</button>
             <button type="button" class="ui-btn who-pill" data-zone="parent" style="background:linear-gradient(180deg,#74de7e,#217a34);">Parent</button>
-            <button type="button" class="ui-btn who-pill" data-step="3" style="background:linear-gradient(180deg,#b287eb,#5a3296);">Both Together</button>
+            <button type="button" class="ui-btn who-pill" data-next-step="3" style="background:linear-gradient(180deg,#b287eb,#5a3296);">Both Together</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Step 3: Side-Framed Choose Your Grade Board -->
+    <!-- Step 3: Choose Your Grade Board (Cue-Timed UI) -->
     <div class="screen-layer hidden" id="step3Layer">
-      <div class="grade-board-wrap interactive-card">
+      <div class="grade-board-wrap interactive-card cue-ui" id="step3Cue">
         <img src="ui/board_grade_select.png" alt="Choose Your Grade" data-fallback-id="gradeFallback" />
         <div class="grade-hotspots" id="gradeHotspots"></div>
 
@@ -1042,9 +1116,9 @@
       </div>
     </div>
 
-    <!-- Step 4: Top-Anchored Math Sign + Left Fruit Bubble + Right 2x2 Answer Choice Board -->
+    <!-- Step 4: Count The Fruits (Cue-Timed UI + Hint Helper + Celebration) -->
     <div class="screen-layer hidden" id="step4Layer">
-      <div class="question-sign-wrap interactive-card">
+      <div class="question-sign-wrap interactive-card cue-ui" id="step4TopCue">
         <img src="ui/sign_question_fruits.png" alt="Count The Fruits! 3 + 5 = ?" data-fallback-id="questionFallback" />
         <button type="button" class="hotspot" id="resetQuestionHotspot" style="top:12%; right:8%; width:17%; height:23%;" aria-label="Reset Question"></button>
 
@@ -1052,6 +1126,10 @@
           <h2 style="margin-bottom:4px; font-size:clamp(1.4rem,2.5vw,2rem);">COUNT THE FRUITS!</h2>
           <div style="font-size:clamp(1.85rem,3.3vw,2.6rem); font-weight:900; color:#fff6cf;">3 + 5 = ?</div>
         </div>
+      </div>
+
+      <div class="hint-helper-banner hidden" id="hintHelperBanner">
+        💡 Dino Hint: Count all 3 red apples and 5 yellow lemons together!
       </div>
 
       <div class="correct-banner-wrap hidden" id="correctBanner">
@@ -1062,7 +1140,7 @@
         </div>
       </div>
 
-      <div class="fruit-bubble-wrap">
+      <div class="fruit-bubble-wrap cue-ui" id="step4LeftCue">
         <img src="ui/bubble_fruits.png" alt="3 Red Apples and 5 Yellow Lemons" data-fallback-id="bubbleFallback" />
         <div class="fallback-fruit-bubble hidden" id="bubbleFallback">
           🍎🍎🍎<br />🍋🍋🍋🍋🍋
@@ -1070,7 +1148,7 @@
       </div>
 
       <!-- 2x2 Wooden Answer Choice Board (ui/board_answer_choices.png) -->
-      <div class="answer-board-wrap interactive-card">
+      <div class="answer-board-wrap interactive-card cue-ui" id="step4RightCue">
         <img src="ui/board_answer_choices.png" alt="Choose The Answer: 6, 7, 8, 9" data-fallback-id="answerBoardFallback" />
         <div class="answer-hotspots">
           <button type="button" data-choice="6" aria-label="Choose 6"></button>
@@ -1124,7 +1202,7 @@
   </main>
 
   <footer class="admin-footer">
-    <span id="stageStatus">Active: Welcome to DinoNest Labs • Grade K • ⭐ 0</span>
+    <span id="stageStatus">Active: 1. Welcome Stage • Grade K • ⭐ 0</span>
     <div class="footer-controls">
       <button type="button" class="small-admin-btn" id="calmToggleBtn">✨ Motion: Standard</button>
       <button type="button" class="small-admin-btn" id="soundBtn">🔊 Fun Sounds ON</button>
@@ -1140,7 +1218,7 @@
       </div>
 
       <div id="adminLoginBox">
-        <p style="margin-bottom:12px; color:#d9ebe1;">Enter administrator passphrase to attach your starter or scene <code>.mp4</code> videos:</p>
+        <p style="margin-bottom:12px; color:#d9ebe1;">Enter administrator passphrase to attach your speaking, idle, hint, or celebration <code>.mp4</code> videos:</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input type="password" id="adminPassInput" placeholder="Passphrase (dinonest2026)" />
           <button type="button" class="small-admin-btn" id="unlockAdminBtn" style="padding:10px 18px; font-size:0.95rem;">Unlock</button>
@@ -1150,7 +1228,7 @@
 
       <div id="adminPanelBox" class="hidden">
         <p style="margin-bottom:12px; color:#d9ebe1; font-size:0.92rem;">
-          Upload your video into <strong>Starter Clip</strong> (held still until <strong>Let's Go!</strong> is clicked) or into any scene slot:
+          Attach clips for each stage: <strong>Starter Still</strong> holds frame 1 until <strong>Let's Go!</strong>, <strong>Speak</strong> clips play once then crossfade into <strong>Idle</strong> loops, and <strong>Hint</strong> plays when a non-8 answer is picked:
         </p>
         <div id="adminClipSlots"></div>
       </div>
@@ -1163,9 +1241,27 @@
       const GRADES = ["K", "1st Grade", "2nd Grade", "3rd Grade", "4th Grade", "5th Grade", "6th Grade", "7th Grade", "8th Grade"];
 
       const CLIPS = {
-        starter: null, who: null, grade: null, fruits: null, celebrate: null,
-        math: null, reading: null, science: null, social: null,
-        games: null, storyboard: null, calming: null, builder: null, birthday: null
+        starter: null,
+        step1Speak: null, step1Idle: null,
+        step2Speak: null, step2Idle: null,
+        step3Speak: null, step3Idle: null,
+        step4Speak: null, step4Idle: null,
+        hint: null,
+        celebrate: null
+      };
+
+      const SLOT_LABELS = {
+        starter: "Step 1: Starter Clip (Held Still -> Let's Go!)",
+        step1Speak: "Step 1: Welcome Speak Clip",
+        step1Idle: "Step 1: Welcome Active Idle Loop",
+        step2Speak: "Step 2: Who Is Exploring Speak Clip",
+        step2Idle: "Step 2: Who Is Exploring Active Idle Loop",
+        step3Speak: "Step 3: Choose Grade Speak Clip",
+        step3Idle: "Step 3: Choose Grade Active Idle Loop",
+        step4Speak: "Step 4: Count Fruits Speak Clip",
+        step4Idle: "Step 4: Count Fruits Active Idle Loop",
+        hint: "Step 4: Dino Hint Helper Video (Wrong Answer)",
+        celebrate: "Step 4: 3 + 5 = 8 Celebration Clip"
       };
 
       const SUBJECT_BANK = {
@@ -1192,6 +1288,7 @@
       let currentSubject = "Math";
       let subjectIdx = 0;
       let isSolved = false;
+      let isHintPlaying = false;
       let stars = 0;
       let gems = 0;
       let soundOn = true;
@@ -1201,6 +1298,9 @@
       let explorerName = "";
       let birthdayMonth = "";
       let sharedAudioCtx = null;
+      let cueTimer = null;
+      let hintTimer = null;
+      let activeVidSlot = "A";
 
       function byId(id) { return document.getElementById(id); }
 
@@ -1314,6 +1414,178 @@
         });
       }
 
+      /* =====================================================================
+         DUAL-VIDEO CROSSFADER & SPEAKING -> ACTIVE IDLE STATE MACHINE
+         ===================================================================== */
+      function getVideos() {
+        const incoming = activeVidSlot === "A" ? byId("videoB") : byId("videoA");
+        const outgoing = activeVidSlot === "A" ? byId("videoA") : byId("videoB");
+        return { incoming, outgoing };
+      }
+
+      function hideVideoStage() {
+        byId("videoA").classList.remove("active-vid");
+        byId("videoB").classList.remove("active-vid");
+        byId("castLayer").classList.remove("video-active");
+      }
+
+      function showStarterStillClip(src) {
+        const vid = byId("videoA");
+        const other = byId("videoB");
+        const cast = byId("castLayer");
+        if (!src || !vid) return;
+        other.classList.remove("active-vid");
+        vid.pause();
+        vid.loop = false;
+        vid.muted = true;
+        vid.onended = null;
+        vid.src = src;
+        vid.onloadedmetadata = () => {
+          try { vid.currentTime = 0.05; } catch (e) {}
+        };
+        vid.onseeked = () => {
+          vid.onseeked = null;
+          vid.pause();
+          vid.classList.add("active-vid");
+          activeVidSlot = "A";
+          if (cast) cast.classList.add("video-active");
+        };
+        vid.onerror = () => hideVideoStage();
+      }
+
+      function crossfadeClip(src, options = {}) {
+        const { loop = false, onEnded = null } = options;
+        const cast = byId("castLayer");
+        if (!src) {
+          if (onEnded) onEnded();
+          return;
+        }
+        const { incoming, outgoing } = getVideos();
+        incoming.onended = null;
+        incoming.onerror = null;
+        incoming.loop = loop;
+        incoming.muted = !soundOn;
+        incoming.src = src;
+
+        incoming.oncanplay = () => {
+          incoming.oncanplay = null;
+          try { incoming.currentTime = 0; } catch (e) {}
+          incoming.play().catch(() => {});
+          requestAnimationFrame(() => {
+            incoming.classList.add("active-vid");
+            outgoing.classList.remove("active-vid");
+            activeVidSlot = activeVidSlot === "A" ? "B" : "A";
+            if (cast) cast.classList.add("video-active");
+          });
+          if (!loop && typeof onEnded === "function") {
+            incoming.onended = () => {
+              incoming.onended = null;
+              onEnded();
+            };
+          }
+        };
+
+        incoming.onerror = () => {
+          incoming.onerror = null;
+          if (typeof onEnded === "function") onEnded();
+        };
+      }
+
+      function runStepSequence(step, fromLetsGo = false) {
+        const speakSrc = CLIPS[`step${step}Speak`] || (step === 1 && fromLetsGo ? CLIPS.starter : null);
+        const idleSrc = CLIPS[`step${step}Idle`] || speakSrc || (step === 1 ? CLIPS.starter : null);
+
+        if (speakSrc && idleSrc && speakSrc !== idleSrc) {
+          crossfadeClip(speakSrc, {
+            loop: false,
+            onEnded: () => {
+              if (currentStep === step && !isSolved && !isHintPlaying) {
+                crossfadeClip(idleSrc, { loop: true });
+              }
+            }
+          });
+        } else if (idleSrc) {
+          crossfadeClip(idleSrc, { loop: true });
+        }
+      }
+
+      /* =====================================================================
+         CUE-TIMED UI REVEALS HARMONIZED WITH EACH STEP
+         ===================================================================== */
+      function clearCueTimers() {
+        clearTimeout(cueTimer);
+        clearTimeout(hintTimer);
+      }
+
+      function resetCueVisibility() {
+        document.querySelectorAll(".cue-ui").forEach((el) => el.classList.remove("cue-visible"));
+      }
+
+      function revealStepCues(step) {
+        clearCueTimers();
+        resetCueVisibility();
+        const delayMs = calmMotion ? 550 : 950;
+
+        cueTimer = setTimeout(() => {
+          if (currentStep !== step) return;
+          if (step === 1) {
+            const s1 = byId("step1Cue");
+            if (s1) s1.classList.add("cue-visible");
+          } else if (step === 2) {
+            const s2 = byId("step2Cue");
+            if (s2) s2.classList.add("cue-visible");
+          } else if (step === 3) {
+            const s3 = byId("step3Cue");
+            if (s3) s3.classList.add("cue-visible");
+          } else if (step === 4) {
+            ["step4TopCue", "step4LeftCue", "step4RightCue"].forEach((id) => {
+              const el = byId(id);
+              if (el) el.classList.add("cue-visible");
+            });
+          }
+        }, delayMs);
+      }
+
+      /* =====================================================================
+         DINO HINT HELPER VIDEO WHEN ANY ANSWER OTHER THAN 8 IS CHOSEN
+         ===================================================================== */
+      function triggerWrongAnswerHint(picked) {
+        playSoftBoing();
+        isHintPlaying = true;
+        clearTimeout(hintTimer);
+
+        const hintBanner = byId("hintHelperBanner");
+        hintBanner.textContent = `💡 Dino Hint: "${picked}" isn't it — count all 3 red apples and 5 yellow lemons together!`;
+        hintBanner.classList.remove("hidden");
+        updateStatus(`4. Count The Fruits • Dino Hint (${picked} picked)`);
+
+        const returnToStep4Idle = () => {
+          isHintPlaying = false;
+          if (currentStep === 4 && !isSolved) {
+            const idleSrc = CLIPS.step4Idle || CLIPS.step4Speak;
+            if (idleSrc) crossfadeClip(idleSrc, { loop: true });
+          }
+        };
+
+        if (CLIPS.hint) {
+          crossfadeClip(CLIPS.hint, {
+            loop: false,
+            onEnded: () => {
+              hintTimer = setTimeout(() => {
+                hintBanner.classList.add("hidden");
+                returnToStep4Idle();
+              }, 700);
+            }
+          });
+        } else {
+          cheerCast();
+          hintTimer = setTimeout(() => {
+            hintBanner.classList.add("hidden");
+            returnToStep4Idle();
+          }, 2600);
+        }
+      }
+
       function updateStatus(label) {
         const el = byId("stageStatus");
         if (el) el.textContent = `Active: ${label} • Grade ${selectedGrade} • ⭐ ${stars}`;
@@ -1347,48 +1619,6 @@
         }
       }
 
-      /* Hold Video Still on Starter Frame Until Let's Go! */
-      function showStarterStillClip(src) {
-        const vid = byId("stageVideo");
-        const cast = byId("castLayer");
-        if (!src || !vid) return;
-        vid.pause();
-        vid.muted = true;
-        vid.src = src;
-        vid.onloadedmetadata = () => {
-          try { vid.currentTime = 0.05; } catch (e) {}
-        };
-        vid.onseeked = () => {
-          vid.onseeked = null;
-          vid.pause();
-          vid.classList.add("visible-frame");
-          if (cast) cast.classList.add("video-active");
-        };
-        vid.onerror = () => {
-          vid.classList.remove("visible-frame");
-          if (cast) cast.classList.remove("video-active");
-        };
-      }
-
-      /* Start / Play Video Clip */
-      function playClip(src) {
-        const vid = byId("stageVideo");
-        const cast = byId("castLayer");
-        if (!src || !vid) return;
-        vid.src = src;
-        vid.muted = !soundOn;
-        vid.oncanplay = () => {
-          vid.oncanplay = null;
-          vid.classList.add("visible-frame");
-          if (cast) cast.classList.add("video-active");
-          vid.play().catch(() => {});
-        };
-        vid.onerror = () => {
-          vid.classList.remove("visible-frame");
-          if (cast) cast.classList.remove("video-active");
-        };
-      }
-
       function cheerCast() {
         const t = byId("trixieChar");
         const p = byId("pipChar");
@@ -1402,6 +1632,9 @@
 
       function resetQuestion() {
         isSolved = false;
+        isHintPlaying = false;
+        clearTimeout(hintTimer);
+        byId("hintHelperBanner").classList.add("hidden");
         byId("correctBanner").classList.add("hidden");
         byId("trixieChar").classList.remove("cheering");
         byId("pipChar").classList.remove("cheering");
@@ -1410,30 +1643,41 @@
 
       function goStep(step, fromLetsGo = false) {
         closeMenu();
+        clearCueTimers();
+        isHintPlaying = false;
+        byId("hintHelperBanner").classList.add("hidden");
         currentStep = Number(step);
         hideAllScreens();
 
         if (currentStep === 1) {
           byId("step1Layer").classList.remove("hidden");
-          updateStatus("Welcome to DinoNest Labs (Starter Held Still)");
-          if (CLIPS.starter) showStarterStillClip(CLIPS.starter);
+          updateStatus("1. Welcome Stage");
+          if (CLIPS.starter && !fromLetsGo) {
+            showStarterStillClip(CLIPS.starter);
+          } else {
+            runStepSequence(1, fromLetsGo);
+          }
+          revealStepCues(1);
         } else if (currentStep === 2) {
           byId("step2Layer").classList.remove("hidden");
-          updateStatus("Who Is Exploring Today?");
-          if (fromLetsGo && CLIPS.starter) {
-            playClip(CLIPS.starter);
-          } else if (CLIPS.who) {
-            playClip(CLIPS.who);
-          }
+          updateStatus("2. Who Is Exploring Today?");
+          runStepSequence(2, false);
+          revealStepCues(2);
         } else if (currentStep === 3) {
           byId("step3Layer").classList.remove("hidden");
-          updateStatus("Choose Your Grade");
-          if (CLIPS.grade) playClip(CLIPS.grade);
+          updateStatus("3. Choose Your Grade");
+          runStepSequence(3, false);
+          revealStepCues(3);
         } else if (currentStep >= 4) {
+          currentStep = 4;
           byId("step4Layer").classList.remove("hidden");
-          updateStatus(isSolved ? "3 + 5 = 8 • Correct! Great Job!" : "Count The Fruits! 3 + 5 = ?");
-          if (isSolved && CLIPS.celebrate) playClip(CLIPS.celebrate);
-          else if (!isSolved && CLIPS.fruits) playClip(CLIPS.fruits);
+          updateStatus(isSolved ? "4. Count The Fruits • 3 + 5 = 8!" : "4. Count The Fruits (3 + 5 = ?)");
+          if (isSolved && CLIPS.celebrate) {
+            crossfadeClip(CLIPS.celebrate, { loop: false });
+          } else {
+            runStepSequence(4, false);
+          }
+          revealStepCues(4);
         }
         syncRightButton();
       }
@@ -1471,6 +1715,7 @@
 
       function openSubject(subj) {
         closeMenu();
+        clearCueTimers();
         playMarimbaNote(587.33);
         currentStep = 5;
         currentSubject = subj;
@@ -1479,17 +1724,11 @@
         byId("subjectLayer").classList.remove("hidden");
         syncRightButton();
         renderSubjectQuestion();
-        const map = {
-          "Math": CLIPS.math,
-          "Reading & Comprehension": CLIPS.reading,
-          "Science": CLIPS.science,
-          "Social Studies": CLIPS.social
-        };
-        if (map[subj]) playClip(map[subj]);
       }
 
       function openZone(zone) {
         closeMenu();
+        clearCueTimers();
         playBubblePop(440);
         currentStep = 6;
         hideAllScreens();
@@ -1499,7 +1738,6 @@
 
         if (zone === "games") {
           updateStatus("Amber Gem Hunt");
-          if (CLIPS.games) playClip(CLIPS.games);
           box.innerHTML = `
             <h2>🕹️ Amber Gem Hunt</h2>
             <p>Tap below to collect glowing Jurassic amber gems with Trixie and Pip!</p>
@@ -1525,7 +1763,6 @@
             "Chapter 3: Every explorer earns stars across Math, Reading, Science & Social Studies."
           ];
           updateStatus("Story Board");
-          if (CLIPS.storyboard) playClip(CLIPS.storyboard);
           box.innerHTML = `
             <h2>🎬 DinoNest Story Board</h2>
             <p>${chapters[storyIdx % chapters.length]}</p>
@@ -1538,7 +1775,6 @@
           byId("storyHomeBtn").addEventListener("click", () => { playBubblePop(); goStep(1); });
         } else if (zone === "calming") {
           updateStatus("Calming Nest");
-          if (CLIPS.calming) playClip(CLIPS.calming);
           box.innerHTML = `
             <h2>🌿 Calming Nest</h2>
             <p id="breathPrompt">Breathe in slowly through your nose... 1, 2, 3, 4</p>
@@ -1565,7 +1801,6 @@
           byId("calmHomeBtn").addEventListener("click", () => { playBubblePop(); goStep(1); });
         } else if (zone === "builder") {
           updateStatus("Dino Builder");
-          if (CLIPS.builder) playClip(CLIPS.builder);
           box.innerHTML = `
             <h2>🛠️ Dino Builder</h2>
             <p>Choose your stage companions:</p>
@@ -1603,7 +1838,6 @@
           const nowM = String(new Date().getMonth() + 1);
           const match = birthdayMonth && birthdayMonth === nowM;
           updateStatus("Birthday Party");
-          if (CLIPS.birthday) playClip(CLIPS.birthday);
           box.innerHTML = `
             <h2>🎂 Dino Birthday Party</h2>
             <p>${match ? `🎉 Happy Birthday Month${explorerName ? ", " + explorerName : ""}!` : "Celebrate your birthday month with Trixie and Pip!"}</p>
@@ -1652,25 +1886,23 @@
 
       GRADES.forEach((gLabel, idx) => {
         const noteFreq = GRADE_NOTES[idx % GRADE_NOTES.length];
-        const hs = document.createElement("button");
-        hs.type = "button";
-        hs.setAttribute("aria-label", gLabel);
-        hs.addEventListener("click", () => {
+        const onPickGrade = () => {
           selectedGrade = gLabel;
           playMarimbaNote(noteFreq);
           goStep(4);
-        });
+        };
+
+        const hs = document.createElement("button");
+        hs.type = "button";
+        hs.setAttribute("aria-label", gLabel);
+        hs.addEventListener("click", onPickGrade);
         hotspotWrap.appendChild(hs);
 
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = "ui-btn grade-tile";
         tile.textContent = gLabel;
-        tile.addEventListener("click", () => {
-          selectedGrade = gLabel;
-          playMarimbaNote(noteFreq);
-          goStep(4);
-        });
+        tile.addEventListener("click", onPickGrade);
         fallbackGrid.appendChild(tile);
       });
 
@@ -1679,6 +1911,9 @@
         btn.addEventListener("click", () => {
           const picked = btn.dataset.choice;
           if (picked === "8") {
+            isHintPlaying = false;
+            clearTimeout(hintTimer);
+            byId("hintHelperBanner").classList.add("hidden");
             if (!isSolved) {
               isSolved = true;
               stars += 10;
@@ -1687,14 +1922,13 @@
             byId("correctBanner").classList.remove("hidden");
             cheerCast();
             syncRightButton();
-            updateStatus("3 + 5 = 8 • Correct! Great Job!");
-            if (CLIPS.celebrate) playClip(CLIPS.celebrate);
+            updateStatus("4. Count The Fruits • 3 + 5 = 8!");
+            if (CLIPS.celebrate) crossfadeClip(CLIPS.celebrate, { loop: false });
           } else {
-            playSoftBoing();
             btn.classList.remove("wrong-shake");
             void btn.offsetWidth;
             btn.classList.add("wrong-shake");
-            updateStatus(`Picked ${picked} — Try counting the apples and lemons again!`);
+            triggerWrongAnswerHint(picked);
           }
         });
       });
@@ -1703,7 +1937,7 @@
       byId("logoBtn").addEventListener("click", () => { playBubblePop(420); goStep(1); });
       byId("homeCornerBtn").addEventListener("click", () => { playBubblePop(360); goStep(1); });
       byId("letsGoBtn").addEventListener("click", () => { playSparkleChime(); goStep(2, true); });
-      byId("resetQuestionHotspot").addEventListener("click", () => { playSoftBoing(); resetQuestion(); });
+      byId("resetQuestionHotspot").addEventListener("click", () => { playSoftBoing(); resetQuestion(); runStepSequence(4, false); });
       byId("trixieChar").addEventListener("click", () => { playDinoChirp(false); cheerCast(); });
       byId("pipChar").addEventListener("click", () => { playDinoChirp(true); cheerCast(); });
 
@@ -1737,6 +1971,13 @@
         el.addEventListener("click", () => {
           playMarimbaNote(440);
           goStep(Number(el.dataset.step));
+        });
+      });
+
+      document.querySelectorAll("[data-next-step]").forEach((el) => {
+        el.addEventListener("click", () => {
+          playMarimbaNote(523.25);
+          goStep(Number(el.dataset.nextStep));
         });
       });
 
@@ -1787,8 +2028,8 @@
       byId("soundBtn").addEventListener("click", (e) => {
         soundOn = !soundOn;
         e.target.textContent = soundOn ? "🔊 Fun Sounds ON" : "🔇 Sounds OFF";
-        const vid = byId("stageVideo");
-        if (vid) vid.muted = !soundOn;
+        byId("videoA").muted = !soundOn;
+        byId("videoB").muted = !soundOn;
         if (soundOn) playSparkleChime();
       });
 
@@ -1826,8 +2067,7 @@
         row.className = "admin-slot-row";
         const strong = document.createElement("strong");
         strong.style.color = "var(--gold-soft)";
-        strong.style.textTransform = "capitalize";
-        strong.textContent = key === "starter" ? "Starter Clip (Held Still -> Let's Go!)" : `${key} Clip`;
+        strong.textContent = SLOT_LABELS[key] || key;
 
         const input = document.createElement("input");
         input.type = "file";
@@ -1840,8 +2080,10 @@
           playSparkleChime();
           if (key === "starter" && currentStep === 1) {
             showStarterStillClip(url);
+          } else if (key === "hint") {
+            triggerWrongAnswerHint("7");
           } else {
-            playClip(url);
+            crossfadeClip(url, { loop: key.endsWith("Idle") });
           }
         });
 
